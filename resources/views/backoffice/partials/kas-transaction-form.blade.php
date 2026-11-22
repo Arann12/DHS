@@ -7,10 +7,13 @@
     $scopedPrograms     = $scopedPrograms ?? collect();
     $scopedCategoryName = $scopedCategoryName ?? '';
     $redirectValue      = $redirectValue ?? '';
-    $submitText         = $submitText ?? 'Simpan Transaksi';
-    $showCancel         = $showCancel ?? false;
-    $cancelAction       = $cancelAction ?? 'modal.open = false';
+    $submitText         = $submitText ?? 'Simpan';
+    $showCancel         = $showCancel ?? true;
+    $cancelAction       = $cancelAction ?? 'closeModal()';
     $btnBg              = $btnBg ?? '#1A365D';
+    $editorId           = $editorId ?? 'summernote-kas-keterangan';
+    $draftBannerFlagExpr = $draftBannerFlagExpr ?? 'hasAddDraft';
+    $resetDraftExpr     = $resetDraftExpr ?? 'resetAddDraft()';
     $catUmumMasuk       = $optUmumMasuk ?? ($optMasuk ?? []);
     $catUmumKeluar      = $optUmumKeluar ?? ($optKeluar ?? []);
     $catProgMasuk       = $optProgramMasuk ?? ($optMasuk ?? []);
@@ -18,6 +21,8 @@
     $piutangCategories  = $piutangCategories ?? ['Pembayaran SPP / Uang Kuliah', 'Pembayaran Biaya Sertifikasi', 'Uang Pendaftaran Mahasiswa'];
 @endphp
 
+@once
+@include('backoffice.partials.finance-draft-helpers')
 <script>
 if (typeof window.makeKasTransactionForm !== 'function') {
     window.makeKasTransactionForm = function(scopeName, config) {
@@ -26,6 +31,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
         const programScopeMode = config.programScopeMode || 'umum';
         const scopedCategoryName = config.scopedCategoryName || '';
         const csrfToken = config.csrfToken || '';
+        const editorId = config.editorId || 'summernote-kas-keterangan';
         const initialUnits = Array.isArray(config.unitsList) ? config.unitsList : ['Orang', 'Unit', 'Hari', 'Paket', 'Jam', 'Bulan', 'Pcs', 'Sesi', 'Semester', 'Lot', 'Set'];
 
         return {
@@ -41,6 +47,9 @@ if (typeof window.makeKasTransactionForm !== 'function') {
             totalHargaDisplay: '',
             bayarSekarangDisplay: '',
             selectedProgramFee: 0,
+            isSubmitting: false,
+            saveAndAddSuccess: '',
+            saveAndAddError: '',
 
             get scopeObj() {
                 if (scopeName === 'formMasuk') return this.formMasuk || {};
@@ -195,65 +204,112 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                 this.unitOpen = false;
             },
 
-            validateBeforeSubmit(e) {
+            syncSummernoteToScope() {
                 if (typeof $ !== 'undefined') {
-                    const $el = $('#summernote-kas-keterangan');
+                    const $el = $('#' + editorId);
                     if ($el.length && $el.data('summernote')) {
                         const code = $el.summernote('code');
                         $el.val(code);
                         this.scopeObj.keterangan = code;
                     }
                 }
+            },
+
+            syncBeforeClose() {
+                this.syncSummernoteToScope();
+                this.scopeObj.payment_mode = this.paymentMode;
+                this.scopeObj.totalHargaDisplay = this.totalHargaDisplay;
+                this.scopeObj.dpNominalDisplay = this.bayarSekarangDisplay;
+                this.saveAndAddSuccess = '';
+                this.saveAndAddError = '';
+            },
+
+            validateFormValues() {
+                this.syncSummernoteToScope();
                 const sc = this.scopeObj;
                 if (programScopeMode === 'kategori' && !sc.program_ref) {
-                    e.preventDefault();
                     alert('Silakan pilih Program di kategori ' + scopedCategoryName + ' terlebih dahulu.');
-                    return;
+                    return false;
                 }
                 if (!sc.type) {
-                    e.preventDefault();
                     alert('Silakan pilih Transaksi (Pemasukan / Piutang / Pengeluaran).');
-                    return;
+                    return false;
                 }
                 if (!sc.jenis) {
-                    e.preventDefault();
                     alert('Silakan pilih Kategori transaksi.');
-                    return;
+                    return false;
                 }
                 if (sc.editMode && sc.is_pending_piutang) {
                     const sisa = sc.sisa_piutang || this.calcTotalHarga;
                     if (this.calcBayarSekarang > sisa && sisa > 0) {
-                        e.preventDefault();
                         alert('Nominal cicilan (Rp ' + (window.DHSKasHelper ? window.DHSKasHelper.formatNumber(this.calcBayarSekarang) : this.calcBayarSekarang) + ') tidak boleh melebihi sisa tagihan piutang (Rp ' + (window.DHSKasHelper ? window.DHSKasHelper.formatNumber(sisa) : sisa) + ').');
-                        return;
+                        return false;
                     }
                 } else if (!sc.editMode && (sc.type === 'masuk' || sc.type === 'piutang') && this.paymentMode === 'cicil') {
                     if (!this.canCicil()) {
-                        e.preventDefault();
                         alert('Kategori "' + (sc.jenis || '') + '" disetting hanya menerima pembayaran lunas (tidak dapat dicicil / DP). Atur di menu Kategori untuk mengubah.');
-                        return;
+                        return false;
                     }
                     if (this.calcTotalHarga <= 0) {
-                        e.preventDefault();
                         alert('Total Harga Program harus lebih dari Rp 0.');
-                        return;
+                        return false;
                     }
                     if (this.calcBayarSekarang > this.calcTotalHarga) {
-                        e.preventDefault();
                         alert('Nominal yang dibayar sekarang tidak boleh melebihi Total Harga Program.');
-                        return;
+                        return false;
                     }
                     if (this.calcSisaPiutang > 0 && !(sc.piutang_nama || '').trim()) {
-                        e.preventDefault();
                         alert('Silakan masukkan Nama Siswa / Penanggung Piutang untuk sisa tagihan.');
-                        return;
+                        return false;
                     }
                 } else {
                     if (this.calcTotal <= 0) {
-                        e.preventDefault();
                         alert('Harga Satuan dan Volume harus menghasilkan Total lebih dari 0.');
-                        return;
+                        return false;
                     }
+                }
+                return true;
+            },
+
+            validateBeforeSubmit(e) {
+                if (!this.validateFormValues()) {
+                    e.preventDefault();
+                    return false;
+                }
+                if (!this.scopeObj.editMode && typeof this.clearAddDraftOnSubmit === 'function') {
+                    this.clearAddDraftOnSubmit(scopeName);
+                }
+                return true;
+            },
+
+            async submitSaveAndAdd(formEl) {
+                if (!formEl || this.isSubmitting || this.scopeObj.editMode) return;
+                this.saveAndAddSuccess = '';
+                this.saveAndAddError = '';
+                this.syncSummernoteToScope();
+
+                if (!formEl.reportValidity()) return;
+                if (!this.validateFormValues()) return;
+
+                this.isSubmitting = true;
+                try {
+                    const res = await window.DHSFinanceDraft.submitFormAjax(formEl);
+                    if (typeof this.handleAfterKasSaveAndAdd === 'function') {
+                        await this.handleAfterKasSaveAndAdd(scopeName, res);
+                    }
+                    this.saveAndAddSuccess = (res.message || 'Transaksi berhasil ditambahkan.') + ' Silakan tambah data selanjutnya.';
+                    const modalBox = formEl.closest('.bo-modal');
+                    if (modalBox) {
+                        modalBox.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                } catch (err) {
+                    this.saveAndAddError = err.message || 'Gagal menyimpan transaksi.';
+                    const modalBox = formEl.closest('.bo-modal');
+                    if (modalBox) {
+                        modalBox.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                } finally {
+                    this.isSubmitting = false;
                 }
             },
 
@@ -312,6 +368,28 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                     }
                 });
 
+                this.$watch('paymentMode', (val) => {
+                    if (this.scopeObj && this.scopeObj.payment_mode !== val) {
+                        this.scopeObj.payment_mode = val;
+                    }
+                });
+
+                window.addEventListener('kas-form-sync', () => {
+                    this.syncBeforeClose();
+                });
+
+                this.$watch('totalHargaDisplay', (val) => {
+                    if (this.scopeObj && this.scopeObj.totalHargaDisplay !== val) {
+                        this.scopeObj.totalHargaDisplay = val;
+                    }
+                });
+
+                this.$watch('bayarSekarangDisplay', (val) => {
+                    if (this.scopeObj && this.scopeObj.dpNominalDisplay !== val) {
+                        this.scopeObj.dpNominalDisplay = val;
+                    }
+                });
+
                 this.$watch(() => this.scopeObj.totalHargaDisplay, (val) => {
                     if (val !== undefined && val !== this.totalHargaDisplay) {
                         this.totalHargaDisplay = val;
@@ -323,16 +401,40 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                         this.bayarSekarangDisplay = val;
                     }
                 });
+
+                this.$watch(() => this.scopeObj.resetTick, () => {
+                    this.paymentMode = this.scopeObj.payment_mode || 'lunas';
+                    this.totalHargaDisplay = this.scopeObj.totalHargaDisplay || '';
+                    this.bayarSekarangDisplay = this.scopeObj.dpNominalDisplay || '';
+                    this.selectedProgramFee = 0;
+                    this.unitOpen = false;
+                    this.newUnit = '';
+                    this.saveAndAddError = '';
+                    if (this.$refs && this.$refs.fileInput) {
+                        this.$refs.fileInput.value = '';
+                    }
+                    this.localFileName = '';
+                    this.localFilePreview = '';
+                    this.localIsPdf = false;
+                    if (typeof $ !== 'undefined') {
+                        const $ed = $('#' + editorId);
+                        if ($ed.length && $ed.data('summernote')) {
+                            $ed.summernote('code', this.scopeObj.keterangan || '');
+                        }
+                    }
+                });
             }
         };
     };
 }
 </script>
+@endonce
 
 <form method="POST"
+      x-ref="kasForm"
       :action="{{ $actionExpr }}"
       enctype="multipart/form-data"
-      x-data="window.makeKasTransactionForm('{{ $scope }}', { piutangCategories: {{ json_encode($piutangCategories) }}, programScopeMode: '{{ $programScopeMode }}', scopedCategoryName: '{{ $scopedCategoryName }}', csrfToken: '{{ csrf_token() }}', unitsList: {{ json_encode($unitsData ?? ['Orang', 'Unit', 'Hari', 'Paket', 'Jam', 'Bulan', 'Pcs', 'Sesi', 'Semester', 'Lot', 'Set']) }} })"
+      x-data="window.makeKasTransactionForm('{{ $scope }}', { editorId: '{{ $editorId }}', piutangCategories: {{ json_encode($piutangCategories) }}, programScopeMode: '{{ $programScopeMode }}', scopedCategoryName: '{{ $scopedCategoryName }}', csrfToken: '{{ csrf_token() }}', unitsList: {{ json_encode($unitsData ?? ['Orang', 'Unit', 'Hari', 'Paket', 'Jam', 'Bulan', 'Pcs', 'Sesi', 'Semester', 'Lot', 'Set']) }} })"
       x-on:submit="validateBeforeSubmit($event)">
     @csrf
     <input type="hidden" name="harga_satuan" :value="paymentMode === 'cicil' ? calcTotalHarga : calcHarga">
@@ -344,6 +446,46 @@ if (typeof window.makeKasTransactionForm !== 'function') {
     <input type="hidden" name="payment_mode" :value="paymentMode">
     <input type="hidden" name="is_piutang" :value="paymentMode === 'cicil' ? '1' : '0'">
     <input type="hidden" name="redirect_to" value="{{ $redirectValue }}">
+
+    {{-- Banner Draft Dipulihkan (saat sebelumnya tidak sengaja menekan Batal) --}}
+    <div x-show="!{{ $scope }}.editMode && ({{ $draftBannerFlagExpr }})"
+         x-transition
+         style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:12px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"
+         :style="!{{ $scope }}.editMode && ({{ $draftBannerFlagExpr }}) ? 'display:flex;' : 'display:none;'">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:600;">
+            <span class="material-icons-round" style="font-size:17px;color:#2563eb;">restore</span>
+            <span>Data isian sebelumnya masih tersimpan (belum dikirim).</span>
+        </div>
+        <button type="button"
+                x-on:click="saveAndAddSuccess = ''; saveAndAddError = ''; {{ $resetDraftExpr }}"
+                style="background:#fff;border:1px solid #93c5fd;color:#1d4ed8;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:7px;cursor:pointer;">
+            Kosongkan Form
+        </button>
+    </div>
+
+    {{-- Banner Sukses Simpan dan Tambah --}}
+    <div x-show="saveAndAddSuccess"
+         x-transition
+         style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;color:#166534;font-size:12.5px;font-weight:600;align-items:center;justify-content:space-between;gap:10px;"
+         :style="saveAndAddSuccess ? 'display:flex;' : 'display:none;'">
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span class="material-icons-round" style="font-size:18px;color:#16a34a;">check_circle</span>
+            <span x-text="saveAndAddSuccess"></span>
+        </div>
+        <button type="button" x-on:click="saveAndAddSuccess = ''" style="background:none;border:none;color:#15803d;cursor:pointer;font-size:18px;line-height:1;">&times;</button>
+    </div>
+
+    {{-- Banner Error Validasi / Server Simpan dan Tambah --}}
+    <div x-show="saveAndAddError"
+         x-transition
+         style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12.5px;font-weight:600;align-items:center;justify-content:space-between;gap:10px;"
+         :style="saveAndAddError ? 'display:flex;' : 'display:none;'">
+        <div style="display:flex;align-items:center;gap:8px;white-space:pre-line;">
+            <span class="material-icons-round" style="font-size:18px;color:#dc2626;">error</span>
+            <span x-text="saveAndAddError"></span>
+        </div>
+        <button type="button" x-on:click="saveAndAddError = ''" style="background:none;border:none;color:#b91c1c;cursor:pointer;font-size:18px;line-height:1;">&times;</button>
+    </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
 
@@ -1165,7 +1307,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                 <span style="font-weight:700;color:#0f172a;">Keterangan &amp; Uraian Transaksi</span>
                 <span style="font-size:11.5px;color:#64748b;font-weight:normal;">Mendukung teks panjang &amp; format teks (tebal / bold, miring, list, dll)</span>
             </label>
-            <textarea id="summernote-kas-keterangan"
+            <textarea id="{{ $editorId }}"
                       name="keterangan"
                       class="bo-textarea"
                       x-model="{{ $scope }}.keterangan"
@@ -1231,12 +1373,29 @@ if (typeof window.makeKasTransactionForm !== 'function') {
 
     </div>
 
-    {{-- Form Action Footer --}}
-    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #f1f5f9;">
+    {{-- Form Action Footer: Batal - Simpan dan Tambah - Simpan --}}
+    <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #f1f5f9;flex-wrap:wrap;">
         @if($showCancel)
-            <button type="button" class="btn-secondary" x-on:click="{{ $cancelAction }}">Batal</button>
+            <button type="button"
+                    class="btn-secondary"
+                    x-on:click="syncBeforeClose(); {{ $cancelAction }}"
+                    :disabled="isSubmitting">
+                Batal
+            </button>
         @endif
-        <button type="submit" class="btn-primary" style="background:{{ $btnBg }};">
+        <button type="button"
+                x-show="!{{ $scope }}.editMode"
+                x-on:click="submitSaveAndAdd($refs.kasForm)"
+                :disabled="isSubmitting"
+                class="btn-secondary"
+                style="border-color:#0284c7;color:#0369a1;background:#f0f9ff;">
+            <span class="material-icons-round" style="font-size:18px;" x-text="isSubmitting ? 'hourglass_top' : 'playlist_add'"></span>
+            <span x-text="isSubmitting ? 'Menyimpan...' : 'Simpan dan Tambah'"></span>
+        </button>
+        <button type="submit"
+                class="btn-primary"
+                :disabled="isSubmitting"
+                style="background:{{ $btnBg }};">
             <span class="material-icons-round" style="font-size:18px;">save</span>
             <span x-text="{{ $scope }}.editMode ? 'Simpan Perubahan' : '{{ $submitText }}'"></span>
         </button>

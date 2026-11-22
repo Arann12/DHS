@@ -14,7 +14,7 @@
 @endphp
 
 @section('content')
-<div x-data="kasProgramDetailData()">
+<div x-data="kasProgramDetailData()" x-init="init()">
 
     {{-- ── Flash Message ───────────────────────────────────── --}}
     @if(session('success'))
@@ -85,7 +85,7 @@
                 </div>
             </div>
 
-            <div>
+            <div id="kpd-status-badge">
                 @if($summary['is_lunas'])
                     <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:#dcfce7;color:#15803d;font-size:12px;font-weight:700;">
                         <span style="width:7px;height:7px;border-radius:50%;background:#16a34a;"></span>
@@ -137,7 +137,7 @@
     </div>
 
     {{-- ── 5 Summary Cards (Sesuai Foto 3 & Foto 5) ────────── --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:1.5rem;">
+    <div id="kpd-summary-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:1.5rem;">
 
         <div class="bo-card" style="padding:16px 18px;border:1px solid #e2e8f0;border-radius:14px;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
@@ -204,7 +204,7 @@
                 :style="activeTab === 'masuk' ? 'background:#0f172a;color:#fff;border:1.5px solid #0f172a;box-shadow:0 4px 12px rgba(15,23,42,0.18);' : 'background:#fff;color:#334155;border:1.5px solid #e2e8f0;'">
             <span class="material-icons-round" style="font-size:18px;" :style="activeTab === 'masuk' ? 'color:#4ade80;' : 'color:#16a34a;'">payments</span>
             <span>Pemasukan</span>
-            <span style="padding:1px 8px;border-radius:99px;font-size:11px;"
+            <span id="kpd-count-masuk" style="padding:1px 8px;border-radius:99px;font-size:11px;"
                   :style="activeTab === 'masuk' ? 'background:rgba(255,255,255,0.2);color:#fff;' : 'background:#f1f5f9;color:#475569;'">
                 {{ count($pemasukanList) }}
             </span>
@@ -216,7 +216,7 @@
                 :style="activeTab === 'keluar' ? 'background:#0f172a;color:#fff;border:1.5px solid #0f172a;box-shadow:0 4px 12px rgba(15,23,42,0.18);' : 'background:#fff;color:#334155;border:1.5px solid #e2e8f0;'">
             <span class="material-icons-round" style="font-size:18px;" :style="activeTab === 'keluar' ? 'color:#fca5a5;' : 'color:#dc2626;'">shopping_bag</span>
             <span>Pengeluaran</span>
-            <span style="padding:1px 8px;border-radius:99px;font-size:11px;"
+            <span id="kpd-count-keluar" style="padding:1px 8px;border-radius:99px;font-size:11px;"
                   :style="activeTab === 'keluar' ? 'background:rgba(255,255,255,0.2);color:#fff;' : 'background:#f1f5f9;color:#475569;'">
                 {{ count($pengeluaranList) }}
             </span>
@@ -228,7 +228,7 @@
                 :style="activeTab === 'piutang' ? 'background:#b45309;color:#fff;border:1.5px solid #b45309;box-shadow:0 4px 12px rgba(180,83,9,0.25);' : 'background:#fff;color:#b45309;border:1.5px solid #fde68a;'">
             <span class="material-icons-round" style="font-size:18px;">pending_actions</span>
             <span>Piutang (Belum Lunas)</span>
-            <span style="padding:1px 8px;border-radius:99px;font-size:11px;"
+            <span id="kpd-count-piutang" style="padding:1px 8px;border-radius:99px;font-size:11px;"
                   :style="activeTab === 'piutang' ? 'background:rgba(255,255,255,0.25);color:#fff;' : 'background:#fef3c7;color:#b45309;'">
                 {{ count($pendingPiutangTrx ?? []) + count($unpaidProjects) }}
             </span>
@@ -237,39 +237,28 @@
 
     {{-- ── TAB 1: PEMASUKAN ──────────────────────────────────── --}}
     <div x-show="activeTab === 'masuk'">
-        <div class="bo-card" style="padding:22px 24px;border:1px solid #e2e8f0;border-radius:16px;margin-bottom:1.25rem;">
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #f1f5f9;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:38px;height:38px;border-radius:10px;background:#dcfce7;color:#16a34a;display:flex;align-items:center;justify-content:center;">
-                        <span class="material-icons-round">payments</span>
-                    </div>
-                    <div>
-                        <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#0f172a;font-family:'Inter',sans-serif;">Pemasukan</h3>
-                        <div style="font-size:12px;color:#64748b;">Catat pembayaran SPP, pendaftaran, termin, atau pelunasan program</div>
-                    </div>
+        <div class="bo-card" style="padding:18px 22px;border:1px solid #e2e8f0;border-radius:16px;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:40px;height:40px;border-radius:10px;background:#dcfce7;color:#16a34a;display:flex;align-items:center;justify-content:center;">
+                    <span class="material-icons-round">payments</span>
                 </div>
-                <span style="background:#dcfce7;color:#15803d;padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:700;">
+                <div>
+                    <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#0f172a;font-family:'Inter',sans-serif;">Pemasukan Program</h3>
+                    <div style="font-size:12px;color:#64748b;">Catat pembayaran SPP, pendaftaran, termin, atau pelunasan program</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span id="kpd-masuk-total-badge" style="background:#dcfce7;color:#15803d;padding:7px 14px;border-radius:9px;font-size:12.5px;font-weight:700;">
                     Total Diterima: Rp {{ number_format($summary['total_masuk'], 0, ',', '.') }}
                 </span>
+                <button type="button" class="btn-primary" style="background:#15803d;" x-on:click="openTrxModal('masuk')">
+                    <span class="material-icons-round" style="font-size:18px;">add</span>
+                    Tambah Pemasukan
+                </button>
             </div>
-
-            @include('backoffice.partials.kas-transaction-form', [
-                'scope'              => 'formMasuk',
-                'actionExpr'         => "'/backoffice/kas/store'",
-                'programScopeMode'   => 'locked',
-                'lockedProgramRef'   => 'proj:' . $project->id,
-                'lockedProgramLabel' => $project->display_program_title . ' — ' . $project->nama_proyek,
-                'redirectValue'      => '/backoffice/kas-program-detail/' . $project->id,
-                'submitText'         => 'Simpan Pemasukan',
-                'showCancel'         => false,
-                'btnBg'              => '#15803d',
-                'piutangCategories'  => $piutangCategories ?? [],
-                'optProgramMasuk'    => $optProgramMasuk ?? $optMasukList,
-                'optProgramKeluar'   => $optProgramKeluar ?? $optKeluarList,
-            ])
         </div>
 
-        <div class="bo-card" style="padding:0;overflow:hidden;border:1px solid #e2e8f0;border-radius:16px;">
+        <div id="kpd-masuk-history" class="bo-card" style="padding:0;overflow:hidden;border:1px solid #e2e8f0;border-radius:16px;">
             <div style="padding:14px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;background:#fafafa;">
                 <span style="font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#475569;text-transform:uppercase;">RIWAYAT PEMASUKAN</span>
                 <span style="font-size:12px;color:#64748b;">{{ count($pemasukanList) }} transaksi tercatat</span>
@@ -347,39 +336,28 @@
 
     {{-- ── TAB 2: PENGELUARAN ────────────────────────────────── --}}
     <div x-show="activeTab === 'keluar'" style="display:none;">
-        <div class="bo-card" style="padding:22px 24px;border:1px solid #e2e8f0;border-radius:16px;margin-bottom:1.25rem;">
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #f1f5f9;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <div style="width:38px;height:38px;border-radius:10px;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;">
-                        <span class="material-icons-round">shopping_bag</span>
-                    </div>
-                    <div>
-                        <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#0f172a;font-family:'Inter',sans-serif;">Pengeluaran</h3>
-                        <div style="font-size:12px;color:#64748b;">Catat pembelian bahan praktik, honor instruktur/dosen, dan operasional program</div>
-                    </div>
+        <div class="bo-card" style="padding:18px 22px;border:1px solid #e2e8f0;border-radius:16px;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:40px;height:40px;border-radius:10px;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;">
+                    <span class="material-icons-round">shopping_bag</span>
                 </div>
-                <span style="background:#fee2e2;color:#b91c1c;padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:700;">
+                <div>
+                    <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#0f172a;font-family:'Inter',sans-serif;">Pengeluaran Program</h3>
+                    <div style="font-size:12px;color:#64748b;">Catat pembelian bahan praktik, honor instruktur/dosen, dan operasional program</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span id="kpd-keluar-total-badge" style="background:#fee2e2;color:#b91c1c;padding:7px 14px;border-radius:9px;font-size:12.5px;font-weight:700;">
                     Total Biaya: Rp {{ number_format($summary['total_keluar'], 0, ',', '.') }}
                 </span>
+                <button type="button" class="btn-primary" style="background:#dc2626;" x-on:click="openTrxModal('keluar')">
+                    <span class="material-icons-round" style="font-size:18px;">add</span>
+                    Tambah Pengeluaran
+                </button>
             </div>
-
-            @include('backoffice.partials.kas-transaction-form', [
-                'scope'              => 'formKeluar',
-                'actionExpr'         => "'/backoffice/kas/store'",
-                'programScopeMode'   => 'locked',
-                'lockedProgramRef'   => 'proj:' . $project->id,
-                'lockedProgramLabel' => $project->display_program_title . ' — ' . $project->nama_proyek,
-                'redirectValue'      => '/backoffice/kas-program-detail/' . $project->id,
-                'submitText'         => 'Simpan Pengeluaran',
-                'showCancel'         => false,
-                'btnBg'              => '#dc2626',
-                'piutangCategories'  => $piutangCategories ?? [],
-                'optProgramMasuk'    => $optProgramMasuk ?? $optMasukList,
-                'optProgramKeluar'   => $optProgramKeluar ?? $optKeluarList,
-            ])
         </div>
 
-        <div class="bo-card" style="padding:0;overflow:hidden;border:1px solid #e2e8f0;border-radius:16px;">
+        <div id="kpd-keluar-history" class="bo-card" style="padding:0;overflow:hidden;border:1px solid #e2e8f0;border-radius:16px;">
             <div style="padding:14px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;background:#fafafa;">
                 <span style="font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#475569;text-transform:uppercase;">RIWAYAT PENGELUARAN</span>
                 <span style="font-size:12px;color:#64748b;">{{ count($pengeluaranList) }} transaksi tercatat</span>
@@ -443,7 +421,7 @@
     </div>
 
     {{-- ── TAB 3: PIUTANG (TAGIHAN SISWA/DP & PROGRAM BELUM LUNAS) ── --}}
-    <div x-show="activeTab === 'piutang'" style="display:none;">
+    <div id="kpd-piutang-section" x-show="activeTab === 'piutang'" style="display:none;">
         {{-- Bagian A: Tagihan Siswa / Sisa DP pada Program Ini --}}
         <div class="bo-card" style="padding:0;overflow:hidden;border:1px solid #fde68a;border-radius:16px;margin-bottom:1.25rem;">
             <div style="padding:16px 20px;border-bottom:1px solid #fef3c7;display:flex;align-items:center;justify-content:space-between;background:#fffbeb;flex-wrap:wrap;gap:10px;">
@@ -549,6 +527,88 @@
     </div>
 
 
+    {{-- ── MODAL TAMBAH PEMASUKAN ───────────────────────────── --}}
+    <div class="bo-modal-backdrop"
+         x-show="modalMasukOpen"
+         x-transition
+         style="display:none;"
+         x-on:click.self="closeTrxModal('masuk')"
+         x-on:keydown.escape.window="modalMasukOpen && closeTrxModal('masuk')">
+        <div class="bo-modal wide" style="max-width:650px;width:95%;padding:26px 28px;" x-on:click.stop>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #f1f5f9;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:10px;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;">
+                        <span class="material-icons-round">payments</span>
+                    </div>
+                    <h3 style="margin:0;font-size:1.15rem;font-weight:700;">Tambah Pemasukan Program</h3>
+                </div>
+                <button type="button" class="btn-icon" x-on:click="closeTrxModal('masuk')">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+
+            @include('backoffice.partials.kas-transaction-form', [
+                'scope'               => 'formMasuk',
+                'editorId'            => 'summernote-kas-keterangan-masuk',
+                'actionExpr'          => "'/backoffice/kas/store'",
+                'programScopeMode'    => 'locked',
+                'lockedProgramRef'    => 'proj:' . $project->id,
+                'lockedProgramLabel'  => $project->display_program_title . ' — ' . $project->nama_proyek,
+                'redirectValue'       => '/backoffice/kas-program-detail/' . $project->id,
+                'submitText'          => 'Simpan',
+                'showCancel'          => true,
+                'cancelAction'        => "closeTrxModal('masuk')",
+                'draftBannerFlagExpr' => 'draftRestoredMasuk',
+                'resetDraftExpr'      => "resetTrxDraft('masuk')",
+                'btnBg'               => '#15803d',
+                'piutangCategories'   => $piutangCategories ?? [],
+                'optProgramMasuk'     => $optProgramMasuk ?? $optMasukList,
+                'optProgramKeluar'    => $optProgramKeluar ?? $optKeluarList,
+            ])
+        </div>
+    </div>
+
+    {{-- ── MODAL TAMBAH PENGELUARAN ─────────────────────────── --}}
+    <div class="bo-modal-backdrop"
+         x-show="modalKeluarOpen"
+         x-transition
+         style="display:none;"
+         x-on:click.self="closeTrxModal('keluar')"
+         x-on:keydown.escape.window="modalKeluarOpen && closeTrxModal('keluar')">
+        <div class="bo-modal wide" style="max-width:650px;width:95%;padding:26px 28px;" x-on:click.stop>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #f1f5f9;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:36px;height:36px;border-radius:10px;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;">
+                        <span class="material-icons-round">shopping_bag</span>
+                    </div>
+                    <h3 style="margin:0;font-size:1.15rem;font-weight:700;">Tambah Pengeluaran Program</h3>
+                </div>
+                <button type="button" class="btn-icon" x-on:click="closeTrxModal('keluar')">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+
+            @include('backoffice.partials.kas-transaction-form', [
+                'scope'               => 'formKeluar',
+                'editorId'            => 'summernote-kas-keterangan-keluar',
+                'actionExpr'          => "'/backoffice/kas/store'",
+                'programScopeMode'    => 'locked',
+                'lockedProgramRef'    => 'proj:' . $project->id,
+                'lockedProgramLabel'  => $project->display_program_title . ' — ' . $project->nama_proyek,
+                'redirectValue'       => '/backoffice/kas-program-detail/' . $project->id,
+                'submitText'          => 'Simpan',
+                'showCancel'          => true,
+                'cancelAction'        => "closeTrxModal('keluar')",
+                'draftBannerFlagExpr' => 'draftRestoredKeluar',
+                'resetDraftExpr'      => "resetTrxDraft('keluar')",
+                'btnBg'               => '#dc2626',
+                'piutangCategories'   => $piutangCategories ?? [],
+                'optProgramMasuk'     => $optProgramMasuk ?? $optMasukList,
+                'optProgramKeluar'    => $optProgramKeluar ?? $optKeluarList,
+            ])
+        </div>
+    </div>
+
     <form id="programTrxDeleteForm" method="POST" action="" style="display:none;">
         @csrf
         <input type="hidden" name="redirect_to" value="/backoffice/kas-program-detail/{{ $project->id }}">
@@ -562,52 +622,178 @@
 <script>
 function kasProgramDetailData() {
     const today = new Date().toISOString().slice(0, 10);
+    const makeDefaultTrx = (type, resetTick = 0) => ({
+        editMode:           false,
+        resetTick:          resetTick,
+        program_ref:        'proj:{{ $project->id }}',
+        tanggal:            new Date().toISOString().slice(0, 10),
+        type:               type,
+        jenis:              '',
+        deskripsi:          '',
+        satuan:             'Paket',
+        volume:             1,
+        hargaSatuanDisplay: '',
+        payment_mode:       'lunas',
+        totalHargaDisplay:  '',
+        dpNominalDisplay:   '',
+        piutang_nama:       '',
+        no_hp:              '',
+        metode_pembayaran:  'Transfer Bank',
+        keterangan:         '',
+        kodeMode:           'auto',
+        kode:               '',
+        bukti_gambar:       '',
+    });
+
     return {
         activeTab:      'masuk',
+        modalMasukOpen:  false,
+        modalKeluarOpen: false,
+        draftRestoredMasuk:  false,
+        draftRestoredKeluar: false,
+        draftKeyMasuk:  'dhs_kas_detail_masuk_{{ $project->id }}_v1',
+        draftKeyKeluar: 'dhs_kas_detail_keluar_{{ $project->id }}_v1',
+        draftMasuk:     null,
+        draftKeluar:    null,
         nilaiDisplay:   '{{ $project->nilai_proyek ? number_format($project->nilai_proyek, 0, ",", ".") : "0" }}',
         projects:       @json($projectsData),
         unitsList:      @json($unitsData),
         pendingTrxList: @json($pendingPiutangTrx ?? []),
 
+        formMasuk:  makeDefaultTrx('masuk', 0),
+        formKeluar: makeDefaultTrx('keluar', 0),
 
-        formMasuk: {
-            editMode:           false,
-            program_ref:        'proj:{{ $project->id }}',
-            tanggal:            today,
-            type:               'masuk',
-            jenis:              '',
-            deskripsi:          '',
-            satuan:             'Paket',
-            volume:             1,
-            hargaSatuanDisplay: '',
-            payment_mode:       'lunas',
-            totalHargaDisplay:  '',
-            dpNominalDisplay:   '',
-            piutang_nama:       '',
-            keterangan:         '',
-            kodeMode:           'auto',
-            kode:               '',
-            bukti_gambar:       '',
+        init() {
+            if (window.DHSFinanceDraft) {
+                this.draftMasuk  = window.DHSFinanceDraft.load(this.draftKeyMasuk);
+                this.draftKeluar = window.DHSFinanceDraft.load(this.draftKeyKeluar);
+            }
+            this.$watch(() => JSON.stringify(this.formMasuk), () => {
+                if (this.modalMasukOpen) {
+                    const snap = JSON.parse(JSON.stringify(this.formMasuk));
+                    this.draftMasuk = snap;
+                    if (window.DHSFinanceDraft) window.DHSFinanceDraft.save(this.draftKeyMasuk, snap);
+                }
+            });
+            this.$watch(() => JSON.stringify(this.formKeluar), () => {
+                if (this.modalKeluarOpen) {
+                    const snap = JSON.parse(JSON.stringify(this.formKeluar));
+                    this.draftKeluar = snap;
+                    if (window.DHSFinanceDraft) window.DHSFinanceDraft.save(this.draftKeyKeluar, snap);
+                }
+            });
         },
 
-        formKeluar: {
-            editMode:           false,
-            program_ref:        'proj:{{ $project->id }}',
-            tanggal:            today,
-            type:               'keluar',
-            jenis:              '',
-            deskripsi:          '',
-            satuan:             'Paket',
-            volume:             1,
-            hargaSatuanDisplay: '',
-            payment_mode:       'lunas',
-            totalHargaDisplay:  '',
-            dpNominalDisplay:   '',
-            piutang_nama:       '',
-            keterangan:         '',
-            kodeMode:           'auto',
-            kode:               '',
-            bukti_gambar:       '',
+        openTrxModal(type) {
+            const isMasuk  = type === 'masuk';
+            const key      = isMasuk ? this.draftKeyMasuk : this.draftKeyKeluar;
+            const current  = isMasuk ? this.formMasuk : this.formKeluar;
+            const nextTick = (current.resetTick || 0) + 1;
+            const defaults = makeDefaultTrx(type, nextTick);
+            const draft    = (isMasuk ? this.draftMasuk : this.draftKeluar)
+                || (window.DHSFinanceDraft ? window.DHSFinanceDraft.load(key) : null);
+            const hasContent = window.DHSFinanceDraft ? window.DHSFinanceDraft.hasUserInput(draft, defaults) : false;
+
+            if (isMasuk) {
+                if (draft && hasContent) {
+                    this.formMasuk = { ...defaults, ...draft, type: 'masuk', editMode: false, resetTick: nextTick };
+                    this.draftRestoredMasuk = true;
+                } else {
+                    this.formMasuk = defaults;
+                    this.draftRestoredMasuk = false;
+                }
+                this.modalMasukOpen = true;
+                this.$nextTick(() => {
+                    if (window.DHSKasHelper && window.DHSKasHelper.initSummernote) {
+                        window.DHSKasHelper.initSummernote('#summernote-kas-keterangan-masuk', this.formMasuk.keterangan || '');
+                    }
+                });
+            } else {
+                if (draft && hasContent) {
+                    this.formKeluar = { ...defaults, ...draft, type: 'keluar', editMode: false, resetTick: nextTick };
+                    this.draftRestoredKeluar = true;
+                } else {
+                    this.formKeluar = defaults;
+                    this.draftRestoredKeluar = false;
+                }
+                this.modalKeluarOpen = true;
+                this.$nextTick(() => {
+                    if (window.DHSKasHelper && window.DHSKasHelper.initSummernote) {
+                        window.DHSKasHelper.initSummernote('#summernote-kas-keterangan-keluar', this.formKeluar.keterangan || '');
+                    }
+                });
+            }
+        },
+
+        closeTrxModal(type) {
+            window.dispatchEvent(new CustomEvent('kas-form-sync'));
+            if (type === 'masuk') {
+                const snap = JSON.parse(JSON.stringify(this.formMasuk));
+                this.draftMasuk = snap;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.save(this.draftKeyMasuk, snap);
+                this.modalMasukOpen = false;
+            } else {
+                const snap = JSON.parse(JSON.stringify(this.formKeluar));
+                this.draftKeluar = snap;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.save(this.draftKeyKeluar, snap);
+                this.modalKeluarOpen = false;
+            }
+        },
+
+        resetTrxDraft(type) {
+            if (type === 'masuk') {
+                const nextTick = (this.formMasuk.resetTick || 0) + 1;
+                this.draftMasuk = null;
+                this.draftRestoredMasuk = false;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.draftKeyMasuk);
+                this.formMasuk = makeDefaultTrx('masuk', nextTick);
+                this.$nextTick(() => {
+                    if (window.DHSKasHelper && window.DHSKasHelper.initSummernote) {
+                        window.DHSKasHelper.initSummernote('#summernote-kas-keterangan-masuk', '');
+                    }
+                });
+            } else {
+                const nextTick = (this.formKeluar.resetTick || 0) + 1;
+                this.draftKeluar = null;
+                this.draftRestoredKeluar = false;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.draftKeyKeluar);
+                this.formKeluar = makeDefaultTrx('keluar', nextTick);
+                this.$nextTick(() => {
+                    if (window.DHSKasHelper && window.DHSKasHelper.initSummernote) {
+                        window.DHSKasHelper.initSummernote('#summernote-kas-keterangan-keluar', '');
+                    }
+                });
+            }
+        },
+
+        clearAddDraftOnSubmit(scopeName) {
+            if (scopeName === 'formKeluar') {
+                this.draftKeluar = null;
+                this.draftRestoredKeluar = false;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.draftKeyKeluar);
+            } else {
+                this.draftMasuk = null;
+                this.draftRestoredMasuk = false;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.draftKeyMasuk);
+            }
+        },
+
+        async handleAfterKasSaveAndAdd(scopeName, res) {
+            this.resetTrxDraft(scopeName === 'formKeluar' ? 'keluar' : 'masuk');
+            if (window.DHSFinanceDraft) {
+                await window.DHSFinanceDraft.refreshDomSections([
+                    '#kpd-status-badge',
+                    '#kpd-summary-cards',
+                    '#kpd-count-masuk',
+                    '#kpd-count-keluar',
+                    '#kpd-count-piutang',
+                    '#kpd-masuk-total-badge',
+                    '#kpd-masuk-history',
+                    '#kpd-keluar-total-badge',
+                    '#kpd-keluar-history',
+                    '#kpd-piutang-section'
+                ]);
+            }
         },
 
         deleteTrx(id) {

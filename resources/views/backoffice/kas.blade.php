@@ -30,7 +30,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <button type="button" x-on:click="piutangOverviewModal = true" class="btn-secondary" style="font-size:13px;padding:8px 14px;border-color:#d97706;color:#b45309;background:#fffbeb;">
                 <span class="material-icons-round" style="font-size:17px;">pending_actions</span>
-                Uang di Lapangan ({{ count($piutangTrxList) }})
+                Uang di Lapangan (<span x-text="piutangItems.length">{{ count($piutangTrxList) }}</span>)
             </button>
             <a href="/backoffice/kas-keuangan-program" class="btn-secondary" style="font-size:13px;padding:8px 14px;">
                 <span class="material-icons-round" style="font-size:17px;">folder_open</span>
@@ -76,8 +76,8 @@
                 <span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:#64748b;text-transform:uppercase;">Piutang</span>
                 <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fef3c7;color:#b45309;" x-text="summaryFiltered.persenPiutang.toFixed(1) + '%'">0.0%</span>
             </div>
-            <div style="font-size:21px;font-weight:800;color:#b45309;">Rp {{ number_format($totalPiutangDisplay, 0, ',', '.') }}</div>
-            <div style="font-size:11.5px;color:#92400e;margin-top:4px;">{{ count($piutangTrxList) }} tagihan / sisa DP belum lunas &rarr;</div>
+            <div style="font-size:21px;font-weight:800;color:#b45309;" x-text="'Rp ' + formatNumber(totalPiutangValue)">Rp {{ number_format($totalPiutangDisplay, 0, ',', '.') }}</div>
+            <div style="font-size:11.5px;color:#92400e;margin-top:4px;"><span x-text="piutangItems.length">{{ count($piutangTrxList) }}</span> tagihan / sisa DP belum lunas &rarr;</div>
         </button>
 
         {{-- 4. Selisih (Saldo / Net) --}}
@@ -229,30 +229,32 @@
          x-show="modal.open"
          x-transition
          style="display:none;"
-         x-on:click.self="modal.open = false"
-         x-on:keydown.escape.window="modal.open = false">
+         x-on:click.self="closeModal()"
+         x-on:keydown.escape.window="modal.open && closeModal()">
         <div class="bo-modal wide" style="max-width:650px;width:95%;padding:26px 28px;" x-on:click.stop>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #f1f5f9;">
                 <h3 style="margin:0;font-size:1.15rem;font-weight:700;"
                     x-text="modal.mode === 'add' ? 'Tambah Transaksi Umum' : 'Edit Transaksi'"></h3>
-                <button type="button" class="btn-icon" x-on:click="modal.open = false">
+                <button type="button" class="btn-icon" x-on:click="closeModal()">
                     <span class="material-icons-round">close</span>
                 </button>
             </div>
 
             @include('backoffice.partials.kas-transaction-form', [
-                'scope'             => 'modal.form',
-                'actionExpr'        => "modal.mode === 'add' ? '/backoffice/kas/store' : '/backoffice/kas/' + modal.editId + '/update'",
-                'programScopeMode'  => 'umum',
-                'redirectValue'     => '/backoffice/kas',
-                'submitText'        => 'Simpan Transaksi Umum',
-                'showCancel'        => true,
-                'cancelAction'      => 'modal.open = false',
-                'piutangCategories' => $piutangCategories ?? [],
-                'optUmumMasuk'      => $optUmumMasuk ?? $optMasukList,
-                'optUmumKeluar'     => $optUmumKeluar ?? $optKeluarList,
-                'optProgramMasuk'   => $optProgramMasuk ?? $optMasukList,
-                'optProgramKeluar'  => $optProgramKeluar ?? $optKeluarList,
+                'scope'               => 'modal.form',
+                'actionExpr'          => "modal.mode === 'add' ? '/backoffice/kas/store' : '/backoffice/kas/' + modal.editId + '/update'",
+                'programScopeMode'    => 'umum',
+                'redirectValue'       => '/backoffice/kas',
+                'submitText'          => 'Simpan',
+                'showCancel'          => true,
+                'cancelAction'        => 'closeModal()',
+                'draftBannerFlagExpr' => 'draftRestored',
+                'resetDraftExpr'      => 'resetAddDraft()',
+                'piutangCategories'   => $piutangCategories ?? [],
+                'optUmumMasuk'        => $optUmumMasuk ?? $optMasukList,
+                'optUmumKeluar'       => $optUmumKeluar ?? $optKeluarList,
+                'optProgramMasuk'     => $optProgramMasuk ?? $optMasukList,
+                'optProgramKeluar'    => $optProgramKeluar ?? $optKeluarList,
             ])
         </div>
     </div>
@@ -436,7 +438,7 @@
                     <div>
                         <h3 style="margin:0;font-size:1.15rem;font-weight:800;color:#0f172a;">Rincian Uang di Lapangan (Piutang &amp; Sisa DP)</h3>
                         <div style="font-size:12.5px;color:#64748b;">
-                            Total belum masuk kas: <strong style="color:#b45309;">Rp {{ number_format($totalPiutangDisplay, 0, ',', '.') }}</strong>
+                            Total belum masuk kas: <strong style="color:#b45309;" x-text="'Rp ' + formatNumber(totalPiutangValue)">Rp {{ number_format($totalPiutangDisplay, 0, ',', '.') }}</strong>
                         </div>
                     </div>
                 </div>
@@ -461,35 +463,35 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse($piutangTrxList as $pt)
-                                    <tr>
-                                        <td style="white-space:nowrap;font-size:12.5px;">{{ $pt->tanggal ? $pt->tanggal->format('d M Y') : '-' }}</td>
-                                        <td>
-                                            <div style="font-weight:700;color:#b45309;font-size:12.5px;">{{ $pt->piutang_nama ?: 'Belum Dinamai' }}</div>
-                                            <div style="font-size:12.5px;color:#0f172a;font-weight:600;">{{ $pt->deskripsi ?: '-' }}</div>
-                                            <div style="font-size:11px;color:#64748b;font-family:monospace;">{{ $pt->kode ?: '-' }}</div>
-                                        </td>
-                                        <td style="font-size:12px;">
-                                            @if($pt->program)
-                                                <span style="color:#334155;font-weight:600;">{{ $pt->program->title }}</span>
-                                            @else
-                                                <span style="color:#0369a1;font-weight:600;">Umum</span>
-                                            @endif
-                                        </td>
-                                        <td style="text-align:right;font-weight:800;color:#b45309;white-space:nowrap;">
-                                            Rp {{ number_format($pt->jumlah, 0, ',', '.') }}
-                                        </td>
-                                        <td style="text-align:center;color:#64748b;font-size:12px;">
-                                            Gunakan Edit pada transaksi untuk pembayaran
-                                        </td>
-                                    </tr>
-                                @empty
+                                <template x-if="piutangItems.length === 0">
                                     <tr>
                                         <td colspan="5" style="text-align:center;padding:2rem;color:#15803d;font-weight:600;">
                                             Tidak ada tagihan siswa/DP perorangan yang belum lunas.
                                         </td>
                                     </tr>
-                                @endforelse
+                                </template>
+                                <template x-for="pt in piutangItems" :key="pt.id">
+                                    <tr>
+                                        <td style="white-space:nowrap;font-size:12.5px;" x-text="formatTanggal(pt.tanggal)"></td>
+                                        <td>
+                                            <div style="font-weight:700;color:#b45309;font-size:12.5px;" x-text="pt.piutang_nama || 'Belum Dinamai'"></div>
+                                            <div style="font-size:12.5px;color:#0f172a;font-weight:600;" x-text="pt.deskripsi || '-'"></div>
+                                            <div style="font-size:11px;color:#64748b;font-family:monospace;" x-text="pt.kode || '-'"></div>
+                                        </td>
+                                        <td style="font-size:12px;">
+                                            <template x-if="pt.program">
+                                                <span style="color:#334155;font-weight:600;" x-text="pt.program.title"></span>
+                                            </template>
+                                            <template x-if="!pt.program">
+                                                <span style="color:#0369a1;font-weight:600;">Umum</span>
+                                            </template>
+                                        </td>
+                                        <td style="text-align:right;font-weight:800;color:#b45309;white-space:nowrap;" x-text="'Rp ' + formatNumber(pt.jumlah)"></td>
+                                        <td style="text-align:center;color:#64748b;font-size:12px;">
+                                            Gunakan Edit pada transaksi untuk pembayaran
+                                        </td>
+                                    </tr>
+                                </template>
                             </tbody>
                         </table>
                     </div>
@@ -537,6 +539,51 @@ function kasData() {
         // ── Data ──────────────────────────────────────────────
         items:     @json($transactions),
         unitsList: @json($unitsData),
+        draftKey:  'dhs_kas_umum_add_draft_v1',
+        addDraft:  null,
+        draftRestored: false,
+
+        defaultAddForm(resetTick = 0) {
+            return {
+                editMode:           false,
+                resetTick:          resetTick,
+                itemId:             null,
+                is_piutang:         false,
+                piutang_lunas_at:   null,
+                is_pending_piutang: false,
+                sisa_piutang:       0,
+                program_ref:        '',
+                programLabel:       '',
+                tanggal:            new Date().toISOString().slice(0, 10),
+                type:               '',
+                jenis:              '',
+                deskripsi:          '',
+                satuan:             'Paket',
+                volume:             1,
+                hargaSatuanDisplay: '',
+                payment_mode:       'lunas',
+                totalHargaDisplay:  '',
+                dpNominalDisplay:   '',
+                piutang_nama:       '',
+                no_hp:              '',
+                metode_pembayaran:  'Transfer Bank',
+                keterangan:         '',
+                kodeMode:           'auto',
+                kode:               '',
+                bukti_gambar:       '',
+            };
+        },
+
+        normalizeItem(i) {
+            return {
+                ...i,
+                jumlah:       parseFloat(i.jumlah) || 0,
+                volume:       parseFloat(i.volume) || 1,
+                harga_satuan: i.harga_satuan !== null && i.harga_satuan !== undefined ? parseFloat(i.harga_satuan) : (parseFloat(i.jumlah) || 0),
+                program:      i.program || null,
+                project:      i.project || null,
+            };
+        },
 
         modal: {
             open: false,
@@ -544,6 +591,7 @@ function kasData() {
             editId: null,
             form: {
                 editMode: false,
+                resetTick: 0,
                 program_ref: '',
                 programLabel: '',
                 tanggal: new Date().toISOString().slice(0, 10),
@@ -554,6 +602,7 @@ function kasData() {
                 volume: 1,
                 hargaSatuanDisplay: '',
                 payment_mode: 'lunas',
+                totalHargaDisplay: '',
                 dpNominalDisplay: '',
                 piutang_nama: '',
                 no_hp: '',
@@ -569,14 +618,26 @@ function kasData() {
         detailModal:   { open: false, item: null },
 
         init() {
-            this.items = this.items.map(i => ({
-                ...i,
-                jumlah:       parseFloat(i.jumlah) || 0,
-                volume:       parseFloat(i.volume) || 1,
-                harga_satuan: i.harga_satuan !== null && i.harga_satuan !== undefined ? parseFloat(i.harga_satuan) : (parseFloat(i.jumlah) || 0),
-                program:      i.program || null,
-                project:      i.project || null,
-            }));
+            this.items = this.items.map(i => this.normalizeItem(i));
+            const savedDraft = window.DHSFinanceDraft ? window.DHSFinanceDraft.load(this.draftKey) : null;
+            if (savedDraft) {
+                this.addDraft = savedDraft;
+            }
+            this.$watch(() => JSON.stringify(this.modal.form), () => {
+                if (this.modal.open && this.modal.mode === 'add' && !this.modal.form.editMode) {
+                    const snap = JSON.parse(JSON.stringify(this.modal.form));
+                    this.addDraft = snap;
+                    if (window.DHSFinanceDraft) window.DHSFinanceDraft.save(this.draftKey, snap);
+                }
+            });
+        },
+
+        get piutangItems() {
+            return this.items.filter(i => i.type === 'masuk' && i.is_piutang && !i.piutang_lunas_at);
+        },
+
+        get totalPiutangValue() {
+            return this.piutangItems.reduce((sum, i) => sum + (parseFloat(i.jumlah) || 0), 0);
         },
 
         get filtered() {
@@ -599,9 +660,7 @@ function kasData() {
             });
             const saldo  = masuk - keluar;
             const persen = masuk > 0 ? (saldo / masuk) * 100 : 0;
-            const piutang = this.items
-                .filter(i => i.type === 'masuk' && i.is_piutang && !i.piutang_lunas_at)
-                .reduce((sum, i) => sum + i.jumlah, 0);
+            const piutang = this.totalPiutangValue;
             return {
                 masuk,
                 keluar,
@@ -647,39 +706,61 @@ function kasData() {
             this.detailModal.open = true;
         },
 
+        closeModal() {
+            window.dispatchEvent(new CustomEvent('kas-form-sync'));
+            if (this.modal.open && this.modal.mode === 'add' && !this.modal.form.editMode) {
+                const snap = JSON.parse(JSON.stringify(this.modal.form));
+                this.addDraft = snap;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.save(this.draftKey, snap);
+            }
+            this.modal.open = false;
+        },
+
+        resetAddDraft() {
+            const nextTick = (this.modal.form.resetTick || 0) + 1;
+            this.addDraft = null;
+            this.draftRestored = false;
+            if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.draftKey);
+            this.modal.form = this.defaultAddForm(nextTick);
+            this.$nextTick(() => {
+                if (window.DHSKasHelper && window.DHSKasHelper.initSummernote) {
+                    window.DHSKasHelper.initSummernote('#summernote-kas-keterangan', '');
+                }
+            });
+        },
+
+        clearAddDraftOnSubmit() {
+            this.addDraft = null;
+            this.draftRestored = false;
+            if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.draftKey);
+        },
+
+        handleAfterKasSaveAndAdd(scope, res) {
+            if (res && Array.isArray(res.items)) {
+                const newItems = res.items.map(i => this.normalizeItem(i));
+                this.items = [...newItems, ...this.items];
+            }
+            this.resetAddDraft();
+        },
+
         openModal(mode, item) {
             this.modal.mode   = mode;
             this.modal.editId = item ? item.id : null;
+            const nextTick = (this.modal.form.resetTick || 0) + 1;
 
             if (mode === 'add') {
-                this.modal.form = {
-                    editMode:           false,
-                    itemId:             null,
-                    is_piutang:         false,
-                    piutang_lunas_at:   null,
-                    is_pending_piutang: false,
-                    sisa_piutang:       0,
-                    program_ref:        '',
-                    programLabel:       '',
-                    tanggal:            new Date().toISOString().slice(0, 10),
-                    type:               '',
-                    jenis:              '',
-                    deskripsi:          '',
-                    satuan:             'Paket',
-                    volume:             1,
-                    hargaSatuanDisplay: '',
-                    payment_mode:       'lunas',
-                    totalHargaDisplay:  '',
-                    dpNominalDisplay:   '',
-                    piutang_nama:       '',
-                    no_hp:              '',
-                    metode_pembayaran:  'Transfer Bank',
-                    keterangan:         '',
-                    kodeMode:           'auto',
-                    kode:               '',
-                    bukti_gambar:       '',
-                };
+                const defaults = this.defaultAddForm(nextTick);
+                const draft = this.addDraft || (window.DHSFinanceDraft ? window.DHSFinanceDraft.load(this.draftKey) : null);
+                const hasContent = window.DHSFinanceDraft ? window.DHSFinanceDraft.hasUserInput(draft, defaults) : false;
+                if (draft && hasContent) {
+                    this.modal.form = { ...defaults, ...draft, editMode: false, resetTick: nextTick };
+                    this.draftRestored = true;
+                } else {
+                    this.modal.form = defaults;
+                    this.draftRestored = false;
+                }
             } else {
+                this.draftRestored = false;
                 const harga = item.harga_satuan !== null && item.harga_satuan !== undefined
                     ? parseFloat(item.harga_satuan)
                     : (parseFloat(item.jumlah) || 0);
@@ -689,6 +770,7 @@ function kasData() {
                 const sisaPiutang = isPendingPt ? (parseFloat(item.jumlah) || 0) : 0;
                 this.modal.form = {
                     editMode:           true,
+                    resetTick:          nextTick,
                     itemId:             item.id,
                     is_piutang:         !!item.is_piutang,
                     piutang_lunas_at:   item.piutang_lunas_at || null,

@@ -58,7 +58,7 @@
 @endpush
 
 @section('content')
-<div x-data="kasKeuanganProgramPage()">
+<div x-data="kasKeuanganProgramPage()" x-init="init()">
 
     {{-- Flash Message --}}
     @if(session('success'))
@@ -89,7 +89,7 @@
     </div>
 
     {{-- 4 Summary Cards Khusus Program: Pemasukan, Pengeluaran, Piutang, Selisih --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:1.5rem;">
+    <div id="kkp-summary-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:1.5rem;">
 
         {{-- 1. Pemasukan Program --}}
         <div class="bo-card" style="padding:18px 20px;border-left:4px solid #16a34a;border-radius:14px;">
@@ -153,7 +153,7 @@
             </button>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;">
+        <div id="kkp-kategori-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;">
             @foreach($programKategori as $kat)
                 <a href="/backoffice/kas-kategori-kas/{{ $kat->id }}" class="kas-cat-card">
                     <div>
@@ -234,7 +234,7 @@
                         <th style="text-align:center;">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="kkp-per-program-tbody">
                     @forelse($perProgramData as $index => $pp)
                         <tr x-show="!progSearch || '{{ strtolower(addslashes($pp['title'])) }} {{ strtolower(addslashes($pp['category_name'])) }}'.includes(progSearch.toLowerCase())">
                             <td style="text-align:center;font-weight:600;color:#94a3b8;">{{ $index + 1 }}</td>
@@ -291,14 +291,14 @@
          x-show="modalOpen"
          x-transition
          style="display:none;z-index:1150;backdrop-filter:blur(4px);background:rgba(15,23,42,0.55);"
-         x-on:click.self="modalOpen = false"
-         x-on:keydown.escape.window="modalOpen = false">
+         x-on:click.self="closeModal()"
+         x-on:keydown.escape.window="modalOpen && closeModal()">
         <div class="bo-modal"
-             style="max-width:560px;width:95%;padding:0;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.28);"
+             style="max-width:560px;width:95%;padding:0;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.28);max-height:92vh;display:flex;flex-direction:column;"
              x-on:click.stop>
 
             {{-- Gradient Header --}}
-            <div style="background:linear-gradient(135deg,#0F2440 0%,#1A365D 65%,#254b82 100%);padding:22px 26px;color:#fff;position:relative;">
+            <div style="background:linear-gradient(135deg,#0F2440 0%,#1A365D 65%,#254b82 100%);padding:22px 26px;color:#fff;position:relative;flex-shrink:0;">
                 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
                     <div style="display:flex;align-items:center;gap:12px;">
                         <div style="width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
@@ -312,7 +312,7 @@
                         </div>
                     </div>
                     <button type="button"
-                            x-on:click="modalOpen = false"
+                            x-on:click="closeModal()"
                             style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                         <span class="material-icons-round" style="font-size:18px;">close</span>
                     </button>
@@ -320,17 +320,57 @@
             </div>
 
             {{-- Body --}}
-            <div style="padding:22px 26px 24px;background:#fff;">
+            <div x-ref="modalBodyScroll" style="padding:22px 26px 24px;background:#fff;overflow-y:auto;">
+
+                {{-- Banner Draft Dipulihkan --}}
+                <div x-show="(modalTab === 'kategori' && catDraftRestored) || (modalTab === 'program' && progDraftRestored)"
+                     x-transition
+                     style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:12px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"
+                     :style="((modalTab === 'kategori' && catDraftRestored) || (modalTab === 'program' && progDraftRestored)) ? 'display:flex;' : 'display:none;'">
+                    <div style="display:flex;align-items:center;gap:8px;font-weight:600;">
+                        <span class="material-icons-round" style="font-size:17px;color:#2563eb;">restore</span>
+                        <span>Data isian sebelumnya masih tersimpan (belum dikirim).</span>
+                    </div>
+                    <button type="button"
+                            x-on:click="resetCurrentDraft(modalTab)"
+                            style="background:#fff;border:1px solid #93c5fd;color:#1d4ed8;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:7px;cursor:pointer;">
+                        Kosongkan Form
+                    </button>
+                </div>
+
+                {{-- Banner Sukses Simpan dan Tambah --}}
+                <div x-show="saveSuccessMsg"
+                     x-transition
+                     style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;color:#166534;font-size:12.5px;font-weight:600;align-items:center;justify-content:space-between;gap:10px;"
+                     :style="saveSuccessMsg ? 'display:flex;' : 'display:none;'">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="material-icons-round" style="font-size:18px;color:#16a34a;">check_circle</span>
+                        <span x-text="saveSuccessMsg"></span>
+                    </div>
+                    <button type="button" x-on:click="saveSuccessMsg = ''" style="background:none;border:none;color:#15803d;cursor:pointer;font-size:18px;line-height:1;">&times;</button>
+                </div>
+
+                {{-- Banner Error Simpan dan Tambah --}}
+                <div x-show="saveErrorMsg"
+                     x-transition
+                     style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12.5px;font-weight:600;align-items:center;justify-content:space-between;gap:10px;"
+                     :style="saveErrorMsg ? 'display:flex;' : 'display:none;'">
+                    <div style="display:flex;align-items:center;gap:8px;white-space:pre-line;">
+                        <span class="material-icons-round" style="font-size:18px;color:#dc2626;">error</span>
+                        <span x-text="saveErrorMsg"></span>
+                    </div>
+                    <button type="button" x-on:click="saveErrorMsg = ''" style="background:none;border:none;color:#b91c1c;cursor:pointer;font-size:18px;line-height:1;">&times;</button>
+                </div>
 
                 {{-- Segmented Mode Switcher --}}
                 <div style="display:grid;grid-template-columns:1fr 1fr;background:#f1f5f9;padding:4px;border-radius:12px;gap:4px;margin-bottom:20px;border:1px solid #e2e8f0;">
-                    <button type="button" x-on:click="modalTab = 'kategori'"
+                    <button type="button" x-on:click="modalTab = 'kategori'; saveSuccessMsg = ''; saveErrorMsg = '';"
                             style="border:none;padding:9px 12px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;"
                             :style="modalTab === 'kategori' ? 'background:#ffffff;color:#0f172a;box-shadow:0 2px 8px rgba(15,23,42,0.08);' : 'background:transparent;color:#64748b;'">
                         <span class="material-icons-round" style="font-size:16px;" :style="modalTab === 'kategori' ? 'color:#1d4ed8;' : ''">category</span>
                         <span>Kategori Baru</span>
                     </button>
-                    <button type="button" x-on:click="modalTab = 'program'"
+                    <button type="button" x-on:click="modalTab = 'program'; saveSuccessMsg = ''; saveErrorMsg = '';"
                             style="border:none;padding:9px 12px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;"
                             :style="modalTab === 'program' ? 'background:#ffffff;color:#0f172a;box-shadow:0 2px 8px rgba(15,23,42,0.08);' : 'background:transparent;color:#64748b;'">
                         <span class="material-icons-round" style="font-size:16px;" :style="modalTab === 'program' ? 'color:#1d4ed8;' : ''">playlist_add</span>
@@ -339,7 +379,11 @@
                 </div>
 
                 {{-- Form 1: Tambah Kategori Program Akademi Baru --}}
-                <form x-show="modalTab === 'kategori'" method="POST" action="/backoffice/kas-kategori-program/store">
+                <form x-ref="catAddFormEl"
+                      x-show="modalTab === 'kategori'"
+                      method="POST"
+                      action="/backoffice/kas-kategori-program/store"
+                      x-on:submit="clearDraftBeforeNormalSave('kategori')">
                     @csrf
                     <div style="display:flex;flex-direction:column;gap:15px;">
 
@@ -435,17 +479,30 @@
 
                     </div>
 
-                    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #f1f5f9;">
-                        <button type="button" class="btn-secondary" style="border-radius:10px;padding:9px 18px;" x-on:click="modalOpen = false">Batal</button>
-                        <button type="submit" class="btn-primary" style="border-radius:10px;padding:9px 20px;box-shadow:0 4px 12px rgba(26,54,93,0.22);">
+                    <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #f1f5f9;flex-wrap:wrap;">
+                        <button type="button" class="btn-secondary" style="border-radius:10px;padding:9px 18px;" x-on:click="closeModal()" :disabled="isSubmitting">Batal</button>
+                        <button type="button"
+                                class="btn-secondary"
+                                style="border-radius:10px;padding:9px 16px;border-color:#0284c7;color:#0369a1;background:#f0f9ff;"
+                                x-on:click="saveAndAdd('kategori', $refs.catAddFormEl)"
+                                :disabled="isSubmitting">
+                            <span class="material-icons-round" style="font-size:18px;" x-text="isSubmitting ? 'hourglass_top' : 'playlist_add'"></span>
+                            <span x-text="isSubmitting ? 'Menyimpan...' : 'Simpan dan Tambah'"></span>
+                        </button>
+                        <button type="submit" class="btn-primary" style="border-radius:10px;padding:9px 20px;box-shadow:0 4px 12px rgba(26,54,93,0.22);" :disabled="isSubmitting">
                             <span class="material-icons-round" style="font-size:18px;">save</span>
-                            Simpan Kategori Program
+                            Simpan
                         </button>
                     </div>
                 </form>
 
                 {{-- Form 2: Tambah Sub-Program ke Kategori yang Sudah Ada --}}
-                <form x-show="modalTab === 'program'" style="display:none;" method="POST" action="/backoffice/kas-program-item/store">
+                <form x-ref="progAddFormEl"
+                      x-show="modalTab === 'program'"
+                      style="display:none;"
+                      method="POST"
+                      action="/backoffice/kas-program-item/store"
+                      x-on:submit="clearDraftBeforeNormalSave('program')">
                     @csrf
                     <input type="hidden" name="redirect_to" value="/backoffice/kas-keuangan-program">
                     <div style="display:flex;flex-direction:column;gap:15px;">
@@ -456,7 +513,8 @@
                             </label>
                             <div class="kas-input-wrap">
                                 <span class="material-icons-round kas-input-icon">folder_open</span>
-                                <select class="bo-select kas-input-with-icon"
+                                <select id="kkp-prog-category-select"
+                                        class="bo-select kas-input-with-icon"
                                         name="category_id"
                                         x-model="progForm.category_id"
                                         style="border-radius:11px;background:#f8fafc;"
@@ -522,11 +580,19 @@
 
                     </div>
 
-                    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #f1f5f9;">
-                        <button type="button" class="btn-secondary" style="border-radius:10px;padding:9px 18px;" x-on:click="modalOpen = false">Batal</button>
-                        <button type="submit" class="btn-primary" style="border-radius:10px;padding:9px 20px;box-shadow:0 4px 12px rgba(26,54,93,0.22);">
+                    <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #f1f5f9;flex-wrap:wrap;">
+                        <button type="button" class="btn-secondary" style="border-radius:10px;padding:9px 18px;" x-on:click="closeModal()" :disabled="isSubmitting">Batal</button>
+                        <button type="button"
+                                class="btn-secondary"
+                                style="border-radius:10px;padding:9px 16px;border-color:#0284c7;color:#0369a1;background:#f0f9ff;"
+                                x-on:click="saveAndAdd('program', $refs.progAddFormEl)"
+                                :disabled="isSubmitting">
+                            <span class="material-icons-round" style="font-size:18px;" x-text="isSubmitting ? 'hourglass_top' : 'playlist_add'"></span>
+                            <span x-text="isSubmitting ? 'Menyimpan...' : 'Simpan dan Tambah'"></span>
+                        </button>
+                        <button type="submit" class="btn-primary" style="border-radius:10px;padding:9px 20px;box-shadow:0 4px 12px rgba(26,54,93,0.22);" :disabled="isSubmitting">
                             <span class="material-icons-round" style="font-size:18px;">save</span>
-                            Simpan Program
+                            Simpan
                         </button>
                     </div>
                 </form>
@@ -539,38 +605,160 @@
 @endsection
 
 @push('scripts')
+@include('backoffice.partials.finance-draft-helpers')
 <script>
 function kasKeuanganProgramPage() {
+    const defaultCatForm = () => ({
+        category_name: '',
+        program_title: '',
+        subtitle: '',
+        is_active: false,
+    });
+    const defaultProgForm = () => ({
+        category_id: '',
+        title: '',
+        duration: '',
+        is_active: false,
+    });
+
     return {
         modalOpen: false,
         modalTab: 'kategori',
-        catForm: {
-            category_name: '',
-            program_title: '',
-            subtitle: '',
-            is_active: false,
+        isSubmitting: false,
+        saveSuccessMsg: '',
+        saveErrorMsg: '',
+        catDraftKey: 'dhs_kkp_cat_draft_v1',
+        progDraftKey: 'dhs_kkp_prog_draft_v1',
+        catDraft: null,
+        progDraft: null,
+        catDraftRestored: false,
+        progDraftRestored: false,
+        catForm: defaultCatForm(),
+        progForm: defaultProgForm(),
+
+        init() {
+            if (window.DHSFinanceDraft) {
+                this.catDraft = window.DHSFinanceDraft.load(this.catDraftKey);
+                this.progDraft = window.DHSFinanceDraft.load(this.progDraftKey);
+            }
+            this.$watch(() => JSON.stringify(this.catForm), () => {
+                if (this.modalOpen && this.modalTab === 'kategori') {
+                    const snap = JSON.parse(JSON.stringify(this.catForm));
+                    this.catDraft = snap;
+                    if (window.DHSFinanceDraft) window.DHSFinanceDraft.save(this.catDraftKey, snap);
+                }
+            });
+            this.$watch(() => JSON.stringify(this.progForm), () => {
+                if (this.modalOpen && this.modalTab === 'program') {
+                    const snap = JSON.parse(JSON.stringify(this.progForm));
+                    this.progDraft = snap;
+                    if (window.DHSFinanceDraft) window.DHSFinanceDraft.save(this.progDraftKey, snap);
+                }
+            });
         },
-        progForm: {
-            category_id: '',
-            title: '',
-            duration: '',
-            is_active: false,
-        },
+
         openModal(tab) {
             this.modalTab = tab || 'kategori';
-            this.catForm = {
-                category_name: '',
-                program_title: '',
-                subtitle: '',
-                is_active: false,
-            };
-            this.progForm = {
-                category_id: '',
-                title: '',
-                duration: '',
-                is_active: false,
-            };
+            this.saveSuccessMsg = '';
+            this.saveErrorMsg = '';
+
+            const catDefs = defaultCatForm();
+            const cDraft = this.catDraft || (window.DHSFinanceDraft ? window.DHSFinanceDraft.load(this.catDraftKey) : null);
+            if (cDraft && window.DHSFinanceDraft && window.DHSFinanceDraft.hasUserInput(cDraft, catDefs)) {
+                this.catForm = { ...catDefs, ...cDraft };
+                this.catDraftRestored = true;
+            } else {
+                this.catForm = catDefs;
+                this.catDraftRestored = false;
+            }
+
+            const progDefs = defaultProgForm();
+            const pDraft = this.progDraft || (window.DHSFinanceDraft ? window.DHSFinanceDraft.load(this.progDraftKey) : null);
+            if (pDraft && window.DHSFinanceDraft && window.DHSFinanceDraft.hasUserInput(pDraft, progDefs)) {
+                this.progForm = { ...progDefs, ...pDraft };
+                this.progDraftRestored = true;
+            } else {
+                this.progForm = progDefs;
+                this.progDraftRestored = false;
+            }
+
             this.modalOpen = true;
+        },
+
+        closeModal() {
+            this.saveSuccessMsg = '';
+            this.saveErrorMsg = '';
+            const cSnap = JSON.parse(JSON.stringify(this.catForm));
+            this.catDraft = cSnap;
+            if (window.DHSFinanceDraft) window.DHSFinanceDraft.save(this.catDraftKey, cSnap);
+
+            const pSnap = JSON.parse(JSON.stringify(this.progForm));
+            this.progDraft = pSnap;
+            if (window.DHSFinanceDraft) window.DHSFinanceDraft.save(this.progDraftKey, pSnap);
+
+            this.modalOpen = false;
+        },
+
+        resetCurrentDraft(tab) {
+            this.saveSuccessMsg = '';
+            this.saveErrorMsg = '';
+            if (tab === 'kategori') {
+                this.catDraft = null;
+                this.catDraftRestored = false;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.catDraftKey);
+                this.catForm = defaultCatForm();
+            } else {
+                this.progDraft = null;
+                this.progDraftRestored = false;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.progDraftKey);
+                this.progForm = defaultProgForm();
+            }
+        },
+
+        clearDraftBeforeNormalSave(tab) {
+            if (tab === 'kategori') {
+                this.catDraft = null;
+                this.catDraftRestored = false;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.catDraftKey);
+            } else {
+                this.progDraft = null;
+                this.progDraftRestored = false;
+                if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.progDraftKey);
+            }
+        },
+
+        async saveAndAdd(tab, formEl) {
+            if (!formEl || this.isSubmitting) return;
+            this.saveSuccessMsg = '';
+            this.saveErrorMsg = '';
+            if (!formEl.reportValidity()) return;
+
+            this.isSubmitting = true;
+            try {
+                const res = await window.DHSFinanceDraft.submitFormAjax(formEl);
+                const keepCatId = tab === 'program' ? this.progForm.category_id : '';
+                this.resetCurrentDraft(tab);
+                if (tab === 'program' && keepCatId) {
+                    this.progForm.category_id = keepCatId;
+                }
+                this.saveSuccessMsg = (res.message || 'Data berhasil ditambahkan.') + ' Silakan tambah data berikutnya.';
+                await window.DHSFinanceDraft.refreshDomSections([
+                    '#kkp-summary-cards',
+                    '#kkp-kategori-grid',
+                    '#kkp-per-program-tbody',
+                    '#kkp-prog-category-select'
+                ]);
+                if (this.$refs.modalBodyScroll) {
+                    this.$refs.modalBodyScroll.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            } catch (err) {
+                this.saveErrorMsg = err.message || 'Gagal menyimpan data.';
+                if (this.$refs.modalBodyScroll) {
+                    this.$refs.modalBodyScroll.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            } finally {
+                this.isSubmitting = false;
+            }
         }
     };
 }

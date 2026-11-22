@@ -35,8 +35,23 @@ class BackofficeController extends Controller
     private function guard()
     {
         if (!session('backoffice_user')) {
+            if (request()->expectsJson()) {
+                return response()->json(['error' => 'Unauthorized'], 401);
+            }
             return redirect('/backoffice');
         }
+    }
+
+    private function respondStoreAction(Request $request, string $redirect, string $message, array $payload = [])
+    {
+        if ($request->expectsJson()) {
+            return response()->json(array_merge([
+                'success' => true,
+                'message' => $message,
+            ], $payload));
+        }
+
+        return redirect($redirect)->with('success', $message);
     }
 
     private function logActivity(string $action, string $table = null, int $recordId = null, array $old = null, array $new = null)
@@ -674,8 +689,12 @@ class BackofficeController extends Controller
             ]);
         }
 
-        return redirect('/backoffice/program-kategori')
-            ->with('success', 'Kategori program "' . $category->category_name . '" berhasil ditambahkan.');
+        return $this->respondStoreAction(
+            $request,
+            '/backoffice/program-kategori',
+            'Kategori program "' . $category->category_name . '" berhasil ditambahkan.',
+            ['category' => $category->load('programs')]
+        );
     }
 
     /**
@@ -789,8 +808,12 @@ class BackofficeController extends Controller
 
         $this->logActivity('create', 'programs', $program->id, null, $program->toArray());
 
-        return redirect('/backoffice/program-kategori')
-            ->with('success', 'Anak program "' . $title . '" berhasil ditambahkan ke kategori.');
+        return $this->respondStoreAction(
+            $request,
+            '/backoffice/program-kategori',
+            'Anak program "' . $title . '" berhasil ditambahkan ke kategori.',
+            ['program' => $program]
+        );
     }
 
     /**
@@ -3033,6 +3056,9 @@ class BackofficeController extends Controller
 
         $redirect = $request->input('redirect_to', '/backoffice/kas');
 
+        $created = [];
+        $message = 'Transaksi berhasil ditambahkan.';
+
         // Mode Bayar Cicil / DP: Catat transaksi cicilan masuk kas + sisa tagihan sebagai Piutang di lapangan
         if ($data['type'] === 'masuk' && in_array($request->input('payment_mode'), ['cicil', 'dp', 'piutang'])) {
             $rawTotal = $request->input('total_harga_program');
@@ -3059,16 +3085,10 @@ class BackofficeController extends Controller
                 $data['is_piutang']       = false;
                 $data['piutang_lunas_at'] = null;
                 $data['piutang_nama']     = $penanggung ?: null;
-                KasTransaction::create($data);
-
-                return redirect($redirect)->with(
-                    'success',
-                    'Pembayaran lunas Rp ' . number_format($totalTagihan, 0, ',', '.') . ' berhasil dicatat masuk ke kas DHS.'
-                );
-            }
-
-            // Skenario 2: Bayar Sebagian (Cicilan disetor sekarang, sisanya jadi Piutang)
-            if ($dpNominal > 0 && $dpNominal < $totalTagihan) {
+                $created[] = KasTransaction::create($data);
+                $message   = 'Pembayaran lunas Rp ' . number_format($totalTagihan, 0, ',', '.') . ' berhasil dicatat masuk ke kas DHS.';
+            } elseif ($dpNominal > 0 && $dpNominal < $totalTagihan) {
+                // Skenario 2: Bayar Sebagian (Cicilan disetor sekarang, sisanya jadi Piutang)
                 $sisaPiutang = round($totalTagihan - $dpNominal, 2);
 
                 // 1. Transaksi Cicilan yang benar-benar masuk kas hari ini
@@ -3086,7 +3106,7 @@ class BackofficeController extends Controller
                     'piutang_lunas_at' => null,
                     'piutang_nama'     => $penanggung ?: null,
                 ]);
-                KasTransaction::create($dpPayload);
+                $dpTrx = KasTransaction::create($dpPayload);
 
                 // 2. Transaksi Sisa Tagihan (Piutang di lapangan)
                 $kodeSisa = $request->filled('kode')
@@ -3107,14 +3127,11 @@ class BackofficeController extends Controller
                     'piutang_lunas_at' => null,
                     'piutang_nama'     => $penanggung ?: 'Belum Dinamai',
                 ]);
-                KasTransaction::create($sisaPayload);
-
-                return redirect($redirect)->with(
-                    'success',
-                    'Cicilan Rp ' . number_format($dpNominal, 0, ',', '.')
-                    . ' masuk ke kas DHS & sisa piutang Rp ' . number_format($sisaPiutang, 0, ',', '.') . ' tercatat sebagai Uang di Lapangan.'
-                );
-            } elseif ($dpNominal <= 0) {
+                $sisaTrx = KasTransaction::create($sisaPayload);
+                $created = [$sisaTrx, $dpTrx];
+                $message = 'Cicilan Rp ' . number_format($dpNominal, 0, ',', '.')
+                    . ' masuk ke kas DHS & sisa piutang Rp ' . number_format($sisaPiutang, 0, ',', '.') . ' tercatat sebagai Uang di Lapangan.';
+            } else {
                 // Skenario 3: Belum setor cicilan (Rp 0 masuk kas) -> 100% tercatat sebagai Piutang di Lapangan
                 $data['satuan']           = 'Paket';
                 $data['volume']           = 1;
@@ -3126,18 +3143,20 @@ class BackofficeController extends Controller
                 if (!str_starts_with($data['deskripsi'], '[Piutang]')) {
                     $data['deskripsi'] = '[Piutang di Lapangan] ' . $data['deskripsi'];
                 }
-                KasTransaction::create($data);
+                $created[] = KasTransaction::create($data);
+                $message   = 'Transaksi dicatat sebagai Piutang di Lapangan sebesar Rp ' . number_format($totalTagihan, 0, ',', '.') . ' (Belum masuk saldo kas).';
+            }
+        } else {
+            $created[] = KasTransaction::create($data);
+        }
 
-                return redirect($redirect)->with(
-                    'success',
-                    'Transaksi dicatat sebagai Piutang di Lapangan sebesar Rp ' . number_format($totalTagihan, 0, ',', '.') . ' (Belum masuk saldo kas).'
-                );
+        if ($request->expectsJson()) {
+            foreach ($created as $trx) {
+                $trx->load(['program.category', 'project']);
             }
         }
 
-        KasTransaction::create($data);
-
-        return redirect($redirect)->with('success', 'Transaksi berhasil ditambahkan.');
+        return $this->respondStoreAction($request, $redirect, $message, ['items' => $created]);
     }
 
     public function kasUpdate(Request $request, $id)
@@ -3375,8 +3394,12 @@ class BackofficeController extends Controller
             'display_order' => 1,
         ]);
 
-        return redirect('/backoffice/kas-keuangan-program')
-            ->with('success', 'Kategori program "' . $kategori->category_name . '" berhasil ditambahkan.');
+        return $this->respondStoreAction(
+            $request,
+            '/backoffice/kas-keuangan-program',
+            'Kategori program "' . $kategori->category_name . '" berhasil ditambahkan.',
+            ['category' => $kategori->load('programs')]
+        );
     }
 
     public function kasProgramItemStore(Request $request)
@@ -3401,7 +3424,7 @@ class BackofficeController extends Controller
 
         $nextOrder = (int) (Program::where('category_id', $validated['category_id'])->max('display_order') ?? 0) + 1;
 
-        Program::create([
+        $program = Program::create([
             'category_id'   => (int) $validated['category_id'],
             'title'         => $title,
             'slug'          => $slug,
@@ -3412,7 +3435,12 @@ class BackofficeController extends Controller
         ]);
 
         $redirect = $request->input('redirect_to', '/backoffice/kas-keuangan-program');
-        return redirect($redirect)->with('success', 'Program "' . $title . '" berhasil ditambahkan ke kategori.');
+        return $this->respondStoreAction(
+            $request,
+            $redirect,
+            'Program "' . $title . '" berhasil ditambahkan ke kategori.',
+            ['program' => $program]
+        );
     }
 
     public function kasJenisProgramIndex(Request $request)
@@ -3549,12 +3577,17 @@ class BackofficeController extends Controller
         ]);
 
         $data['display_order'] = $data['display_order'] ?? 0;
-        $data['is_active']     = $request->has('is_active') ? (bool)$request->is_active : true;
+        $data['is_active']     = $request->has('is_active') ? $request->boolean('is_active') : true;
         $data['bisa_cicil']    = in_array($data['type'], ['masuk', 'umum']) ? $request->boolean('bisa_cicil') : false;
 
-        KasCategory::create($data);
+        $category = KasCategory::create($data);
 
-        return redirect('/backoffice/kas-kategori')->with('success', 'Jenis kategori berhasil ditambahkan.');
+        return $this->respondStoreAction(
+            $request,
+            '/backoffice/kas-kategori',
+            'Jenis kategori berhasil ditambahkan.',
+            ['category' => $category]
+        );
     }
 
     public function kasKategoriUpdate(Request $request, $id)
@@ -3572,7 +3605,7 @@ class BackofficeController extends Controller
         ]);
 
         $data['display_order'] = $data['display_order'] ?? 0;
-        $data['is_active']     = $request->has('is_active') ? (bool)$request->is_active : true;
+        $data['is_active']     = $request->has('is_active') ? $request->boolean('is_active') : true;
         $data['bisa_cicil']    = in_array($data['type'], ['masuk', 'umum']) ? $request->boolean('bisa_cicil') : false;
 
         $category->update($data);

@@ -166,17 +166,56 @@
          x-show="modal.open"
          x-transition
          style="display:none;"
-         x-on:click.self="modal.open = false"
-         @keydown.escape.window="modal.open = false">
+         x-on:click.self="closeModal()"
+         @keydown.escape.window="if (modal.open) closeModal()">
         <div class="bo-modal" style="max-width:540px;width:95%;" x-on:click.stop>
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
                 <h3 style="margin:0;" x-text="modal.mode === 'add' ? 'Tambah Kategori' : 'Edit Kategori'"></h3>
-                <button type="button" class="btn-icon" x-on:click="modal.open = false">
+                <button type="button" class="btn-icon" x-on:click="closeModal()">
                     <span class="material-icons-round">close</span>
                 </button>
             </div>
 
-            <form x-on:submit.prevent="save()">
+            <form x-ref="modalFormEl" x-on:submit.prevent="save()">
+                {{-- Banner Draft Dipulihkan --}}
+                <div x-show="modal.mode === 'add' && draftRestored"
+                     x-transition
+                     style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:12px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"
+                     :style="(modal.mode === 'add' && draftRestored) ? 'display:flex;' : 'display:none;'">
+                    <div style="display:flex;align-items:center;gap:8px;font-weight:600;">
+                        <span class="material-icons-round" style="font-size:17px;color:#2563eb;">restore</span>
+                        <span>Data isian sebelumnya masih tersimpan (belum dikirim).</span>
+                    </div>
+                    <button type="button"
+                            x-on:click="resetAddDraft()"
+                            style="background:#fff;border:1px solid #93c5fd;color:#1d4ed8;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:7px;cursor:pointer;">
+                        Kosongkan Form
+                    </button>
+                </div>
+
+                {{-- Banner Sukses Simpan dan Tambah --}}
+                <div x-show="modal.mode === 'add' && saveSuccessMsg"
+                     x-transition
+                     style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#f0fdf4;border:1px solid #86efac;color:#166534;font-size:12.5px;font-weight:600;align-items:center;justify-content:space-between;gap:10px;"
+                     :style="(modal.mode === 'add' && saveSuccessMsg) ? 'display:flex;' : 'display:none;'">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="material-icons-round" style="font-size:18px;color:#16a34a;">check_circle</span>
+                        <span x-text="saveSuccessMsg"></span>
+                    </div>
+                    <button type="button" x-on:click="saveSuccessMsg = ''" style="background:none;border:none;color:#15803d;cursor:pointer;font-size:18px;line-height:1;">&times;</button>
+                </div>
+
+                {{-- Banner Error Simpan dan Tambah --}}
+                <div x-show="saveErrorMsg"
+                     x-transition
+                     style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12.5px;font-weight:600;align-items:center;justify-content:space-between;gap:10px;"
+                     :style="saveErrorMsg ? 'display:flex;' : 'display:none;'">
+                    <div style="display:flex;align-items:center;gap:8px;white-space:pre-line;">
+                        <span class="material-icons-round" style="font-size:18px;color:#dc2626;">error</span>
+                        <span x-text="saveErrorMsg"></span>
+                    </div>
+                    <button type="button" x-on:click="saveErrorMsg = ''" style="background:none;border:none;color:#b91c1c;cursor:pointer;font-size:18px;line-height:1;">&times;</button>
+                </div>
                 <div class="form-group">
                     <label class="bo-label">Transaksi <span style="color:red">*</span></label>
                     <select class="bo-select" x-model="modal.form.type" required>
@@ -243,9 +282,18 @@
 
                 <hr class="divider" style="margin:20px 0;">
 
-                <div style="display:flex;gap:12px;justify-content:flex-end;">
-                    <button type="button" class="btn-secondary" x-on:click="modal.open = false">Batal</button>
-                    <button type="submit" class="btn-primary">
+                <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+                    <button type="button" class="btn-secondary" x-on:click="closeModal()" :disabled="isSubmitting">Batal</button>
+                    <button type="button"
+                            class="btn-secondary"
+                            x-show="modal.mode === 'add'"
+                            :disabled="isSubmitting"
+                            x-on:click="saveAndAdd()"
+                            style="border-color:#0284c7;color:#0369a1;background:#f0f9ff;">
+                        <span class="material-icons-round" style="font-size:18px;" x-text="isSubmitting ? 'hourglass_top' : 'playlist_add'"></span>
+                        <span x-text="isSubmitting ? 'Menyimpan...' : 'Simpan dan Tambah'"></span>
+                    </button>
+                    <button type="submit" class="btn-primary" :disabled="isSubmitting">
                         <span class="material-icons-round" style="font-size:18px;">save</span>
                         <span x-text="modal.mode === 'add' ? 'Simpan' : 'Simpan Perubahan'"></span>
                     </button>
@@ -307,12 +355,20 @@
 @endsection
 
 @push('scripts')
+@include('backoffice.partials.finance-draft-helpers')
 <script>
 function kasKategoriData() {
     return {
         search: '',
         filterTipe: '',
         items: @json($categories),
+        draftKey: 'dhs_kas_kategori_add_draft_v1',
+        addDraft: null,
+        draftRestored: false,
+        isSubmitting: false,
+        keepAddType: null,
+        saveSuccessMsg: '',
+        saveErrorMsg: '',
         modal: {
             open: false,
             mode: 'add',
@@ -324,12 +380,41 @@ function kasKategoriData() {
             targetId: null
         },
 
+        defaultAddForm(overrideType = null) {
+            const type = overrideType || this.filterTipe || 'masuk';
+            return {
+                type: type,
+                nama: '',
+                deskripsi: '',
+                display_order: this.items.length + 1,
+                is_active: 1,
+                bisa_cicil: (type === 'masuk' || type === 'umum') ? true : false
+            };
+        },
+
         init() {
             this.items = this.items.map(i => ({
                 ...i,
                 is_active: Boolean(i.is_active),
                 bisa_cicil: Boolean(i.bisa_cicil)
             }));
+
+            if (window.DHSFinanceDraft) {
+                this.addDraft = window.DHSFinanceDraft.load(this.draftKey);
+            }
+
+            this.$watch(() => JSON.stringify(this.modal.form), () => {
+                if (!this.modal.open || this.modal.mode !== 'add') return;
+                const snap = JSON.parse(JSON.stringify(this.modal.form));
+                const defs = this.defaultAddForm(this.keepAddType || null);
+                if (window.DHSFinanceDraft && window.DHSFinanceDraft.hasUserInput(snap, defs)) {
+                    this.addDraft = snap;
+                    window.DHSFinanceDraft.save(this.draftKey, snap);
+                } else {
+                    this.addDraft = null;
+                    if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.draftKey);
+                }
+            });
         },
 
         get countMasuk() {
@@ -356,16 +441,27 @@ function kasKategoriData() {
         openModal(mode, item = null) {
             this.modal.mode = mode;
             this.modal.editId = item ? item.id : null;
+            this.saveSuccessMsg = '';
+            this.saveErrorMsg = '';
+            this.keepAddType = null;
+
             if (mode === 'add') {
-                this.modal.form = {
-                    type: this.filterTipe || 'masuk',
-                    nama: '',
-                    deskripsi: '',
-                    display_order: this.items.length + 1,
-                    is_active: 1,
-                    bisa_cicil: (this.filterTipe === 'masuk' || !this.filterTipe) ? true : false
-                };
+                const defs = this.defaultAddForm();
+                const saved = this.addDraft || (window.DHSFinanceDraft ? window.DHSFinanceDraft.load(this.draftKey) : null);
+                if (saved && window.DHSFinanceDraft && window.DHSFinanceDraft.hasUserInput(saved, defs)) {
+                    this.modal.form = {
+                        ...defs,
+                        ...saved,
+                        is_active: String(saved.is_active) === '0' ? 0 : 1,
+                        bisa_cicil: Boolean(saved.bisa_cicil)
+                    };
+                    this.draftRestored = true;
+                } else {
+                    this.modal.form = defs;
+                    this.draftRestored = false;
+                }
             } else {
+                this.draftRestored = false;
                 this.modal.form = {
                     type: item.type,
                     nama: item.nama,
@@ -378,31 +474,105 @@ function kasKategoriData() {
             this.modal.open = true;
         },
 
+        closeModal() {
+            this.saveSuccessMsg = '';
+            this.saveErrorMsg = '';
+            if (this.modal.mode === 'add') {
+                const snap = JSON.parse(JSON.stringify(this.modal.form));
+                const defs = this.defaultAddForm(this.keepAddType || null);
+                if (window.DHSFinanceDraft && window.DHSFinanceDraft.hasUserInput(snap, defs)) {
+                    this.addDraft = snap;
+                    window.DHSFinanceDraft.save(this.draftKey, snap);
+                } else {
+                    this.addDraft = null;
+                    if (window.DHSFinanceDraft) window.DHSFinanceDraft.clear(this.draftKey);
+                }
+            }
+            this.modal.open = false;
+        },
+
+        resetAddDraft(overrideType = null) {
+            this.addDraft = null;
+            this.draftRestored = false;
+            this.saveErrorMsg = '';
+            if (window.DHSFinanceDraft) {
+                window.DHSFinanceDraft.clear(this.draftKey);
+            }
+            this.modal.form = this.defaultAddForm(overrideType);
+        },
+
+        fillStoreHiddenForm(f) {
+            const isActiveVal = (String(f.is_active) === '0' || f.is_active === false) ? '0' : '1';
+            document.getElementById('k_store_type').value       = f.type;
+            document.getElementById('k_store_nama').value       = (f.nama || '').trim();
+            document.getElementById('k_store_deskripsi').value  = f.deskripsi || '';
+            document.getElementById('k_store_order').value      = f.display_order || 0;
+            document.getElementById('k_store_active').value     = isActiveVal;
+            document.getElementById('k_store_bisa_cicil').value = f.bisa_cicil ? '1' : '0';
+        },
+
         save() {
             const f = this.modal.form;
-            if (!f.type || !f.nama.trim()) {
-                alert('Transaksi dan Nama Kategori tidak boleh kosong.');
+            this.saveErrorMsg = '';
+            if (!f.type || !(f.nama || '').trim()) {
+                this.saveErrorMsg = 'Transaksi dan Nama Kategori tidak boleh kosong.';
                 return;
             }
 
             if (this.modal.mode === 'add') {
-                document.getElementById('k_store_type').value       = f.type;
-                document.getElementById('k_store_nama').value       = f.nama.trim();
-                document.getElementById('k_store_deskripsi').value  = f.deskripsi || '';
-                document.getElementById('k_store_order').value      = f.display_order || 0;
-                document.getElementById('k_store_active').value     = f.is_active ? '1' : '0';
-                document.getElementById('k_store_bisa_cicil').value = f.bisa_cicil ? '1' : '0';
+                this.fillStoreHiddenForm(f);
+                this.addDraft = null;
+                this.draftRestored = false;
+                if (window.DHSFinanceDraft) {
+                    window.DHSFinanceDraft.clear(this.draftKey);
+                }
                 document.getElementById('kategoriStoreForm').submit();
             } else {
                 const form = document.getElementById('kategoriUpdateForm');
+                const isActiveVal = (String(f.is_active) === '0' || f.is_active === false) ? '0' : '1';
                 form.action = '/backoffice/kas-kategori/' + this.modal.editId + '/update';
                 document.getElementById('k_update_type').value       = f.type;
-                document.getElementById('k_update_nama').value       = f.nama.trim();
+                document.getElementById('k_update_nama').value       = (f.nama || '').trim();
                 document.getElementById('k_update_deskripsi').value  = f.deskripsi || '';
                 document.getElementById('k_update_order').value      = f.display_order || 0;
-                document.getElementById('k_update_active').value     = f.is_active ? '1' : '0';
+                document.getElementById('k_update_active').value     = isActiveVal;
                 document.getElementById('k_update_bisa_cicil').value = f.bisa_cicil ? '1' : '0';
                 form.submit();
+            }
+        },
+
+        async saveAndAdd() {
+            if (this.modal.mode !== 'add' || this.isSubmitting) return;
+            this.saveSuccessMsg = '';
+            this.saveErrorMsg = '';
+            if (this.$refs.modalFormEl && !this.$refs.modalFormEl.reportValidity()) return;
+
+            const f = this.modal.form;
+            if (!f.type || !(f.nama || '').trim()) {
+                this.saveErrorMsg = 'Transaksi dan Nama Kategori tidak boleh kosong.';
+                return;
+            }
+
+            this.fillStoreHiddenForm(f);
+            const storeFormEl = document.getElementById('kategoriStoreForm');
+            this.isSubmitting = true;
+            try {
+                const res = await window.DHSFinanceDraft.submitFormAjax(storeFormEl);
+                const keepType = f.type;
+                if (res && res.category) {
+                    this.items.push({
+                        ...res.category,
+                        is_active: Boolean(res.category.is_active),
+                        bisa_cicil: Boolean(res.category.bisa_cicil)
+                    });
+                }
+                this.keepAddType = keepType;
+                this.resetAddDraft(keepType);
+                this.saveSuccessMsg = (res.message || 'Jenis kategori berhasil ditambahkan.') + ' Silakan tambah data berikutnya.';
+            } catch (err) {
+                this.saveErrorMsg = err.message || 'Gagal menyimpan kategori.';
+            } finally {
+                this.isSubmitting = false;
             }
         },
 

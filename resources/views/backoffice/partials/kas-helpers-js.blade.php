@@ -1,3 +1,4 @@
+@include('backoffice.partials.finance-draft-helpers')
 <script>
 window.DHSKasHelper = {
     formatNumber(n) {
@@ -132,6 +133,16 @@ window.DHSKasHelper = {
                     callbacks: {
                         onChange: function(contents) {
                             $el.val(contents);
+                            if ($el[0]) {
+                                $el[0].dispatchEvent(new Event('input', { bubbles: true }));
+                            }
+                        },
+                        onBlur: function() {
+                            const code = $el.summernote('code');
+                            $el.val(code);
+                            if ($el[0]) {
+                                $el[0].dispatchEvent(new Event('input', { bubbles: true }));
+                            }
                         }
                     }
                 });
@@ -264,6 +275,7 @@ window.makeKasTransactionForm = function(scopeName, config) {
     const programScopeMode = config.programScopeMode || 'umum';
     const scopedCategoryName = config.scopedCategoryName || '';
     const csrfToken = config.csrfToken || '';
+    const editorId = config.editorId || 'summernote-kas-keterangan';
     const initialUnits = Array.isArray(config.unitsList) ? config.unitsList : ['Orang', 'Unit', 'Hari', 'Paket', 'Jam', 'Bulan', 'Pcs', 'Sesi', 'Semester', 'Lot', 'Set'];
 
     return {
@@ -279,6 +291,9 @@ window.makeKasTransactionForm = function(scopeName, config) {
         totalHargaDisplay: '',
         bayarSekarangDisplay: '',
         selectedProgramFee: 0,
+        isSubmitting: false,
+        saveAndAddSuccess: '',
+        saveAndAddError: '',
 
         get scopeObj() {
             if (scopeName === 'formMasuk') return this.formMasuk || {};
@@ -414,57 +429,112 @@ window.makeKasTransactionForm = function(scopeName, config) {
             this.unitOpen = false;
         },
 
-        validateBeforeSubmit(e) {
+        syncSummernoteToScope() {
+            if (typeof $ !== 'undefined') {
+                const $el = $('#' + editorId);
+                if ($el.length && $el.data('summernote')) {
+                    const code = $el.summernote('code');
+                    $el.val(code);
+                    this.scopeObj.keterangan = code;
+                }
+            }
+        },
+
+        syncBeforeClose() {
+            this.syncSummernoteToScope();
+            this.scopeObj.payment_mode = this.paymentMode;
+            this.scopeObj.totalHargaDisplay = this.totalHargaDisplay;
+            this.scopeObj.dpNominalDisplay = this.bayarSekarangDisplay;
+            this.saveAndAddSuccess = '';
+            this.saveAndAddError = '';
+        },
+
+        validateFormValues() {
+            this.syncSummernoteToScope();
             const sc = this.scopeObj;
             if (programScopeMode === 'kategori' && !sc.program_ref) {
-                e.preventDefault();
                 alert('Silakan pilih Program di kategori ' + scopedCategoryName + ' terlebih dahulu.');
-                return;
+                return false;
             }
             if (!sc.type) {
-                e.preventDefault();
                 alert('Silakan pilih Transaksi (Pemasukan / Piutang / Pengeluaran).');
-                return;
+                return false;
             }
             if (!sc.jenis) {
-                e.preventDefault();
                 alert('Silakan pilih Kategori transaksi.');
-                return;
+                return false;
             }
             if (sc.editMode && sc.is_pending_piutang) {
                 const sisa = sc.sisa_piutang || this.calcTotalHarga;
                 if (this.calcBayarSekarang > sisa && sisa > 0) {
-                    e.preventDefault();
                     alert('Nominal cicilan (Rp ' + window.DHSKasHelper.formatNumber(this.calcBayarSekarang) + ') tidak boleh melebihi sisa tagihan piutang (Rp ' + window.DHSKasHelper.formatNumber(sisa) + ').');
-                    return;
+                    return false;
                 }
             } else if (!sc.editMode && (sc.type === 'masuk' || sc.type === 'piutang') && this.paymentMode === 'cicil') {
                 if (!this.canCicil()) {
-                    e.preventDefault();
                     alert('Kategori "' + (sc.jenis || '') + '" disetting hanya menerima pembayaran lunas (tidak dapat dicicil / DP). Atur di menu Kategori untuk mengubah.');
-                    return;
+                    return false;
                 }
                 if (this.calcTotalHarga <= 0) {
-                    e.preventDefault();
                     alert('Total Biaya Program harus lebih dari Rp 0.');
-                    return;
+                    return false;
                 }
                 if (this.calcBayarSekarang > this.calcTotalHarga) {
-                    e.preventDefault();
                     alert('Nominal yang dibayar sekarang tidak boleh melebihi Total Biaya Program.');
-                    return;
+                    return false;
                 }
                 if (this.calcSisaPiutang > 0 && !(sc.piutang_nama || '').trim()) {
-                    e.preventDefault();
                     alert('Silakan masukkan Nama Siswa / Penanggung Piutang untuk sisa tagihan.');
-                    return;
+                    return false;
                 }
             } else {
                 if (this.calcTotal <= 0) {
-                    e.preventDefault();
                     alert('Harga Satuan dan Volume harus menghasilkan Total lebih dari 0.');
-                    return;
+                    return false;
                 }
+            }
+            return true;
+        },
+
+        validateBeforeSubmit(e) {
+            if (!this.validateFormValues()) {
+                e.preventDefault();
+                return false;
+            }
+            if (!this.scopeObj.editMode && typeof this.clearAddDraftOnSubmit === 'function') {
+                this.clearAddDraftOnSubmit(scopeName);
+            }
+            return true;
+        },
+
+        async submitSaveAndAdd(formEl) {
+            if (!formEl || this.isSubmitting || this.scopeObj.editMode) return;
+            this.saveAndAddSuccess = '';
+            this.saveAndAddError = '';
+            this.syncSummernoteToScope();
+
+            if (!formEl.reportValidity()) return;
+            if (!this.validateFormValues()) return;
+
+            this.isSubmitting = true;
+            try {
+                const res = await window.DHSFinanceDraft.submitFormAjax(formEl);
+                if (typeof this.handleAfterKasSaveAndAdd === 'function') {
+                    await this.handleAfterKasSaveAndAdd(scopeName, res);
+                }
+                this.saveAndAddSuccess = (res.message || 'Transaksi berhasil ditambahkan.') + ' Silakan tambah data selanjutnya.';
+                const modalBox = formEl.closest('.bo-modal');
+                if (modalBox) {
+                    modalBox.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            } catch (err) {
+                this.saveAndAddError = err.message || 'Gagal menyimpan transaksi.';
+                const modalBox = formEl.closest('.bo-modal');
+                if (modalBox) {
+                    modalBox.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            } finally {
+                this.isSubmitting = false;
             }
         },
 
@@ -519,6 +589,28 @@ window.makeKasTransactionForm = function(scopeName, config) {
                 }
             });
 
+            this.$watch('paymentMode', (val) => {
+                if (this.scopeObj && this.scopeObj.payment_mode !== val) {
+                    this.scopeObj.payment_mode = val;
+                }
+            });
+
+            window.addEventListener('kas-form-sync', () => {
+                this.syncBeforeClose();
+            });
+
+            this.$watch('totalHargaDisplay', (val) => {
+                if (this.scopeObj && this.scopeObj.totalHargaDisplay !== val) {
+                    this.scopeObj.totalHargaDisplay = val;
+                }
+            });
+
+            this.$watch('bayarSekarangDisplay', (val) => {
+                if (this.scopeObj && this.scopeObj.dpNominalDisplay !== val) {
+                    this.scopeObj.dpNominalDisplay = val;
+                }
+            });
+
             this.$watch(() => this.scopeObj.totalHargaDisplay, (val) => {
                 if (val !== undefined && val !== this.totalHargaDisplay) {
                     this.totalHargaDisplay = val;
@@ -528,6 +620,28 @@ window.makeKasTransactionForm = function(scopeName, config) {
             this.$watch(() => this.scopeObj.dpNominalDisplay, (val) => {
                 if (val !== undefined && val !== this.bayarSekarangDisplay) {
                     this.bayarSekarangDisplay = val;
+                }
+            });
+
+            this.$watch(() => this.scopeObj.resetTick, () => {
+                this.paymentMode = this.scopeObj.payment_mode || 'lunas';
+                this.totalHargaDisplay = this.scopeObj.totalHargaDisplay || '';
+                this.bayarSekarangDisplay = this.scopeObj.dpNominalDisplay || '';
+                this.selectedProgramFee = 0;
+                this.unitOpen = false;
+                this.newUnit = '';
+                this.saveAndAddError = '';
+                if (this.$refs && this.$refs.fileInput) {
+                    this.$refs.fileInput.value = '';
+                }
+                this.localFileName = '';
+                this.localFilePreview = '';
+                this.localIsPdf = false;
+                if (typeof $ !== 'undefined') {
+                    const $ed = $('#' + editorId);
+                    if ($ed.length && $ed.data('summernote')) {
+                        $ed.summernote('code', this.scopeObj.keterangan || '');
+                    }
                 }
             });
         }
