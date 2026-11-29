@@ -12,7 +12,7 @@
             <span class="material-icons-round" style="font-size:22px;color:#C53030;">image</span>
             <div>
                 <h3 style="margin:0;font-size:15px;font-weight:700;color:#1A365D;">Gambar Hero — Halaman FAQ</h3>
-                <p style="margin:0;font-size:12px;color:#718096;">Gambar latar belakang pada bagian hero di halaman FAQ publik.</p>
+                <p style="margin:0;font-size:12px;color:#718096;">Foto utama yang tampil di sisi kanan bagian hero pada halaman FAQ publik.</p>
             </div>
         </div>
 

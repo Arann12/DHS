@@ -5,7 +5,7 @@
 @section('content')
 <div x-data="navigasiData()">
     <div x-show="saved" x-transition style="display:none;background:#d1fae5;border:1.5px solid #6ee7b7;border-radius:12px;padding:12px 18px;margin-bottom:20px;display:flex;align-items:center;gap:10px;color:#065f46;font-weight:600;font-size:14px;">
-        <span class="material-icons-round">check_circle</span> Menu navigasi berhasil disimpan (demo).
+        <span class="material-icons-round">check_circle</span> Menu navigasi berhasil disimpan ke database.
     </div>
 
     <div class="bo-grid-sidebar" style="display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start;">
@@ -61,7 +61,7 @@
         {{-- Preview & Checklist --}}
         <div style="display:flex;flex-direction:column;gap:18px;">
             {{-- Preview --}}
-            <div class="bo-card" style="position:sticky;top:88px;">
+            <div class="bo-card bo-sticky-preview" style="position:sticky;top:88px;">
                 <h3 style="font-family:'Playfair Display',serif;font-size:16px;color:#0F2440;margin:0 0 14px;">Preview Navbar</h3>
                 <div style="border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.1);">
                     <div style="background:#0F2440;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">
@@ -104,8 +104,15 @@ function navigasiData() {
     return {
         saved: false,
         menus: @json($menuData),
+        deletedIds: [],
         addMenu() { this.menus.push({ label:'', url:'' }); },
-        removeMenu(idx) { this.menus.splice(idx, 1); },
+        removeMenu(idx) {
+            const removed = this.menus[idx];
+            if (removed && removed.id) {
+                this.deletedIds.push(removed.id);
+            }
+            this.menus.splice(idx, 1);
+        },
         moveUp(idx) {
             if (idx === 0) return;
             [this.menus[idx-1], this.menus[idx]] = [this.menus[idx], this.menus[idx-1]];
@@ -117,32 +124,28 @@ function navigasiData() {
             this.menus = [...this.menus];
         },
         save() {
-            const fd = new FormData();
-            fd.append('_token', '{{ csrf_token() }}');
-            this.menus.forEach((item, idx) => {
-                fd.append('menus[' + idx + '][menu_label]', item.label || '');
-                fd.append('menus[' + idx + '][menu_url]', item.url || '');
-                fd.append('menus[' + idx + '][display_order]', idx + 1);
-            });
-            // Note: no dedicated bulk-update endpoint exists yet; store/update per-item or add one
-            // For now, persist via individual calls
-            const promises = this.menus.map((item, idx) => {
+            const headers = { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+            const deletePromises = this.deletedIds.map(id =>
+                fetch(`/backoffice/navigasi/${id}/delete`, { method: 'POST', headers })
+            );
+            const upsertPromises = this.menus.map((item, idx) => {
                 if (item.id) {
                     return fetch(`/backoffice/navigasi/${item.id}/update`, {
                         method: 'POST',
-                        headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Content-Type': 'application/json' },
+                        headers,
                         body: JSON.stringify({ menu_label: item.label, menu_url: item.url, display_order: idx + 1 })
                     });
                 } else if (item.label) {
                     return fetch('/backoffice/navigasi/store', {
                         method: 'POST',
-                        headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ menu_label: item.label, menu_url: item.url, menu_type: 'header' })
-                    });
+                        headers,
+                        body: JSON.stringify({ menu_label: item.label, menu_url: item.url, menu_type: 'header', display_order: idx + 1 })
+                    }).then(r => r.json()).then(d => { if (d && d.id) item.id = d.id; });
                 }
                 return Promise.resolve();
             });
-            Promise.all(promises).then(() => {
+            Promise.all([...deletePromises, ...upsertPromises]).then(() => {
+                this.deletedIds = [];
                 this.saved = true;
                 setTimeout(() => this.saved = false, 3000);
             }).catch(() => alert('Gagal menyimpan menu.'));

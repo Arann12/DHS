@@ -14,9 +14,10 @@ class CompactTransactionTableTest extends TestCase
     public function test_general_transaction_table_matches_screenshot_columns(): void
     {
         $content = $this->view('kas.blade.php');
-        foreach (['KODE', 'TANGGAL', 'TIPE', 'PROGRAM', 'NOMINAL', 'METODE', 'STATUS', 'AKSI'] as $heading) {
+        foreach (['KODE', 'TANGGAL', 'TRANSAKSI', 'PROGRAM', 'NOMINAL', 'STATUS', 'AKSI'] as $heading) {
             $this->assertStringContainsString($heading, strtoupper($content));
         }
+        $this->assertStringNotContainsString('>METODE<', strtoupper($content));
     }
 
     public function test_finance_transaction_pages_use_compact_table_contract(): void
@@ -144,62 +145,51 @@ class CompactTransactionTableTest extends TestCase
         $this->assertStringContainsString('Lunas', $pdfView);
     }
 
-    public function test_form_has_no_hp_and_keterangan_rich_text_and_whatsapp_cta(): void
+    public function test_form_removes_no_hp_and_keeps_keterangan_rich_text(): void
     {
         $form = file_get_contents(dirname(__DIR__, 2) . '/resources/views/backoffice/partials/kas-transaction-form.blade.php');
         $helpers = file_get_contents(dirname(__DIR__, 2) . '/resources/views/backoffice/partials/kas-helpers-js.blade.php');
         $kas = $this->view('kas.blade.php');
         $program = $this->view('kas-program.blade.php');
 
-        // Form has no_hp input and no separate deskripsi input
-        $this->assertStringContainsString('name="no_hp"', $form);
+        // Form removes no_hp input & keeps rich-text keterangan
+        $this->assertStringNotContainsString('name="no_hp"', $form);
         $this->assertStringNotContainsString('<input type="text" class="bo-input" name="deskripsi"', $form);
         $this->assertStringContainsString('name="keterangan"', $form);
         $this->assertStringContainsString('summernote-kas-keterangan', $form);
-
-        // Helpers have getWhatsAppUrl and initSummernote
-        $this->assertStringContainsString('getWhatsAppUrl(item)', $helpers);
         $this->assertStringContainsString('initSummernote(', $helpers);
 
-        // Detail modals have WhatsApp CTA button
-        $this->assertStringContainsString('getWhatsAppUrl(detailModal.item)', $kas);
-        $this->assertStringContainsString('Hubungi via WhatsApp', $kas);
-        $this->assertStringContainsString('getWhatsAppUrl(detailModal.item)', $program);
-        $this->assertStringContainsString('Hubungi via WhatsApp', $program);
+        // Detail modals no longer display WhatsApp CTA or phone input
+        $this->assertStringNotContainsString('Hubungi via WhatsApp', $kas);
+        $this->assertStringNotContainsString('Hubungi via WhatsApp', $program);
     }
 
-    public function test_payment_method_input_and_program_transaction_direction_indicator(): void
+    public function test_payment_method_removed_and_payment_scheme_redesigned_with_direction_indicator(): void
     {
         $form = file_get_contents(dirname(__DIR__, 2) . '/resources/views/backoffice/partials/kas-transaction-form.blade.php');
         $helpers = file_get_contents(dirname(__DIR__, 2) . '/resources/views/backoffice/partials/kas-helpers-js.blade.php');
         $kas = $this->view('kas.blade.php');
         $program = $this->view('kas-program.blade.php');
 
-        // Form has metode_pembayaran input and pills
-        $this->assertStringContainsString('name="metode_pembayaran"', $form);
-        $this->assertStringContainsString('Transfer Bank', $form);
-        $this->assertStringContainsString('Kas Tunai', $form);
-        $this->assertStringContainsString('QRIS', $form);
-        $this->assertStringContainsString('EDC / Debit', $form);
+        // Metode Pembayaran input, table columns, and CSV export columns removed
+        $controller = file_get_contents(dirname(__DIR__, 2) . '/app/Http/Controllers/BackofficeController.php');
+        $this->assertStringNotContainsString('name="metode_pembayaran"', $form);
+        $this->assertStringNotContainsString('kas-metode-segmented', $form);
+        $this->assertStringNotContainsString('<th style="width:95px;">Metode</th>', $program);
+        $this->assertStringNotContainsString('<th style="width:100px;">METODE</th>', $kas);
+        $this->assertStringNotContainsString("'No. HP', 'Metode Pembayaran'", $controller);
 
-        // Helper getTransactionType exists and returns Masuk, Keluar, Piutang
+        // Redesigned Skema Pembayaran Transaksi uses clean CSS classes (no Alpine :style overwrite bug)
+        $this->assertStringContainsString('class="kas-scheme-card"', $form);
+        $this->assertStringContainsString('class="kas-scheme-option"', $form);
+        $this->assertStringContainsString('kas-scheme-status-pill', $form);
+
+        // Helper getTransactionType still returns Masuk, Keluar, Piutang
         $this->assertStringContainsString('getTransactionType(item)', $helpers);
         $this->assertStringContainsString("label: '↑ Keluar'", $helpers);
         $this->assertStringContainsString("label: '↓ Masuk'", $helpers);
         $this->assertStringContainsString("label: '⧗ Piutang'", $helpers);
-
-        // Kas Program table has Transaksi (Masuk/Keluar/Piutang) and Metode
         $this->assertStringContainsString('getTransactionType(item)', $program);
-        $this->assertStringContainsString('item.metode_pembayaran', $program);
         $this->assertStringContainsString('<th style="width:90px;text-align:center;">Transaksi</th>', $program);
-        $this->assertStringContainsString('<th style="width:95px;">Metode</th>', $program);
-
-        // Kas Umum table also has getTransactionType and Metode
-        $this->assertStringContainsString('getTransactionType(item)', $kas);
-        $this->assertStringContainsString('item.metode_pembayaran', $kas);
-
-        // Model fillable
-        $trx = new \App\Models\KasTransaction();
-        $this->assertContains('metode_pembayaran', $trx->getFillable());
     }
 }

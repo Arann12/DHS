@@ -92,11 +92,11 @@
         align-items: center;
         gap: 0.875rem;
         box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-        transition: box-shadow 0.2s, transform 0.2s;
+        transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .dd-stat:hover {
         box-shadow: 0 6px 20px rgba(15,36,64,0.08);
-        transform: translateY(-2px);
+        translate: 0 -2px;
     }
     .dd-stat-icon {
         width: 40px;
@@ -116,21 +116,27 @@
     /* Hero section 3/4 layar laptop */
     .dd-hero-section {
         height: 75vh;
-        min-height: 580px;
+        min-height: 480px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
     }
+    @media (min-width: 768px) {
+        .dd-hero-section { min-height: 580px; }
+    }
 
-    /* Jarak pemisah 4cm antara hero section dengan content */
+    /* Jarak pemisah proporsional antara hero section dengan content */
     .dd-content-spacer {
-        padding-top: 4cm;
+        padding-top: 3.5rem;
         padding-bottom: 80px;
+    }
+    @media (min-width: 1024px) {
+        .dd-content-spacer { padding-top: 4cm; }
     }
     @media (max-width: 768px) {
         .dd-content-spacer {
-            padding-top: 2.5cm;
+            padding-top: 2.25rem;
             padding-bottom: 50px;
         }
     }
@@ -239,7 +245,7 @@
         <div class="relative z-20 px-6 max-w-5xl mx-auto text-center" data-reveal="fade-up">
 
             {{-- 1. Breadcrumb: rapi, proporsional, margin bawah lega --}}
-            <nav class="inline-flex items-center gap-2.5 text-white/80 text-xs font-semibold uppercase tracking-wider bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/15 shadow-sm"
+            <nav class="inline-flex flex-wrap justify-center items-center gap-2 text-white/80 text-xs font-semibold uppercase tracking-wider bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/15 shadow-sm max-w-full"
                  style="margin-bottom: 24px;">
                 <a href="/" class="hover:text-amber-300 transition-colors flex items-center gap-1.5">
                     <span class="material-icons text-sm leading-none">home</span>Beranda
@@ -284,7 +290,7 @@
         <div class="max-w-7xl mx-auto">
 
             {{-- ══ STAT STRIP ══ --}}
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-10" data-reveal="fade-up">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-10" data-reveal="fade-up">
                 <div class="dd-stat">
                     <div class="dd-stat-icon"><span class="material-icons">schedule</span></div>
                     <div><p class="dd-stat-lbl">Estimasi Waktu</p><p class="dd-stat-val">{{ $doc['waktu'] }}</p></div>

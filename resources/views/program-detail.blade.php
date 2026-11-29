@@ -151,31 +151,37 @@
         border: 1px solid rgba(0,0,0,0.08);
         border-radius: 1rem;
         overflow: hidden;
-        transition: box-shadow 0.25s ease, transform 0.25s ease;
+        transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .pd-rel-card:hover {
         box-shadow: 0 12px 32px rgba(0,0,0,0.12);
-        transform: translateY(-3px);
+        translate: 0 -3px;
     }
 
     /* Hero section 3/4 layar laptop */
     .pd-hero-section {
         height: 75vh;
-        min-height: 580px;
+        min-height: 480px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
     }
+    @media (min-width: 768px) {
+        .pd-hero-section { min-height: 580px; }
+    }
 
-    /* Jarak pemisah 4cm antara hero section dengan content */
+    /* Jarak pemisah proporsional antara hero section dengan content */
     .pd-content-spacer {
-        padding-top: 4cm;
-        padding-bottom: 120px;
+        padding-top: 3.5rem;
+        padding-bottom: 110px;
+    }
+    @media (min-width: 1024px) {
+        .pd-content-spacer { padding-top: 4cm; }
     }
     @media (max-width: 768px) {
         .pd-content-spacer {
-            padding-top: 4cm;
+            padding-top: 2.25rem;
             padding-bottom: 60px;
         }
     }
@@ -198,15 +204,13 @@
         <div class="relative z-20 px-6 max-w-5xl mx-auto text-center" data-reveal="fade-up">
 
             {{-- 1. Breadcrumb: rapi, proporsional, margin bawah lega --}}
-            <nav class="inline-flex items-center gap-2.5 text-white/80 text-xs font-semibold uppercase tracking-wider bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/15 shadow-sm"
+            <nav class="inline-flex flex-wrap justify-center items-center gap-2 text-white/80 text-xs font-semibold uppercase tracking-wider bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/15 shadow-sm max-w-full"
                  style="margin-bottom: 24px;">
                 <a href="/" class="hover:text-amber-300 transition-colors flex items-center gap-1.5">
                     <span class="material-icons text-sm leading-none">home</span>Beranda
                 </a>
                 <span class="material-icons text-xs opacity-40">chevron_right</span>
                 <a href="/akademi" class="hover:text-amber-300 transition-colors">Akademi</a>
-                <span class="material-icons text-xs opacity-40">chevron_right</span>
-                <a href="/program" class="hover:text-amber-300 transition-colors">Program</a>
                 <span class="material-icons text-xs opacity-40">chevron_right</span>
                 <span class="text-amber-400 font-bold truncate max-w-[240px]">{{ $cms['title'] ?? $program->title }}</span>
             </nav>

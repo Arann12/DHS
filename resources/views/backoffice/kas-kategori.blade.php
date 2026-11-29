@@ -266,7 +266,7 @@
                     </div>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
+                <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;">
                     <div>
                         <label class="bo-label">Urutan Tampilan</label>
                         <input type="number" class="bo-input" x-model="modal.form.display_order" placeholder="0" min="0">

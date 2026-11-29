@@ -65,7 +65,7 @@ class FrontendController extends Controller
             ->get();
 
         $testimonials = Testimonial::where('is_active', 1)
-            ->where('is_featured', 1)
+            ->orderByDesc('is_featured')
             ->orderBy('display_order')
             ->get();
 
@@ -146,9 +146,14 @@ class FrontendController extends Controller
             ? (is_array($academyCtaRecord->section_content) ? $academyCtaRecord->section_content : json_decode($academyCtaRecord->section_content ?? '[]', true) ?? [])
             : [];
 
+        $academySchRecord = AboutPage::where('section_key', 'academy_scholarships')->first();
+        $academyScholarships = $academySchRecord
+            ? (is_array($academySchRecord->section_content) ? $academySchRecord->section_content : json_decode($academySchRecord->section_content ?? '[]', true) ?? [])
+            : [];
+
         $shared = $this->shared();
 
-        return view('akademi', array_merge($shared, compact('categories', 'partners', 'academyHero', 'academyDocs', 'academyCta')));
+        return view('akademi', array_merge($shared, compact('categories', 'partners', 'academyHero', 'academyDocs', 'academyCta', 'academyScholarships')));
     }
 
     public function detailBerita($slug)
@@ -955,50 +960,45 @@ class FrontendController extends Controller
             ],
         ];
 
+        // Sync dynamic overrides & custom cards from Backoffice Academy (academy_scholarships)
+        $schRecord = AboutPage::where('section_key', 'academy_scholarships')->first();
+        $schData = $schRecord
+            ? (is_array($schRecord->section_content) ? $schRecord->section_content : (json_decode($schRecord->section_content ?? '[]', true) ?? []))
+            : [];
+        if (!empty($schData['cards']) && is_array($schData['cards'])) {
+            foreach ($schData['cards'] as $card) {
+                $slug = trim((string) ($card['slug'] ?? ''));
+                if ($slug === '') continue;
+                $existing = $catalog[$slug] ?? [
+                    'title'       => $card['title'] ?? 'Beasiswa DHS',
+                    'slug'        => $slug,
+                    'icon'        => $card['icon'] ?? 'workspace_premium',
+                    'manfaat'     => 'Keringanan biaya pendidikan khusus melalui jalur resmi Denpasar Hotel School.',
+                    'description' => $card['desc'] ?? '',
+                    'syarat'      => [],
+                ];
+                if (!empty($card['title'])) $existing['title'] = $card['title'];
+                if (!empty($card['icon']))  $existing['icon']  = $card['icon'];
+                if (!empty($card['desc']))  $existing['description'] = $card['desc'];
+                if (!empty($card['perks']) && is_array($card['perks'])) {
+                    $cleanPerks = array_values(array_filter($card['perks'], fn($p) => is_string($p) && trim($p) !== ''));
+                    if (!empty($cleanPerks)) {
+                        $existing['syarat'] = $cleanPerks;
+                    }
+                }
+                $catalog[$slug] = $existing;
+            }
+        }
+
         if (!array_key_exists($type, $catalog)) {
             abort(404);
         }
 
         $beasiswa = $catalog[$type];
+        $allScholarships = collect($catalog)->mapWithKeys(fn($item, $k) => [$k => $item['title']])->toArray();
         $shared = $this->shared();
 
-        return view('beasiswa-detail', array_merge($shared, compact('beasiswa', 'type')));
-    }
-
-    /**
-     * Halaman Katalo Semua Program Vokasi & Pelatihan DHS
-     * Route: /program
-     */
-    public function programIndex(Request $request)
-    {
-        $categoryKey = $request->query('category');
-        $search = $request->query('q');
-
-        $categories = ProgramCategory::where('is_active', 1)
-            ->orderBy('display_order')
-            ->get();
-
-        $query = Program::with('category')->where('is_active', 1);
-
-        if ($categoryKey) {
-            $cat = ProgramCategory::where('category_key', $categoryKey)->first();
-            if ($cat) {
-                $query->where('category_id', $cat->id);
-            }
-        }
-
-        if ($search) {
-            $query->where(function($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhere('country_badge', 'like', "%{$search}%");
-            });
-        }
-
-        $programs = $query->orderBy('display_order')->get();
-        $shared = $this->shared();
-
-        return view('program-index', array_merge($shared, compact('programs', 'categories', 'categoryKey', 'search')));
+        return view('beasiswa-detail', array_merge($shared, compact('beasiswa', 'type', 'allScholarships')));
     }
 
     /**

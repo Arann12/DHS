@@ -50,7 +50,7 @@
                 <input type="hidden" name="redirect_to" value="{{ $pmRedirect }}">
             @endif
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
 
                 <div style="grid-column:1/-1;">
                     <label class="bo-label">Kategori / Program Akademi <span style="color:#dc2626">*</span></label>

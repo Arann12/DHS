@@ -543,7 +543,7 @@
                         <input type="text" name="career_opportunities" class="bo-input" x-model="addCatForm.career_opportunities" placeholder="Contoh: Hotel Manager, F&B Supervisor, Executive Chef">
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                         <div class="form-group" style="margin-bottom:0;">
                             <label class="bo-label">Urutan Tampilan</label>
                             <input type="number" name="display_order" class="bo-input" x-model="addCatForm.display_order" min="1">
@@ -629,7 +629,7 @@
                         <input type="text" name="career_opportunities" class="bo-input" x-model="editCat.career_opportunities">
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                         <div class="form-group" style="margin-bottom:0;">
                             <label class="bo-label">Urutan Tampilan</label>
                             <input type="number" name="display_order" class="bo-input" x-model="editCat.display_order" min="1">
@@ -739,7 +739,7 @@
                         <input type="text" name="title" class="bo-input" x-model="addProgForm.title" placeholder="Contoh: Ausbildung Perhotelan & Restoran" required>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                         <div class="form-group" style="margin-bottom:0;">
                             <label class="bo-label">Durasi Waktu</label>
                             <input type="text" name="duration" class="bo-input" x-model="addProgForm.duration" placeholder="Contoh: 1 Tahun, 6 Bulan, 3 Tahun">
@@ -768,7 +768,7 @@
                         <textarea name="description" class="bo-textarea" rows="2" x-model="addProgForm.description" placeholder="Ringkasan singkat mengenai kompetensi atau tujuan anak program ini..."></textarea>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                         <div class="form-group" style="margin-bottom:0;">
                             <label class="bo-label">Urutan Tampilan</label>
                             <input type="number" name="display_order" class="bo-input" x-model="addProgForm.display_order" min="1">
@@ -839,7 +839,7 @@
                         <input type="text" name="title" class="bo-input" x-model="editProg.title" required>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                         <div class="form-group" style="margin-bottom:0;">
                             <label class="bo-label">Durasi Waktu</label>
                             <input type="text" name="duration" class="bo-input" x-model="editProg.duration">
@@ -865,7 +865,7 @@
                         <textarea name="description" class="bo-textarea" rows="2" x-model="editProg.description"></textarea>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                         <div class="form-group" style="margin-bottom:0;">
                             <label class="bo-label">Urutan Tampilan</label>
                             <input type="number" name="display_order" class="bo-input" x-model="editProg.display_order" min="1">

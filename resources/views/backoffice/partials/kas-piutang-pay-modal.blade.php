@@ -87,7 +87,7 @@
             </div>
 
             {{-- 2 Pilihan Utama: Bayar Lunas vs Cicil --}}
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div class="bo-grid-auto-stack" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
                 <div x-on:click="selectPayType('lunas')"
                      style="border-radius:10px;padding:10px 12px;cursor:pointer;transition:all 0.15s ease;user-select:none;display:flex;align-items:center;gap:8px;"
                      :style="payType === 'lunas'

@@ -487,7 +487,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
         <button type="button" x-on:click="saveAndAddError = ''" style="background:none;border:none;color:#b91c1c;cursor:pointer;font-size:18px;line-height:1;">&times;</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+    <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
 
         {{-- 1. Ruang Lingkup Program / Umum --}}
         @if($programScopeMode === 'umum')
@@ -739,244 +739,333 @@ if (typeof window.makeKasTransactionForm !== 'function') {
             </template>
         </div>
 
-        {{-- 5. Data Kontak & Nomor HP / WhatsApp (Input deskripsi ditiadakan, cukup keterangan) --}}
-        <div style="grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-            <div>
-                <label class="bo-label">
-                    <span x-text="paymentMode === 'cicil' ? 'Nama Siswa / Penanggung Piutang' : 'Nama Siswa / Pembayar (Opsional)'">Nama Siswa / Pembayar</span>
-                    <span style="color:#dc2626" x-show="paymentMode === 'cicil' && calcSisaPiutang > 0">*</span>
-                </label>
-                <div style="position:relative;display:flex;align-items:center;">
-                    <span class="material-icons-round" style="position:absolute;left:10px;font-size:18px;color:#94a3b8;pointer-events:none;">person</span>
-                    <input type="text"
-                           class="bo-input"
-                           name="piutang_nama"
-                           x-model="{{ $scope }}.piutang_nama"
-                           placeholder="Contoh: I Komang Adi Artana"
-                           style="padding-left:36px;"
-                           :required="!{{ $scope }}.editMode && paymentMode === 'cicil' && calcSisaPiutang > 0">
-                </div>
-            </div>
-            <div>
-                <label class="bo-label" style="display:flex;align-items:center;gap:6px;">
-                    <span class="material-icons-round" style="font-size:16px;color:#16a34a;">phone</span>
-                    <span>Nomor HP / WhatsApp</span>
-                </label>
-                <div style="position:relative;display:flex;align-items:center;">
-                    <span class="material-icons-round" style="position:absolute;left:10px;font-size:18px;color:#16a34a;pointer-events:none;">chat</span>
-                    <input type="tel"
-                           class="bo-input"
-                           name="no_hp"
-                           x-model="{{ $scope }}.no_hp"
-                           placeholder="081234567890 / 628..."
-                           style="padding-left:36px;">
-                </div>
-                <div style="font-size:11px;color:#64748b;margin-top:4px;">
-                    Dapat dihubungi langsung melalui tombol WhatsApp di rincian transaksi.
-                </div>
-            </div>
-        </div>
-
-        {{-- 5b. Metode Pembayaran (Ultra-Clean & Minimalist Segmented Control - Strict Single Line) --}}
+        {{-- 5. Nama Siswa / Pembayar (Input Nomor HP & Metode Pembayaran dihapus sesuai kebutuhan) --}}
         <div style="grid-column:1/-1;">
-            <style>
-                .kas-metode-segmented {
-                    background: #f1f5f9;
-                    padding: 4px;
-                    border-radius: 10px;
-                    border: 1px solid #e2e8f0;
-                    display: grid;
-                    grid-template-columns: repeat(5, minmax(0, 1fr));
-                    gap: 4px;
-                    width: 100%;
-                }
-                .kas-metode-segmented .kas-metode-btn {
-                    height: 38px;
-                    padding: 0 6px;
-                    border-radius: 7px;
-                    border: none;
-                    cursor: pointer;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    gap: 5px;
-                    font-size: 11.5px;
-                    font-weight: 500;
-                    font-family: 'Inter', sans-serif;
-                    transition: all 0.15s ease;
-                    white-space: nowrap !important;
-                    outline: none;
-                    text-decoration: none;
-                }
-                .kas-metode-segmented .kas-metode-btn span {
-                    white-space: nowrap !important;
-                    line-height: 1;
-                }
-                @media (max-width: 580px) {
-                    .kas-metode-segmented {
-                        grid-template-columns: repeat(3, minmax(0, 1fr));
-                    }
-                }
-                @media (max-width: 380px) {
-                    .kas-metode-segmented {
-                        grid-template-columns: repeat(2, minmax(0, 1fr));
-                    }
-                }
-            </style>
-
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;flex-wrap:nowrap;gap:8px;">
-                <label class="bo-label" style="margin:0;font-size:12.5px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:4px;white-space:nowrap;">
-                    <span>Metode Pembayaran</span>
-                    <span style="color:#dc2626;">*</span>
-                </label>
-                <span style="font-size:11.5px;color:#64748b;white-space:nowrap;" x-text="'Dipilih: ' + ({{ $scope }}.metode_pembayaran || 'Transfer Bank')"></span>
+            <label class="bo-label">
+                <span x-text="paymentMode === 'cicil' ? 'Nama Siswa / Penanggung Piutang' : 'Nama Siswa / Pembayar (Opsional)'">Nama Siswa / Pembayar</span>
+                <span style="color:#dc2626" x-show="paymentMode === 'cicil' && calcSisaPiutang > 0">*</span>
+            </label>
+            <div style="position:relative;display:flex;align-items:center;">
+                <span class="material-icons-round" style="position:absolute;left:12px;font-size:18px;color:#94a3b8;pointer-events:none;">person</span>
+                <input type="text"
+                       class="bo-input"
+                       name="piutang_nama"
+                       x-model="{{ $scope }}.piutang_nama"
+                       placeholder="Contoh: I Komang Adi Artana"
+                       style="padding-left:38px;"
+                       :required="!{{ $scope }}.editMode && paymentMode === 'cicil' && calcSisaPiutang > 0">
             </div>
-
-            @php
-                $metodeList = [
-                    ['key' => 'Transfer Bank', 'icon' => 'account_balance'],
-                    ['key' => 'Kas Tunai',     'icon' => 'payments'],
-                    ['key' => 'QRIS',          'icon' => 'qr_code_2'],
-                    ['key' => 'EDC / Debit',   'icon' => 'credit_card'],
-                    ['key' => 'Lainnya',       'icon' => 'more_horiz'],
-                ];
-            @endphp
-
-            <div class="kas-metode-segmented">
-                @foreach($metodeList as $m)
-                    <button type="button"
-                            x-on:click="{{ $scope }}.metode_pembayaran = '{{ $m['key'] }}'"
-                            class="kas-metode-btn"
-                            :style="({{ $scope }}.metode_pembayaran || 'Transfer Bank') === '{{ $m['key'] }}'
-                                ? 'background:#ffffff;color:#0f172a;font-weight:700;box-shadow:0 1px 3px rgba(15,23,42,0.1), 0 1px 2px rgba(15,23,42,0.06);'
-                                : 'background:transparent;color:#64748b;font-weight:500;'"
-                            onmouseover="if(({{ $scope }}.metode_pembayaran || 'Transfer Bank') !== '{{ $m['key'] }}') { this.style.color='#1e293b'; this.style.background='rgba(255,255,255,0.6)'; }"
-                            onmouseout="if(({{ $scope }}.metode_pembayaran || 'Transfer Bank') !== '{{ $m['key'] }}') { this.style.color='#64748b'; this.style.background='transparent'; }">
-                        <span class="material-icons-round" style="font-size:16px;flex-shrink:0;transition:color 0.15s ease;"
-                              :style="({{ $scope }}.metode_pembayaran || 'Transfer Bank') === '{{ $m['key'] }}' ? 'color:#1A365D;' : 'color:#94a3b8;'">
-                            {{ $m['icon'] }}
-                        </span>
-                        <span style="white-space:nowrap !important;flex-shrink:0;">{{ $m['key'] }}</span>
-                    </button>
-                @endforeach
-            </div>
-
-            <input type="hidden" name="metode_pembayaran" :value="{{ $scope }}.metode_pembayaran || 'Transfer Bank'">
         </div>
 
-        {{-- 5c. Skema Pembayaran Transaksi (Tambah Baru) / Bayar Cicilan (Edit Piutang) --}}
+        {{-- 5c. Skema Pembayaran Transaksi (Modern Soft-Rounded Redesign, bebas bug :style Alpine) --}}
         <div style="grid-column:1/-1;"
              x-show="shouldShowPaymentScheme()"
              x-transition>
-            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:16px;padding:20px;box-shadow:0 4px 20px -2px rgba(15,23,42,0.06);transition:all 0.25s ease;"
-                 :style="paymentMode === 'cicil' ? 'border-color:#fde68a;background:linear-gradient(180deg, #fffdfa 0%, #ffffff 100%);box-shadow:0 4px 20px -2px rgba(217,119,6,0.08);' : 'border-color:#bbf7d0;background:linear-gradient(180deg, #fafffc 0%, #ffffff 100%);box-shadow:0 4px 20px -2px rgba(16,185,129,0.08);'">
-                
+            @once
+            <style>
+                .kas-scheme-card {
+                    background: #ffffff;
+                    border: 1.5px solid #e2e8f0;
+                    border-radius: 18px;
+                    padding: 20px 22px;
+                    box-shadow: 0 8px 26px -10px rgba(15, 23, 42, 0.08);
+                    transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+                }
+                .kas-scheme-card.is-lunas {
+                    border-color: #bbf7d0;
+                    background: linear-gradient(180deg, #f8fffb 0%, #ffffff 48%);
+                    box-shadow: 0 10px 28px -12px rgba(5, 150, 105, 0.14);
+                }
+                .kas-scheme-card.is-cicil {
+                    border-color: #fde68a;
+                    background: linear-gradient(180deg, #fffdf6 0%, #ffffff 48%);
+                    box-shadow: 0 10px 28px -12px rgba(217, 119, 6, 0.15);
+                }
+                .kas-scheme-header {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                    flex-wrap: wrap;
+                    padding-bottom: 16px;
+                    margin-bottom: 18px;
+                    border-bottom: 1px solid #f1f5f9;
+                }
+                .kas-scheme-icon-box {
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 13px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    transition: background-color 0.25s ease, color 0.25s ease;
+                }
+                .kas-scheme-icon-box.is-lunas {
+                    background: #dcfce7;
+                    color: #059669;
+                }
+                .kas-scheme-icon-box.is-cicil {
+                    background: #fef3c7;
+                    color: #d97706;
+                }
+                .kas-scheme-status-pill {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 7px;
+                    padding: 6px 13px;
+                    border-radius: 9999px;
+                    font-size: 11.5px;
+                    font-weight: 700;
+                    letter-spacing: -0.01em;
+                    line-height: 1;
+                    transition: all 0.25s ease;
+                }
+                .kas-scheme-status-pill.is-lunas {
+                    background: #ecfdf5;
+                    color: #047857;
+                    border: 1px solid #a7f3d0;
+                }
+                .kas-scheme-status-pill.is-cicil {
+                    background: #fffbeb;
+                    color: #b45309;
+                    border: 1px solid #fde68a;
+                }
+                .kas-scheme-dot {
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 9999px;
+                    flex-shrink: 0;
+                }
+                .kas-scheme-dot.is-lunas { background: #10b981; }
+                .kas-scheme-dot.is-cicil { background: #f59e0b; }
+
+                .kas-scheme-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 14px;
+                    margin-bottom: 16px;
+                }
+                @media (max-width: 560px) {
+                    .kas-scheme-grid {
+                        grid-template-columns: 1fr;
+                    }
+                }
+                .kas-scheme-option {
+                    position: relative;
+                    cursor: pointer;
+                    border-radius: 16px;
+                    padding: 16px 18px;
+                    background: #ffffff;
+                    border: 1.5px solid #e2e8f0;
+                    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+                    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                                border-color 0.22s ease,
+                                background 0.22s ease,
+                                box-shadow 0.22s ease;
+                    user-select: none;
+                    text-align: left;
+                }
+                .kas-scheme-option:hover {
+                    border-color: #cbd5e1;
+                    background: #f8fafc;
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.08);
+                }
+                .kas-scheme-option.active-lunas {
+                    background: linear-gradient(150deg, #ffffff 0%, #ecfdf5 100%);
+                    border: 2px solid #059669;
+                    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1), 0 10px 22px -10px rgba(5, 150, 105, 0.25);
+                    transform: translateY(-1px);
+                }
+                .kas-scheme-option.active-cicil {
+                    background: linear-gradient(150deg, #ffffff 0%, #fffbeb 100%);
+                    border: 2px solid #d97706;
+                    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.12), 0 10px 22px -10px rgba(217, 119, 6, 0.25);
+                    transform: translateY(-1px);
+                }
+                .kas-scheme-opt-top {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 8px;
+                    margin-bottom: 9px;
+                }
+                .kas-scheme-radio {
+                    width: 22px;
+                    height: 22px;
+                    border-radius: 9999px;
+                    border: 2px solid #cbd5e1;
+                    background: #ffffff;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                    transition: all 0.2s ease;
+                }
+                .kas-scheme-option.active-lunas .kas-scheme-radio {
+                    background: #059669;
+                    border-color: #059669;
+                    box-shadow: 0 3px 8px rgba(5, 150, 105, 0.35);
+                }
+                .kas-scheme-option.active-cicil .kas-scheme-radio {
+                    background: #d97706;
+                    border-color: #d97706;
+                    box-shadow: 0 3px 8px rgba(217, 119, 6, 0.35);
+                }
+                .kas-scheme-opt-title {
+                    font-size: 14px;
+                    font-weight: 800;
+                    letter-spacing: -0.01em;
+                    color: #1e293b;
+                    transition: color 0.2s ease;
+                }
+                .kas-scheme-option.active-lunas .kas-scheme-opt-title { color: #065f46; }
+                .kas-scheme-option.active-cicil .kas-scheme-opt-title { color: #92400e; }
+
+                .kas-scheme-opt-tag {
+                    font-size: 10.5px;
+                    font-weight: 700;
+                    padding: 3px 10px;
+                    border-radius: 9999px;
+                    background: #f1f5f9;
+                    color: #64748b;
+                    border: 1px solid #e2e8f0;
+                    white-space: nowrap;
+                    transition: all 0.2s ease;
+                }
+                .kas-scheme-option.active-lunas .kas-scheme-opt-tag {
+                    background: #d1fae5;
+                    color: #047857;
+                    border-color: #a7f3d0;
+                }
+                .kas-scheme-option.active-cicil .kas-scheme-opt-tag {
+                    background: #fef3c7;
+                    color: #92400e;
+                    border-color: #fde68a;
+                }
+                .kas-scheme-opt-desc {
+                    font-size: 12px;
+                    line-height: 1.5;
+                    padding-left: 32px;
+                    color: #64748b;
+                    transition: color 0.2s ease;
+                }
+                .kas-scheme-option.active-lunas .kas-scheme-opt-desc { color: #047857; }
+                .kas-scheme-option.active-cicil .kas-scheme-opt-desc { color: #92400e; }
+
+                .kas-scheme-lunas-banner {
+                    background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
+                    border: 1px solid #a7f3d0;
+                    border-radius: 14px;
+                    padding: 14px 16px;
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 12px;
+                }
+                .kas-scheme-dyn-banner {
+                    padding: 12px 15px;
+                    border-radius: 12px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    margin-bottom: 12px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    line-height: 1.45;
+                }
+                .kas-scheme-dyn-banner.tone-green {
+                    background: #f0fdf4;
+                    border: 1px solid #bbf7d0;
+                    color: #166534;
+                }
+                .kas-scheme-dyn-banner.tone-amber {
+                    background: #fef3c7;
+                    border: 1px solid #fde68a;
+                    color: #92400e;
+                }
+                .kas-scheme-dyn-banner.tone-blue {
+                    background: #eff6ff;
+                    border: 1px solid #bfdbfe;
+                    color: #1e40af;
+                }
+            </style>
+            @endonce
+
+            <div class="kas-scheme-card"
+                 :class="paymentMode === 'cicil' ? 'is-cicil' : 'is-lunas'">
+
                 {{-- KASUS 1: MODE ADD (TAMBAH TRANSAKSI BARU) --}}
                 <template x-if="!{{ $scope }}.editMode">
                     <div>
                         {{-- Header Skema Pembayaran --}}
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap;gap:10px;">
+                        <div class="kas-scheme-header">
                             <div style="display:flex;align-items:center;gap:12px;">
-                                <div style="width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;"
-                                     :style="paymentMode === 'cicil' ? 'background:#fef3c7;color:#b45309;' : 'background:#dcfce7;color:#15803d;'">
+                                <div class="kas-scheme-icon-box"
+                                     :class="paymentMode === 'cicil' ? 'is-cicil' : 'is-lunas'">
                                     <span class="material-icons-round" style="font-size:22px;" x-text="paymentMode === 'cicil' ? 'pending_actions' : 'account_balance_wallet'"></span>
                                 </div>
                                 <div>
-                                    <div style="font-size:14px;font-weight:800;color:#0f172a;letter-spacing:-0.01em;">Skema Pembayaran Transaksi</div>
-                                    <div style="font-size:12px;color:#64748b;margin-top:1px;">Pilih penerimaan lunas atau bertahap (cicilan / DP)</div>
+                                    <div style="font-size:14.5px;font-weight:800;color:#0f172a;letter-spacing:-0.01em;">Skema Pembayaran Transaksi</div>
+                                    <div style="font-size:12px;color:#64748b;margin-top:2px;">Pilih penerimaan lunas atau bertahap (cicilan / DP)</div>
                                 </div>
                             </div>
-                            <div style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:4px 12px;border-radius:99px;transition:all 0.2s;"
-                                 :style="paymentMode === 'cicil' ? 'background:#fef3c7;color:#92400e;border:1px solid #fde68a;' : 'background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;'">
-                                <span style="width:7px;height:7px;border-radius:50%;" :style="paymentMode === 'cicil' ? 'background:#d97706;' : 'background:#16a34a;'"></span>
+                            <div class="kas-scheme-status-pill"
+                                 :class="paymentMode === 'cicil' ? 'is-cicil' : 'is-lunas'">
+                                <span class="kas-scheme-dot" :class="paymentMode === 'cicil' ? 'is-cicil' : 'is-lunas'"></span>
                                 <span x-text="paymentMode === 'cicil' ? 'Skema: Cicilan / DP (Piutang)' : 'Skema: Bayar Lunas (100% Kas)'"></span>
                             </div>
                         </div>
 
-                        {{-- Dua Tombol Toggle: Bayar Lunas vs Cicil / DP --}}
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
-                            
+                        {{-- Dua Pilihan Soft-Rounded: Bayar Lunas vs Cicil / DP --}}
+                        <div class="kas-scheme-grid">
                             {{-- Opsi 1: Bayar Lunas --}}
                             <div x-on:click="setPaymentMode('lunas')"
-                                 style="cursor:pointer;border-radius:14px;padding:16px 18px;transition:all 0.2s cubic-bezier(0.16, 1, 0.3, 1);position:relative;"
-                                 :style="paymentMode === 'lunas'
-                                     ? 'background:linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);border:2px solid #059669;box-shadow:0 4px 16px -2px rgba(5,150,105,0.18);'
-                                     : 'background:#ffffff;border:1.5px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.02);'"
-                                 onmouseover="if(this.getAttribute('data-active')!=='true'){this.style.borderColor='#cbd5e1';this.style.background='#f8fafc';}"
-                                 onmouseout="if(this.getAttribute('data-active')!=='true'){this.style.borderColor='#e2e8f0';this.style.background='#ffffff';}"
-                                 :data-active="paymentMode === 'lunas' ? 'true' : 'false'">
-                                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                 class="kas-scheme-option"
+                                 :class="paymentMode === 'lunas' ? 'active-lunas' : ''">
+                                <div class="kas-scheme-opt-top">
                                     <div style="display:flex;align-items:center;gap:10px;">
-                                        {{-- Custom Sleek Radio Indicator --}}
-                                        <div style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;"
-                                             :style="paymentMode === 'lunas'
-                                                 ? 'background:#059669;box-shadow:0 2px 6px rgba(5,150,105,0.35);'
-                                                 : 'border:2px solid #cbd5e1;background:#ffffff;'">
-                                            <span class="material-icons-round" style="font-size:15px;color:#ffffff;" x-show="paymentMode === 'lunas'">check</span>
-                                        </div>
-                                        <span style="font-weight:800;font-size:14px;letter-spacing:-0.01em;"
-                                              :style="paymentMode === 'lunas' ? 'color:#065f46;' : 'color:#1e293b;'">
-                                            Bayar Lunas
+                                        <span class="kas-scheme-radio">
+                                            <span class="material-icons-round" style="font-size:14px;color:#ffffff;" x-show="paymentMode === 'lunas'">check</span>
                                         </span>
+                                        <span class="kas-scheme-opt-title">Bayar Lunas</span>
                                     </div>
-                                    <span style="font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:99px;"
-                                          :style="paymentMode === 'lunas' ? 'background:#d1fae5;color:#047857;border:1px solid #a7f3d0;' : 'background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;'">
-                                        100% Kas
-                                    </span>
+                                    <span class="kas-scheme-opt-tag">100% Kas</span>
                                 </div>
-                                <div style="font-size:12px;line-height:1.45;padding-left:32px;"
-                                     :style="paymentMode === 'lunas' ? 'color:#047857;' : 'color:#64748b;'">
+                                <div class="kas-scheme-opt-desc">
                                     Langsung masuk penuh ke kas DHS hari ini tanpa tagihan piutang.
                                 </div>
                             </div>
 
                             {{-- Opsi 2: Cicil / DP --}}
                             <div x-on:click="setPaymentMode('cicil')"
-                                 style="cursor:pointer;border-radius:14px;padding:16px 18px;transition:all 0.2s cubic-bezier(0.16, 1, 0.3, 1);position:relative;"
-                                 :style="paymentMode === 'cicil'
-                                     ? 'background:linear-gradient(145deg, #ffffff 0%, #fffbeb 100%);border:2px solid #d97706;box-shadow:0 4px 16px -2px rgba(217,119,6,0.18);'
-                                     : 'background:#ffffff;border:1.5px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,0.02);'"
-                                 onmouseover="if(this.getAttribute('data-active')!=='true'){this.style.borderColor='#cbd5e1';this.style.background='#f8fafc';}"
-                                 onmouseout="if(this.getAttribute('data-active')!=='true'){this.style.borderColor='#e2e8f0';this.style.background='#ffffff';}"
-                                 :data-active="paymentMode === 'cicil' ? 'true' : 'false'">
-                                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                 class="kas-scheme-option"
+                                 :class="paymentMode === 'cicil' ? 'active-cicil' : ''">
+                                <div class="kas-scheme-opt-top">
                                     <div style="display:flex;align-items:center;gap:10px;">
-                                        {{-- Custom Sleek Radio Indicator --}}
-                                        <div style="width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;"
-                                             :style="paymentMode === 'cicil'
-                                                 ? 'background:#d97706;box-shadow:0 2px 6px rgba(217,119,6,0.35);'
-                                                 : 'border:2px solid #cbd5e1;background:#ffffff;'">
-                                            <span class="material-icons-round" style="font-size:15px;color:#ffffff;" x-show="paymentMode === 'cicil'">check</span>
-                                        </div>
-                                        <span style="font-weight:800;font-size:14px;letter-spacing:-0.01em;"
-                                              :style="paymentMode === 'cicil' ? 'color:#92400e;' : 'color:#1e293b;'">
-                                            Cicil / DP
+                                        <span class="kas-scheme-radio">
+                                            <span class="material-icons-round" style="font-size:14px;color:#ffffff;" x-show="paymentMode === 'cicil'">check</span>
                                         </span>
+                                        <span class="kas-scheme-opt-title">Cicil / DP</span>
                                     </div>
-                                    <span style="font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:99px;"
-                                          :style="paymentMode === 'cicil' ? 'background:#fef3c7;color:#92400e;border:1px solid #fde68a;' : 'background:#f1f5f9;color:#64748b;border:1px solid #e2e8f0;'">
-                                        Piutang
-                                    </span>
+                                    <span class="kas-scheme-opt-tag">Piutang</span>
                                 </div>
-                                <div style="font-size:12px;line-height:1.45;padding-left:32px;"
-                                     :style="paymentMode === 'cicil' ? 'color:#92400e;' : 'color:#64748b;'">
+                                <div class="kas-scheme-opt-desc">
                                     Bayar uang muka (DP), sisa dana dicatat sebagai Uang di Lapangan.
                                 </div>
                             </div>
-
                         </div>
 
                         {{-- KONTEN BAYAR LUNAS (ADD): Banner Ringkas Lunas --}}
-                        <div x-show="paymentMode === 'lunas'"
-                             style="background:#f0fdf4;border:1.5px solid #a7f3d0;border-radius:12px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;">
-                            <div style="width:34px;height:34px;border-radius:10px;background:#dcfce7;color:#15803d;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <div x-show="paymentMode === 'lunas'" class="kas-scheme-lunas-banner">
+                            <div style="width:36px;height:36px;border-radius:11px;background:#dcfce7;color:#059669;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                 <span class="material-icons-round" style="font-size:20px;">verified</span>
                             </div>
-                            <div style="font-size:12.5px;color:#166534;line-height:1.5;">
-                                <div style="font-weight:800;color:#14532d;margin-bottom:2px;">Pembayaran Lunas Penuh (100% Masuk Kas)</div>
+                            <div style="font-size:12.5px;color:#065f46;line-height:1.55;">
+                                <div style="font-weight:800;color:#064e3b;margin-bottom:2px;">Pembayaran Lunas Penuh (100% Masuk Kas)</div>
                                 <template x-if="calcTotal > 0">
                                     <span>
-                                        Nominal transaksi sebesar <strong style="font-weight:800;color:#0f5132;" x-text="'Rp ' + window.DHSKasHelper.formatNumber(calcTotal)"></strong> akan langsung 100% tercatat ke saldo kas pemasukan DHS hari ini tanpa tagihan piutang.
+                                        Nominal transaksi sebesar <strong style="font-weight:800;color:#064e3b;" x-text="'Rp ' + window.DHSKasHelper.formatNumber(calcTotal)"></strong> akan langsung 100% tercatat ke saldo kas pemasukan DHS hari ini tanpa tagihan piutang.
                                     </span>
                                 </template>
                                 <template x-if="calcTotal <= 0">
@@ -989,9 +1078,9 @@ if (typeof window.makeKasTransactionForm !== 'function') {
 
                         {{-- KONTEN CICIL / DP (ADD): Rincian Piutang & Cicilan --}}
                         <div x-show="paymentMode === 'cicil'" style="display:none;background:#fffdf7;border:1.5px solid #fde68a;border-radius:14px;padding:16px 18px;margin-top:14px;">
-                            
+
                             <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #fef3c7;">
-                                <div style="width:32px;height:32px;border-radius:9px;background:#fef3c7;color:#b45309;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <div style="width:34px;height:34px;border-radius:10px;background:#fef3c7;color:#b45309;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                                     <span class="material-icons-round" style="font-size:19px;">receipt_long</span>
                                 </div>
                                 <div>
@@ -1001,7 +1090,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                             </div>
 
                             {{-- Input Kolom: Total Harga & Bayar Sekarang --}}
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+                            <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
                                 <div>
                                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
                                         <label class="bo-label" style="font-size:12px;margin-bottom:0;color:#92400e;font-weight:700;white-space:nowrap;">
@@ -1023,7 +1112,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                                                x-model="totalHargaDisplay"
                                                x-on:input="totalHargaDisplay = window.DHSKasHelper.formatRupiahString($event.target.value); {{ $scope }}.hargaSatuanDisplay = totalHargaDisplay"
                                                placeholder="Contoh: 18.000.000"
-                                               style="padding-left:48px;font-weight:800;font-size:14.5px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:9px;color:#0f172a;height:42px;"
+                                               style="padding-left:48px;font-weight:800;font-size:14.5px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:10px;color:#0f172a;height:42px;"
                                                :required="!{{ $scope }}.editMode && paymentMode === 'cicil'">
                                     </div>
                                     <div style="font-size:11px;color:#78350f;margin-top:4px;">
@@ -1036,7 +1125,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                                         <label class="bo-label" style="font-size:12px;margin-bottom:0;color:#166534;font-weight:700;white-space:nowrap;">
                                             Nominal Dibayar Sekarang (Rp) <span style="color:#dc2626">*</span>
                                         </label>
-                                        <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;white-space:nowrap;flex-shrink:0;">
+                                        <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;white-space:nowrap;flex-shrink:0;">
                                             Masuk Kas
                                         </span>
                                     </div>
@@ -1047,7 +1136,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                                                x-model="bayarSekarangDisplay"
                                                x-on:input="bayarSekarangDisplay = window.DHSKasHelper.formatRupiahString($event.target.value)"
                                                placeholder="0 (atau misal 5.000.000)"
-                                               style="padding-left:48px;font-weight:800;font-size:14.5px;background:#ffffff;border:1.5px solid #86efac;border-radius:9px;color:#15803d;height:42px;">
+                                               style="padding-left:48px;font-weight:800;font-size:14.5px;background:#ffffff;border:1.5px solid #86efac;border-radius:10px;color:#15803d;height:42px;">
                                     </div>
                                     <div style="font-size:11px;color:#166534;margin-top:4px;">
                                         Nominal ini langsung masuk ke saldo kas pemasukan DHS hari ini.
@@ -1056,15 +1145,15 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                             </div>
 
                             {{-- 3 Kartu Ringkasan Keuangan --}}
-                            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
-                                <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 14px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                            <div class="bo-grid-3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+                                <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 14px;text-align:center;">
                                     <div style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Total Biaya</div>
                                     <div style="font-size:16px;font-weight:800;color:#0f172a;margin-top:3px;"
                                          x-text="'Rp ' + window.DHSKasHelper.formatNumber(calcTotalHarga)"></div>
                                     <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Biaya Program</div>
                                 </div>
 
-                                <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:12px 14px;text-align:center;box-shadow:0 1px 3px rgba(22,163,74,0.05);">
+                                <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:12px 14px;text-align:center;">
                                     <div style="font-size:10.5px;font-weight:700;color:#15803d;text-transform:uppercase;letter-spacing:0.5px;">Masuk ke Kas</div>
                                     <div style="font-size:16px;font-weight:800;color:#15803d;margin-top:3px;"
                                          x-text="'Rp ' + window.DHSKasHelper.formatNumber(calcBayarSekarang)"></div>
@@ -1072,7 +1161,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                                          x-text="calcPercentPaid + '% Dari Total'"></div>
                                 </div>
 
-                                <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:12px 14px;text-align:center;box-shadow:0 1px 3px rgba(217,119,6,0.05);">
+                                <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:12px 14px;text-align:center;">
                                     <div style="font-size:10.5px;font-weight:700;color:#b45309;text-transform:uppercase;letter-spacing:0.5px;">Sisa Piutang</div>
                                     <div style="font-size:16px;font-weight:800;color:#b45309;margin-top:3px;"
                                          x-text="'Rp ' + window.DHSKasHelper.formatNumber(calcSisaPiutang)"></div>
@@ -1082,19 +1171,17 @@ if (typeof window.makeKasTransactionForm !== 'function') {
 
                             {{-- Mini Visual Progress Bar --}}
                             <div style="background:#f1f5f9;border-radius:99px;height:8px;overflow:hidden;margin-bottom:12px;display:flex;">
-                                <div :style="'width: ' + calcPercentPaid + '%;'" style="background:#16a34a;transition:width 0.3s ease;"></div>
-                                <div :style="'width: ' + calcPercentRemaining + '%;'" style="background:#f59e0b;transition:width 0.3s ease;"></div>
+                                <div :style="'width: ' + calcPercentPaid + '%;background:#16a34a;transition:width 0.3s ease;'"></div>
+                                <div :style="'width: ' + calcPercentRemaining + '%;background:#f59e0b;transition:width 0.3s ease;'"></div>
                             </div>
 
                             {{-- Status Dinamis Banner --}}
-                            <div style="padding:11px 14px;border-radius:10px;font-size:12px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:10px;"
-                                 :style="calcBayarSekarang > 0 && calcSisaPiutang > 0
-                                     ? 'background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;'
+                            <div class="kas-scheme-dyn-banner"
+                                 :class="calcBayarSekarang > 0 && calcSisaPiutang > 0
+                                     ? 'tone-green'
                                      : (calcBayarSekarang === 0 && calcTotalHarga > 0
-                                         ? 'background:#fef3c7;border:1px solid #fde68a;color:#92400e;'
-                                         : (calcBayarSekarang >= calcTotalHarga && calcTotalHarga > 0
-                                             ? 'background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;'
-                                             : 'background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;'))">
+                                         ? 'tone-amber'
+                                         : (calcBayarSekarang >= calcTotalHarga && calcTotalHarga > 0 ? 'tone-green' : 'tone-blue'))">
                                 <span class="material-icons-round" style="font-size:19px;flex-shrink:0;"
                                       x-text="calcBayarSekarang > 0 && calcSisaPiutang > 0 ? 'check_circle' : (calcBayarSekarang === 0 && calcTotalHarga > 0 ? 'info' : (calcBayarSekarang >= calcTotalHarga && calcTotalHarga > 0 ? 'task_alt' : 'help_outline'))"></span>
                                 <span x-text="calcBayarSekarang > 0 && calcSisaPiutang > 0
@@ -1106,18 +1193,12 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                                             : 'Silakan tentukan Total Biaya Program dan nominal yang dibayar sekarang.'))"></span>
                             </div>
 
-                            {{-- Info Konfirmasi Penanggung Piutang & Kontak (Tersambung ke input atas) --}}
-                            <div style="background:#ffffff;border:1.5px solid #fde68a;border-radius:11px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                            {{-- Info Konfirmasi Penanggung Piutang --}}
+                            <div style="background:#ffffff;border:1.5px solid #fde68a;border-radius:12px;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                                 <div>
                                     <div style="font-size:11px;color:#92400e;font-weight:700;text-transform:uppercase;">Penanggung Tagihan / Siswa:</div>
-                                    <div style="font-size:13.5px;font-weight:800;color:#78350f;" x-text="{{ $scope }}.piutang_nama || '(Sesuai nama kontak di atas)'"></div>
+                                    <div style="font-size:13.5px;font-weight:800;color:#78350f;" x-text="{{ $scope }}.piutang_nama || '(Sesuai nama siswa di atas)'"></div>
                                 </div>
-                                <template x-if="{{ $scope }}.no_hp">
-                                    <div style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#059669;background:#ecfdf5;padding:4px 10px;border-radius:8px;border:1px solid #a7f3d0;">
-                                        <span class="material-icons-round" style="font-size:15px;">chat</span>
-                                        <span x-text="{{ $scope }}.no_hp"></span>
-                                    </div>
-                                </template>
                             </div>
 
                         </div>
@@ -1145,15 +1226,15 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                         </div>
 
                         {{-- Ringkasan Sisa Tagihan Saat Ini & Penanggung --}}
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
-                            <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(217,119,6,0.04);">
+                        <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                            <div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:12px 14px;">
                                 <div style="font-size:11px;font-weight:700;color:#92400e;text-transform:uppercase;letter-spacing:0.5px;">Sisa Tagihan Piutang Saat Ini</div>
                                 <div style="font-size:20px;font-weight:800;color:#b45309;margin-top:3px;"
                                      x-text="'Rp ' + window.DHSKasHelper.formatNumber({{ $scope }}.sisa_piutang || calcTotalHarga)"></div>
                                 <div style="font-size:11px;color:#d97706;margin-top:2px;">Uang di Lapangan</div>
                             </div>
 
-                            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,0.02);">
+                            <div style="background:#ffffff;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 14px;">
                                 <div style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Penanggung / Mahasiswa</div>
                                 <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:3px;"
                                      x-text="{{ $scope }}.piutang_nama || 'Belum dinamai'"></div>
@@ -1182,7 +1263,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                                        x-model="bayarSekarangDisplay"
                                        x-on:input="bayarSekarangDisplay = window.DHSKasHelper.formatRupiahString($event.target.value)"
                                        placeholder="0 (isi nominal jika ada setoran cicilan hari ini)"
-                                       style="padding-left:48px;font-weight:800;font-size:15px;background:#ffffff;border:1.5px solid #86efac;border-radius:9px;color:#15803d;height:42px;">
+                                       style="padding-left:48px;font-weight:800;font-size:15px;background:#ffffff;border:1.5px solid #86efac;border-radius:10px;color:#15803d;height:42px;">
                             </div>
                             <div style="font-size:11px;color:#64748b;margin-top:5px;">
                                 Isi nominal di atas untuk mencatat cicilan masuk kas hari ini dan mengurangi sisa piutang. Biarkan <strong>Rp 0</strong> jika hanya ingin mengubah data tanpa setoran cicilan.
@@ -1190,10 +1271,9 @@ if (typeof window.makeKasTransactionForm !== 'function') {
 
                             {{-- Dinamis kalkulasi sisa setelah setoran --}}
                             <template x-if="calcBayarSekarang > 0">
-                                <div style="margin-top:10px;padding:10px 14px;border-radius:9px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:10px;"
-                                     :style="calcBayarSekarang >= ({{ $scope }}.sisa_piutang || calcTotalHarga)
-                                         ? 'background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;'
-                                         : 'background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;'">
+                                <div class="kas-scheme-dyn-banner"
+                                     style="margin-top:10px;margin-bottom:0;"
+                                     :class="calcBayarSekarang >= ({{ $scope }}.sisa_piutang || calcTotalHarga) ? 'tone-green' : 'tone-blue'">
                                     <span class="material-icons-round" style="font-size:19px;"
                                           x-text="calcBayarSekarang >= ({{ $scope }}.sisa_piutang || calcTotalHarga) ? 'verified' : 'info'"></span>
                                     <span x-text="calcBayarSekarang >= ({{ $scope }}.sisa_piutang || calcTotalHarga)
@@ -1215,7 +1295,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
                                        name="piutang_nama"
                                        x-model="{{ $scope }}.piutang_nama"
                                        placeholder="Nama Siswa / Penanggung Piutang"
-                                       style="padding-left:36px;background:#ffffff;font-weight:600;border:1.5px solid #cbd5e1;border-radius:9px;height:42px;">
+                                       style="padding-left:36px;background:#ffffff;font-weight:600;border:1.5px solid #cbd5e1;border-radius:10px;height:42px;">
                             </div>
                         </div>
                     </div>
@@ -1319,7 +1399,7 @@ if (typeof window.makeKasTransactionForm !== 'function') {
         {{-- 10. Kode Transaksi (Otomatis / Manual) --}}
         <div style="grid-column:1/-1;">
             <label class="bo-label">Kode Transaksi</label>
-            <div style="display:grid;grid-template-columns:160px 1fr;gap:8px;">
+            <div class="bo-grid-auto-stack" style="display:grid;grid-template-columns:160px 1fr;gap:8px;">
                 <select class="bo-select" x-model="{{ $scope }}.kodeMode"
                         x-on:change="if({{ $scope }}.kodeMode === 'auto') {{ $scope }}.kode = ''">
                     <option value="auto">Otomatis</option>

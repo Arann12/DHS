@@ -14,7 +14,7 @@
         border-radius: 16px;
         background: #ffffff;
         text-decoration: none;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: translate 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.48s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
         position: relative;
         overflow: hidden;
     }
@@ -28,7 +28,7 @@
         transition: opacity 0.2s;
     }
     .kas-cat-card:hover {
-        transform: translateY(-3px);
+        translate: 0 -3px;
         border-color: #93c5fd;
         box-shadow: 0 12px 28px rgba(26, 54, 93, 0.09);
     }
@@ -363,7 +363,7 @@
                 </div>
 
                 {{-- Segmented Mode Switcher --}}
-                <div style="display:grid;grid-template-columns:1fr 1fr;background:#f1f5f9;padding:4px;border-radius:12px;gap:4px;margin-bottom:20px;border:1px solid #e2e8f0;">
+                <div class="bo-grid-auto-stack" style="display:grid;grid-template-columns:1fr 1fr;background:#f1f5f9;padding:4px;border-radius:12px;gap:4px;margin-bottom:20px;border:1px solid #e2e8f0;">
                     <button type="button" x-on:click="modalTab = 'kategori'; saveSuccessMsg = ''; saveErrorMsg = '';"
                             style="border:none;padding:9px 12px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;"
                             :style="modalTab === 'kategori' ? 'background:#ffffff;color:#0f172a;box-shadow:0 2px 8px rgba(15,23,42,0.08);' : 'background:transparent;color:#64748b;'">

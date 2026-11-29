@@ -1,432 +1,446 @@
 {{--
-    Testimonial Slider Component with Autoplay
+    Testimonial Slider Component — 3D Depth Orbit + Card 2 (Two-Tone Footer)
+    Stars placed cleanly at top-left, editorial left-aligned quote,
+    soft slate two-tone author footer with smart company deduplication.
 
     Props:
     - $testimonials: Collection of testimonial objects
 --}}
 
 @if($testimonials && $testimonials->count() > 0)
-<section class="testimonial-section" id="testimonial-section">
-    <div class="container-custom">
-        {{-- Section Header --}}
-        <div class="section-header text-center" data-reveal="fade-up">
-            <p class="section-overline">TESTIMONI ALUMNI &amp; MITRA</p>
-            <h2 class="section-title">Apa Kata Mereka</h2>
-            <p class="section-subtitle">
-                Pengalaman nyata dari alumni dan mitra industri yang telah berkembang bersama DHS
+@php
+    $totalTesti = $testimonials->count();
+    $testiSecRaw = isset($sections['testimonial'])
+        ? (is_array($sections['testimonial']->section_content) ? $sections['testimonial']->section_content : (json_decode($sections['testimonial']->section_content ?? '[]', true) ?? []))
+        : [];
+    $testiSecLabel    = !empty($testiSecRaw['label']) ? $testiSecRaw['label'] : 'TESTIMONI ALUMNI & MITRA';
+    $testiSecTitle    = !empty($testiSecRaw['title']) ? $testiSecRaw['title'] : 'Apa Kata Mereka';
+    $testiSecSubtitle = !empty($testiSecRaw['subtitle']) ? $testiSecRaw['subtitle'] : 'Cerita nyata dari alumni dan mitra industri Denpasar Hotel School.';
+@endphp
+<section id="testimonial-section" class="relative py-20 sm:py-28 bg-white overflow-hidden">
+    {{-- Subtle ambient glow accent --}}
+    <div class="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[360px] rounded-full bg-[#0F2440]/[0.025] blur-3xl"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 relative z-10">
+        {{-- Simple Clean Section Header --}}
+        <div class="text-center mb-10 sm:mb-14" data-reveal="fade-up">
+            <span class="inline-flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.18em] font-semibold text-primary mb-3">
+                <span class="w-5 h-[1.5px] bg-primary rounded-full"></span>
+                <span data-id="{{ $testiSecLabel }}" data-en="ALUMNI & PARTNER TESTIMONIALS">{{ $testiSecLabel }}</span>
+                <span class="w-5 h-[1.5px] bg-primary rounded-full"></span>
+            </span>
+            <h2 class="text-3xl sm:text-5xl font-serif font-bold text-dhs-darknavy mb-3 leading-tight"
+                data-id="{{ $testiSecTitle }}" data-en="What They Say">
+                {{ $testiSecTitle }}
+            </h2>
+            <p class="text-sm sm:text-base text-muted-light max-w-lg mx-auto leading-relaxed">
+                {{ $testiSecSubtitle }}
             </p>
         </div>
 
-        {{-- Slider Container --}}
-        <div class="testimonial-slider-wrapper" data-reveal="fade-up" data-delay="200">
-            <div class="testimonial-slider" x-data="testimonialSlider({{ $testimonials->count() }})" @touchstart="handleTouchStart($event)" @touchend="handleTouchEnd($event)">
+        {{-- 3D Depth Orbit Carousel --}}
+        <div id="dhs-orbit-root"
+             data-total="{{ $totalTesti }}"
+             class="relative select-none"
+             data-reveal="fade-up"
+             data-delay="120">
 
-                {{-- Progress Bar --}}
-                <div class="autoplay-progress">
-                    <div class="autoplay-bar" :style="`width: ${progressPercent}%`"></div>
-                </div>
+            {{-- 3D Perspective Stage --}}
+            <div id="dhs-orbit-stage" class="dhs-orbit-stage">
+                @foreach($testimonials as $index => $testi)
+                    @php
+                        $initPos = 'pos-back';
+                        if ($index === 0) {
+                            $initPos = 'pos-center';
+                        } elseif ($totalTesti >= 2 && $index === 1) {
+                            $initPos = 'pos-right';
+                        } elseif ($totalTesti >= 3 && $index === $totalTesti - 1) {
+                            $initPos = 'pos-left';
+                        }
 
-                {{-- Slider Track --}}
-                <div class="slider-track">
-                    @foreach($testimonials as $index => $testi)
-                    <div class="testimonial-card"
-                         x-show="currentSlide === {{ $index }}"
-                         x-transition:enter="transition-enter"
-                         x-transition:enter-start="transition-enter-start"
-                         x-transition:enter-end="transition-enter-end"
-                         x-transition:leave="transition-leave"
-                         x-transition:leave-start="transition-leave-start"
-                         x-transition:leave-end="transition-leave-end"
-                    >
-                        {{-- Large Quote Mark --}}
-                        <div class="big-quote">&ldquo;</div>
+                        $initials = collect(preg_split('/\s+/', trim($testi->name ?? 'DHS')))
+                            ->filter()
+                            ->take(2)
+                            ->map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)))
+                            ->implode('');
 
-                        {{-- Testimonial Content --}}
-                        <div class="testimonial-content">
-                            <p class="testimonial-quote">{{ $testi->quote }}</p>
-                        </div>
+                        $posText = trim((string) ($testi->position ?? ''));
+                        $compText = trim((string) ($testi->company ?? ''));
+                        $showCompSeparately = $compText !== '' && ($posText === '' || mb_stripos($posText, $compText) === false);
+                    @endphp
+                    <article class="dhs-orbit-card {{ $initPos }}"
+                             data-orbit-index="{{ $index }}"
+                             role="group"
+                             aria-roledescription="slide"
+                             aria-label="Testimoni {{ $index + 1 }} dari {{ $totalTesti }}">
 
-                        {{-- Divider --}}
-                        <div class="testi-divider"></div>
-
-                        {{-- Author Info with Verified Badge --}}
-                        <div class="testimonial-author">
-                            <div class="author-info">
-                                <div class="flex items-center justify-center gap-1.5 mb-1">
-                                    <h4 class="author-name">{{ $testi->name }}</h4>
-                                    <span class="inline-flex items-center text-primary" title="Alumni Terverifikasi">
-                                        <span class="material-icons" style="font-size: 16px;">verified</span>
-                                    </span>
+                        {{-- Top White Content Area --}}
+                        <div class="px-6 sm:px-8 pt-6 sm:pt-7 pb-5 sm:pb-6 flex-1 flex flex-col justify-between text-left">
+                            <div>
+                                {{-- Top Row: Stars at Top-Left + Soft Decorative Quote Mark at Top-Right --}}
+                                <div class="flex items-center justify-between gap-3 mb-3.5">
+                                    <div class="inline-flex items-center gap-1" aria-label="Rating {{ $testi->rating ?? 5 }} dari 5">
+                                        @php $ratingVal = (int) ($testi->rating ?: 5); @endphp
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <span class="text-[13px] sm:text-[14px] leading-none {{ $i <= $ratingVal ? 'text-primary' : 'text-slate-200' }}">&#9733;</span>
+                                        @endfor
+                                    </div>
+                                    <span class="font-serif text-3xl sm:text-4xl leading-none text-primary/25 select-none -mt-1" aria-hidden="true">&ldquo;</span>
                                 </div>
-                                @if($testi->position)
-                                <p class="author-position">{{ $testi->position }}</p>
-                                @endif
-                                @if($testi->company)
-                                <p class="author-company font-medium text-primary/90">{{ $testi->company }}</p>
-                                @endif
+
+                                {{-- Clean Left-Aligned Editorial Quote --}}
+                                <blockquote>
+                                    <p class="font-serif text-[15.5px] sm:text-[17.5px] md:text-[18.5px] leading-[1.72] text-dhs-darknavy">
+                                        {{ $testi->quote }}
+                                    </p>
+                                </blockquote>
                             </div>
                         </div>
 
-                        {{-- Rating Stars --}}
-                        @if($testi->rating)
-                        <div class="testimonial-rating">
-                            @for($i = 1; $i <= 5; $i++)
-                            <span class="star-icon {{ $i <= $testi->rating ? 'filled' : 'empty' }}">&#9733;</span>
-                            @endfor
+                        {{-- Bottom Two-Tone Soft Slate Author Footer --}}
+                        <div class="bg-slate-50/95 border-t border-slate-200/75 px-6 sm:px-8 py-4 flex items-center gap-3.5 text-left">
+                            <div class="w-10 h-10 rounded-full bg-dhs-darknavy text-white text-xs font-bold tracking-wide flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
+                                @if(!empty($testi->photo_url))
+                                    <img src="{{ $testi->photo_url }}" alt="{{ $testi->name }}" class="w-full h-full object-cover" loading="lazy">
+                                @else
+                                    {{ $initials ?: 'D' }}
+                                @endif
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <h4 class="font-sans font-bold text-[13.5px] sm:text-sm text-dhs-darknavy truncate">
+                                        {{ $testi->name }}
+                                    </h4>
+                                    <span class="inline-flex items-center text-primary shrink-0" title="Alumni Terverifikasi">
+                                        <span class="material-icons" style="font-size: 15px;">verified</span>
+                                    </span>
+                                </div>
+                                @if($posText !== '' || $showCompSeparately)
+                                    <p class="text-[11.5px] sm:text-xs text-slate-500 truncate mt-0.5">
+                                        @if($posText !== '')
+                                            <span>{{ $posText }}</span>
+                                        @endif
+                                        @if($posText !== '' && $showCompSeparately)
+                                            <span class="mx-1 text-slate-300">&middot;</span>
+                                        @endif
+                                        @if($showCompSeparately)
+                                            <span class="font-semibold text-primary">{{ $compText }}</span>
+                                        @endif
+                                    </p>
+                                @endif
+                            </div>
                         </div>
-                        @endif
-                    </div>
-                    @endforeach
-                </div>
-
-                {{-- Navigation Dots --}}
-                <div class="slider-dots">
-                    @foreach($testimonials as $index => $testi)
-                    <button
-                        type="button"
-                        class="dot"
-                        :class="{ 'active': currentSlide === {{ $index }} }"
-                        @click="goToSlide({{ $index }})"
-                        aria-label="Go to slide {{ $index + 1 }}"
-                    ></button>
-                    @endforeach
-                </div>
-
+                    </article>
+                @endforeach
             </div>
+
+            {{-- Minimalist Navigation Controls + Smooth Progress Track --}}
+            @if($totalTesti > 1)
+                <div class="mt-6 sm:mt-8 flex flex-col items-center gap-4">
+                    <div class="flex items-center justify-center gap-4 sm:gap-6">
+                        <button type="button"
+                                id="dhs-orbit-prev"
+                                aria-label="Testimoni sebelumnya"
+                                class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-[#0F2440]/15 text-dhs-darknavy hover:bg-dhs-darknavy hover:text-white hover:border-dhs-darknavy shadow-xs hover:shadow-md transition-all duration-300 flex items-center justify-center cursor-pointer active:scale-95">
+                            <span class="material-icons text-lg">arrow_back</span>
+                        </button>
+
+                        <div id="dhs-orbit-dots" class="flex items-center gap-2">
+                            @foreach($testimonials as $index => $testi)
+                                <button type="button"
+                                        data-orbit-dot="{{ $index }}"
+                                        aria-label="Ke testimoni {{ $index + 1 }}"
+                                        class="dhs-orbit-dot {{ $index === 0 ? 'is-active' : '' }}">
+                                </button>
+                            @endforeach
+                        </div>
+
+                        <button type="button"
+                                id="dhs-orbit-next"
+                                aria-label="Testimoni selanjutnya"
+                                class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-[#0F2440]/15 text-dhs-darknavy hover:bg-dhs-darknavy hover:text-white hover:border-dhs-darknavy shadow-xs hover:shadow-md transition-all duration-300 flex items-center justify-center cursor-pointer active:scale-95">
+                            <span class="material-icons text-lg">arrow_forward</span>
+                        </button>
+                    </div>
+
+                    {{-- Delicate Autoplay Rhythm Bar --}}
+                    <div class="w-36 h-[2px] rounded-full bg-[#0F2440]/10 overflow-hidden" aria-hidden="true">
+                        <div id="dhs-orbit-progress" class="h-full w-0 bg-gradient-to-r from-[#0F2440] to-primary rounded-full"></div>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 </section>
 
 <style>
-    .testimonial-section {
-        padding: 100px 0;
-        background: linear-gradient(135deg, #EBF4FF 0%, #F7FAFC 100%);
+    .dhs-orbit-stage {
         position: relative;
-        overflow: hidden;
-    }
-
-    .testimonial-section::before {
-        content: '';
-        position: absolute;
-        top: -100px;
-        right: -100px;
-        width: 400px;
-        height: 400px;
-        background: radial-gradient(circle, rgba(197,48,48,0.04) 0%, transparent 70%);
-        border-radius: 50%;
-        pointer-events: none;
-    }
-
-    .testimonial-section::after {
-        content: '';
-        position: absolute;
-        bottom: -80px;
-        left: -80px;
-        width: 300px;
-        height: 300px;
-        background: radial-gradient(circle, rgba(197,48,48,0.04) 0%, transparent 70%);
-        border-radius: 50%;
-        pointer-events: none;
-    }
-
-    .section-overline {
-        font-size: 0.7rem;
-        font-weight: 600;
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-        color: #C53030;
-        margin-bottom: 12px;
-    }
-
-    .section-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 2.5rem;
-        font-weight: 700;
-        color: #1A365D;
-        margin-bottom: 12px;
-        line-height: 1.2;
-    }
-
-    .section-subtitle {
-        font-size: 0.95rem;
-        color: #718096;
-        max-width: 520px;
-        margin: 0 auto 48px;
-        line-height: 1.7;
-    }
-
-    .testimonial-slider-wrapper {
-        max-width: 800px;
-        margin: 0 auto;
-        position: relative;
-    }
-
-    /* Progress bar */
-    .autoplay-progress {
-        height: 3px;
-        background: rgba(26,54,93,0.1);
-        border-radius: 2px;
-        margin-bottom: 32px;
-        overflow: hidden;
-    }
-
-    .autoplay-bar {
-        height: 100%;
-        background: linear-gradient(90deg, #C53030, #E53E3E);
-        border-radius: 2px;
-        transition: width 0.1s linear;
-    }
-
-    .testimonial-slider {
-        position: relative;
-        padding: 0 60px;
-    }
-
-    .slider-track {
-        position: relative;
-        min-height: 360px;
-    }
-
-    .testimonial-card {
-        background: #F7FAFC;
-        border-radius: 20px;
-        padding: 48px 44px 40px;
-        box-shadow: 0 24px 64px rgba(0,0,0,0.07), 0 4px 16px rgba(197,48,48,0.05);
-        text-align: center;
-        position: absolute;
-        top: 0;
-        left: 0;
         width: 100%;
-        border: 1px solid rgba(197,48,48,0.06);
+        min-height: 290px;
+        perspective: 1300px;
+        perspective-origin: 50% 50%;
+        transform-style: preserve-3d;
     }
 
-    /* Animated transitions */
-    .transition-enter {
-        transition: opacity 0.45s ease, transform 0.45s ease;
-    }
-    .transition-enter-start {
-        opacity: 0;
-        transform: translateX(40px);
-    }
-    .transition-enter-end {
-        opacity: 1;
-        transform: translateX(0);
-    }
-    .transition-leave {
-        transition: opacity 0.3s ease, transform 0.3s ease;
-    }
-    .transition-leave-start {
-        opacity: 1;
-        transform: translateX(0);
-    }
-    .transition-leave-end {
-        opacity: 0;
-        transform: translateX(-40px);
-    }
-
-    /* Large decorative quote */
-    .big-quote {
-        font-family: 'Playfair Display', serif;
-        font-size: 100px;
-        line-height: 0.6;
-        color: #C53030;
-        opacity: 0.15;
-        margin-bottom: 20px;
-        user-select: none;
-        letter-spacing: -4px;
-    }
-
-    .testimonial-quote {
-        font-family: 'Playfair Display', serif;
-        font-size: 1.15rem;
-        line-height: 1.85;
-        color: #1A365D;
-        margin-bottom: 32px;
-        font-style: italic;
-    }
-
-    .testi-divider {
-        width: 40px;
-        height: 2px;
-        background: linear-gradient(90deg, #C53030, #E53E3E);
-        margin: 0 auto 24px;
-        border-radius: 1px;
-    }
-
-    .testimonial-author {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 16px;
-    }
-
-    .author-info {
-        text-align: center;
-    }
-
-    .author-name {
-        font-family: 'Playfair Display', serif;
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: #1A365D;
-        margin: 0 0 4px;
-        letter-spacing: 0.01em;
-    }
-
-    .author-position {
-        font-size: 0.83rem;
-        color: #666;
-        margin: 0 0 2px;
-        font-weight: 500;
-    }
-
-    .author-company {
-        font-size: 0.77rem;
-        color: #999;
-        margin: 0;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        font-size: 0.68rem;
-    }
-
-    .testimonial-rating {
-        display: flex;
-        justify-content: center;
-        gap: 4px;
-        margin-top: 12px;
-    }
-
-    .star-icon {
-        font-size: 20px;
-    }
-
-    .star-icon.filled {
-        color: #C53030;
-    }
-
-    .star-icon.empty {
-        color: rgba(26,54,93,0.15);
-    }
-
-    /* Dots */
-    .slider-dots {
-        display: flex;
-        justify-content: center;
-        gap: 10px;
-        margin-top: 32px;
-        position: relative;
-        z-index: 2;
-    }
-
-    .dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: rgba(26,54,93,0.15);
-        border: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        padding: 0;
-    }
-
-    .dot:hover {
-        background: rgba(197,48,48,0.3);
-        transform: scale(1.2);
-    }
-
-    .dot.active {
-        background: #C53030;
-        width: 28px;
-        border-radius: 5px;
-    }
-
-    /* Arrows */
-    .slider-arrow {
+    .dhs-orbit-card {
         position: absolute;
-        top: calc(50% - 40px);
-        transform: translateY(-50%);
-        width: 46px;
-        height: 46px;
-        border-radius: 50%;
-        background: #fff;
-        border: 2px solid rgba(26,54,93,0.15);
-        color: #1A365D;
+        left: 50%;
+        top: 50%;
+        width: min(90%, 500px);
+        background: #FFFFFF;
+        border: 1px solid rgba(15, 36, 64, 0.11);
+        border-radius: 20px;
+        padding: 0;
         display: flex;
-        align-items: center;
-        justify-content: center;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        transform-style: preserve-3d;
+        backface-visibility: hidden;
+        will-change: transform, opacity, filter;
+        transition:
+            transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+            filter 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 0.6s ease;
+    }
+
+    /* Center Active Card */
+    .dhs-orbit-card.pos-center {
+        transform: translate(-50%, -50%) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+        opacity: 1;
+        filter: blur(0px);
+        z-index: 30;
+        border-color: rgba(15, 36, 64, 0.15);
+        box-shadow:
+            0 24px 56px -20px rgba(15, 36, 64, 0.18),
+            0 8px 20px -10px rgba(15, 36, 64, 0.08);
+        cursor: default;
+    }
+
+    /* Right Wing Card */
+    .dhs-orbit-card.pos-right {
+        transform: translate(-50%, -50%) translate3d(66%, 0, -140px) rotateY(-22deg) scale(0.84);
+        opacity: 0.54;
+        filter: blur(1.4px);
+        z-index: 20;
+        box-shadow: 0 14px 32px -14px rgba(15, 36, 64, 0.12);
         cursor: pointer;
-        transition: all 0.25s ease;
-        z-index: 10;
-        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+    .dhs-orbit-card.pos-right:hover {
+        opacity: 0.82;
+        filter: blur(0.3px);
+        border-color: rgba(197, 48, 48, 0.28);
     }
 
-    .slider-arrow:hover {
+    /* Left Wing Card */
+    .dhs-orbit-card.pos-left {
+        transform: translate(-50%, -50%) translate3d(-66%, 0, -140px) rotateY(22deg) scale(0.84);
+        opacity: 0.54;
+        filter: blur(1.4px);
+        z-index: 20;
+        box-shadow: 0 14px 32px -14px rgba(15, 36, 64, 0.12);
+        cursor: pointer;
+    }
+    .dhs-orbit-card.pos-left:hover {
+        opacity: 0.82;
+        filter: blur(0.3px);
+        border-color: rgba(197, 48, 48, 0.28);
+    }
+
+    /* Back Parked Cards (for 4+ testimonials so transitions stay seamless) */
+    .dhs-orbit-card.pos-back {
+        transform: translate(-50%, -50%) translate3d(0, 12px, -260px) rotateY(0deg) scale(0.72);
+        opacity: 0;
+        filter: blur(4px);
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    /* Mobile & Tablet Tighter 3D Orbit (Zero Horizontal Overflow) */
+    @media (max-width: 767px) {
+        .dhs-orbit-card.pos-right {
+            transform: translate(-50%, -50%) translate3d(52%, 0, -120px) rotateY(-18deg) scale(0.84);
+            opacity: 0.28;
+            filter: blur(2px);
+        }
+        .dhs-orbit-card.pos-left {
+            transform: translate(-50%, -50%) translate3d(-52%, 0, -120px) rotateY(18deg) scale(0.84);
+            opacity: 0.28;
+            filter: blur(2px);
+        }
+    }
+
+    /* Minimalist Pill Dots */
+    .dhs-orbit-dot {
+        height: 7px;
+        width: 7px;
+        border-radius: 9999px;
+        background: rgba(15, 36, 64, 0.18);
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+    }
+    .dhs-orbit-dot:hover {
+        background: rgba(197, 48, 48, 0.45);
+    }
+    .dhs-orbit-dot.is-active {
+        width: 28px;
         background: #C53030;
-        border-color: #C53030;
-        color: #fff;
-        transform: translateY(-50%) scale(1.1);
-        box-shadow: 0 8px 24px rgba(197,48,48,0.25);
     }
 
-    .slider-arrow.prev {
-        left: 0;
-    }
-
-    .slider-arrow.next {
-        right: 0;
-    }
-
-    .slider-arrow svg {
-        flex-shrink: 0;
-    }
-
-    @media (max-width: 768px) {
-        .testimonial-section {
-            padding: 60px 0;
-        }
-
-        .section-title {
-            font-size: 1.8rem;
-        }
-
-        .section-overline {
-            font-size: 0.6rem;
-        }
-
-        .section-subtitle {
-            font-size: 0.85rem;
-        }
-
-        .testimonial-slider {
-            padding: 0 16px;
-        }
-
-        .slider-track {
-            min-height: 420px;
-        }
-
-        .testimonial-card {
-            padding: 32px 24px 28px;
-        }
-
-        .testimonial-quote {
-            font-size: 1rem;
-        }
-
-        .big-quote {
-            font-size: 72px;
-        }
-
-        .slider-arrow {
-            width: 38px;
-            height: 38px;
-            top: calc(50% - 20px);
-        }
-
-        .slider-arrow svg {
-            width: 20px;
-            height: 20px;
+    @media (prefers-reduced-motion: reduce) {
+        .dhs-orbit-card,
+        .dhs-orbit-dot {
+            transition: none !important;
         }
     }
 </style>
+
+<script>
+(function () {
+    function initOrbitCarousel() {
+        var root = document.getElementById('dhs-orbit-root');
+        if (!root || root.dataset.orbitInit === '1') return;
+        root.dataset.orbitInit = '1';
+
+        var stage = document.getElementById('dhs-orbit-stage');
+        var cards = Array.prototype.slice.call(root.querySelectorAll('.dhs-orbit-card'));
+        var dots = Array.prototype.slice.call(root.querySelectorAll('.dhs-orbit-dot'));
+        var prevBtn = document.getElementById('dhs-orbit-prev');
+        var nextBtn = document.getElementById('dhs-orbit-next');
+        var progressBar = document.getElementById('dhs-orbit-progress');
+
+        var total = cards.length;
+        if (!total || !stage) return;
+
+        var current = 0;
+        var DURATION = 5400;
+        var isPaused = false;
+        var elapsed = 0;
+        var lastTick = 0;
+
+        // Measure tallest card so stage never clips on any viewport width
+        function syncStageHeight() {
+            var maxH = 240;
+            cards.forEach(function (card) {
+                var h = card.offsetHeight;
+                if (h > maxH) maxH = h;
+            });
+            stage.style.minHeight = (maxH + 36) + 'px';
+        }
+
+        function applyOrbitPositions() {
+            cards.forEach(function (card, i) {
+                card.classList.remove('pos-center', 'pos-right', 'pos-left', 'pos-back');
+                var rel = (i - current + total) % total;
+
+                if (rel === 0) {
+                    card.classList.add('pos-center');
+                    card.setAttribute('aria-hidden', 'false');
+                } else if (rel === 1 && total >= 2) {
+                    card.classList.add('pos-right');
+                    card.setAttribute('aria-hidden', 'true');
+                } else if (rel === total - 1 && total >= 3) {
+                    card.classList.add('pos-left');
+                    card.setAttribute('aria-hidden', 'true');
+                } else {
+                    card.classList.add('pos-back');
+                    card.setAttribute('aria-hidden', 'true');
+                }
+            });
+
+            dots.forEach(function (dot, i) {
+                dot.classList.toggle('is-active', i === current);
+            });
+        }
+
+        function goTo(index) {
+            current = (index + total) % total;
+            elapsed = 0;
+            if (progressBar) progressBar.style.width = '0%';
+            applyOrbitPositions();
+        }
+
+        function tick(now) {
+            if (!lastTick) lastTick = now;
+            var dt = now - lastTick;
+            lastTick = now;
+
+            if (!isPaused && total > 1 && !document.hidden) {
+                elapsed += dt;
+                var pct = Math.min(100, (elapsed / DURATION) * 100);
+                if (progressBar) progressBar.style.width = pct.toFixed(2) + '%';
+                if (elapsed >= DURATION) {
+                    goTo(current + 1);
+                }
+            }
+            window.requestAnimationFrame(tick);
+        }
+
+        cards.forEach(function (card, i) {
+            card.addEventListener('click', function () {
+                if (i !== current) goTo(i);
+            });
+        });
+
+        dots.forEach(function (dot, i) {
+            dot.addEventListener('click', function () { goTo(i); });
+        });
+
+        if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); });
+
+        root.addEventListener('mouseenter', function () { isPaused = true; });
+        root.addEventListener('mouseleave', function () { isPaused = false; lastTick = 0; });
+
+        var touchStartX = 0;
+        var touchStartY = 0;
+        stage.addEventListener('touchstart', function (e) {
+            if (e.touches && e.touches.length === 1) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+                isPaused = true;
+            }
+        }, { passive: true });
+        stage.addEventListener('touchend', function (e) {
+            isPaused = false;
+            lastTick = 0;
+            if (!touchStartX) return;
+            var endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : touchStartX;
+            var endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : touchStartY;
+            var dx = touchStartX - endX;
+            var dy = touchStartY - endY;
+            touchStartX = 0;
+            touchStartY = 0;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                goTo(dx > 0 ? current + 1 : current - 1);
+            }
+        }, { passive: true });
+
+        syncStageHeight();
+        applyOrbitPositions();
+
+        var resizeTimer;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(syncStageHeight, 150);
+        }, { passive: true });
+
+        var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (total > 1 && !prefersReduced) {
+            window.requestAnimationFrame(tick);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initOrbitCarousel);
+    } else {
+        initOrbitCarousel();
+    }
+})();
+</script>
 @endif

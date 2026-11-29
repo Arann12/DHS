@@ -51,7 +51,7 @@
         <div class="bo-card" style="max-width:900px;">
             <h3 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 20px;">1. Header, Hero Section & Quick Specs Bar</h3>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+            <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
                 <div style="grid-column:1/-1;">
                     <label class="bo-label">Judul Utama Program (H1)</label>
                     <input type="text" class="bo-input" style="font-size:15px;font-weight:600;" x-model="doc.title">
@@ -99,7 +99,7 @@
 
                 <div style="grid-column:1/-1;">
                     <label class="bo-label">Gambar Hero Background & Thumbnail Program</label>
-                    <div style="display:flex;gap:12px;align-items:flex-start;">
+                    <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
                         <div style="width:180px;height:105px;border-radius:10px;overflow:hidden;border:2px dashed #d1d5db;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fafafa;"
                              @click="$store.imageUpload.open(url => { doc.hero_image = url }, 'program')">
                             <template x-if="doc.hero_image">
@@ -139,7 +139,7 @@
             <div class="bo-card">
                 <h3 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 16px;">Card 1: Deskripsi & Profil Program</h3>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+                <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
                     <div>
                         <label class="bo-label">Judul Card</label>
                         <input type="text" class="bo-input" x-model="doc.desc_title" placeholder="Deskripsi & Profil Program">
@@ -168,7 +168,7 @@
                     <p style="font-size:12.5px;color:#718096;margin:0;">Edit 4 kotak aktivitas pembelajaran yang tampil di bagian tengah halaman.</p>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+                <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
                     <div>
                         <label class="bo-label">Judul Card Aktivitas</label>
                         <input type="text" class="bo-input" x-model="doc.activities_title" placeholder="Aktivitas & Kegiatan Pembelajaran">
@@ -179,7 +179,7 @@
                     </div>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
                     <template x-for="(act, idx) in doc.activities" :key="idx">
                         <div style="background:#fafafa;border:1.5px solid #eee;border-radius:14px;padding:16px;">
                             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
@@ -227,7 +227,7 @@
                 </button>
             </div>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+            <div class="bo-grid-2" style="gap:16px;margin-bottom:20px;">
                 <div>
                     <label class="bo-label">Judul Card Benefit</label>
                     <input type="text" class="bo-input" x-model="doc.benefits_title" placeholder="Manfaat & Benefit yang Didapatkan">
@@ -277,7 +277,7 @@
             <div class="bo-card">
                 <h3 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 16px;">Card 4: Materi & Kurikulum Pelatihan</h3>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+                <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
                     <div>
                         <label class="bo-label">Judul Card</label>
                         <input type="text" class="bo-input" x-model="doc.curriculum_title" placeholder="Materi & Kurikulum Pelatihan">
@@ -307,7 +307,7 @@
                     </button>
                 </div>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+                <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
                     <div>
                         <label class="bo-label">Judul Card</label>
                         <input type="text" class="bo-input" x-model="doc.requirements_title" placeholder="Persyaratan Pendaftaran">
@@ -352,7 +352,7 @@
             <div class="bo-card">
                 <h3 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 18px;">Pengaturan Sidebar Kanan (Pendaftaran & Helpdesk)</h3>
 
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+                <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
                     <div>
                         <label class="bo-label">Label Status Gelombang</label>
                         <input type="text" class="bo-input" x-model="doc.sidebar_gelombang" placeholder="Pendaftaran Gelombang Baru">
@@ -373,7 +373,7 @@
 
                 <div style="background:#0F2440;color:#fff;border-radius:12px;padding:16px;">
                     <div style="font-size:13px;font-weight:700;color:#fcd34d;margin-bottom:10px;">Box Kontak Admisi Gelap</div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
+                    <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
                         <div>
                             <label class="bo-label" style="color:#cbd5e1;font-size:11px;">Judul Box Helpdesk</label>
                             <input type="text" class="bo-input" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);" x-model="doc.sidebar_helpdesk_title">

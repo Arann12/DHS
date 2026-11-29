@@ -176,6 +176,11 @@
         @media (max-width: 640px) { .form-grid-2 { grid-template-columns: 1fr; } }
 
         /* RESPONSIVE BACKOFFICE */
+        @media (max-width: 960px) {
+            .bo-grid-options-5,
+            .bo-grid-options-6 { grid-template-columns: 1fr 1fr !important; }
+            .bo-sticky-preview { position: static !important; top: auto !important; }
+        }
         @media (max-width: 768px) {
             .bo-grid-2 { grid-template-columns: 1fr !important; }
             .bo-grid-3 { grid-template-columns: 1fr !important; }
@@ -187,6 +192,14 @@
             .user-name { display: none !important; }
             .user-pill { padding: 5px !important; }
             .page-title { font-size: 15px !important; }
+        }
+        @media (max-width: 640px) {
+            .bo-grid-auto-stack,
+            .bo-grid-options-5,
+            .bo-grid-options-6 { grid-template-columns: 1fr !important; }
+            .bo-modal-backdrop { padding: 12px !important; }
+            .bo-modal { padding: 20px 16px !important; border-radius: 16px !important; }
+            .bo-modal h3 { font-size: 17px !important; margin-bottom: 16px !important; }
         }
         @media (max-width: 480px) {
             .bo-grid-4 { grid-template-columns: 1fr !important; }
@@ -331,6 +344,7 @@
             mode: 'url',
             tempUrl: '',
             preview: '',
+            selectedFile: null,
             uploading: false,
             applyUrl() {
                 if (this.tempUrl && this.tempUrl.trim()) {
@@ -350,29 +364,42 @@
                     alert('Ukuran file maksimal 5MB.');
                     return;
                 }
+                this.selectedFile = file;
                 const reader = new FileReader();
                 reader.onload = (ev) => { this.preview = ev.target.result; };
                 reader.readAsDataURL(file);
             },
             applyUpload() {
-                if (!this.preview) return;
+                if (!this.preview && !this.selectedFile) return;
                 this.uploading = true;
-                fetch(this.preview)
-                    .then(r => r.blob())
-                    .then(blob => {
-                        const fd = new FormData();
-                        fd.append('file', blob, 'image.jpg');
-                        fd.append('folder', Alpine.store('imageUpload').folder);
-                        fd.append('_token', '{{ csrf_token() }}');
-                        return fetch('/backoffice/upload/image', { method: 'POST', body: fd });
-                    })
+                const sendFormData = (fileObj) => {
+                    const fd = new FormData();
+                    fd.append('file', fileObj, fileObj.name || 'image.png');
+                    fd.append('folder', Alpine.store('imageUpload').folder);
+                    fd.append('_token', '{{ csrf_token() }}');
+                    return fetch('/backoffice/upload/image', {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        body: fd
+                    });
+                };
+
+                const uploadPromise = this.selectedFile
+                    ? sendFormData(this.selectedFile)
+                    : fetch(this.preview).then(r => r.blob()).then(blob => {
+                        const extMap = { 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'image/jpeg': 'jpg' };
+                        const ext = extMap[blob.type] || 'jpg';
+                        return sendFormData(new File([blob], 'upload.' + ext, { type: blob.type || 'image/jpeg' }));
+                    });
+
+                uploadPromise
                     .then(r => r.json())
                     .then(data => {
                         this.uploading = false;
                         if (data.url) {
                             Alpine.store('imageUpload').apply(data.url);
                         } else {
-                            alert('Gagal upload gambar.');
+                            alert(data.message || 'Gagal upload gambar.');
                         }
                         this.reset();
                     })
@@ -385,6 +412,7 @@
             reset() {
                 this.tempUrl = '';
                 this.preview = '';
+                this.selectedFile = null;
                 this.uploading = false;
                 this.mode = 'url';
             }

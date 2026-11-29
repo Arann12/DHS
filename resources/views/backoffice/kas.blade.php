@@ -110,7 +110,6 @@
                         <th style="min-width:220px;">DESKRIPSI</th>
                         <th style="width:95px;text-align:center;">VOL &amp; SATUAN</th>
                         <th style="width:135px;text-align:right;">NOMINAL</th>
-                        <th style="width:100px;">METODE</th>
                         <th style="width:85px;text-align:center;">STATUS</th>
                         <th style="width:100px;text-align:center;">AKSI</th>
                     </tr>
@@ -118,7 +117,7 @@
                 <tbody>
                     <template x-if="filtered.length === 0">
                         <tr>
-                            <td colspan="10" style="text-align:center;padding:2.5rem;color:#94a3b8;">
+                            <td colspan="9" style="text-align:center;padding:2.5rem;color:#94a3b8;">
                                 <span class="material-icons-round" style="font-size:40px;display:block;margin-bottom:.5rem;">inbox</span>
                                 Tidak ada data transaksi yang cocok dengan filter
                             </td>
@@ -175,10 +174,6 @@
                                 <template x-if="(parseFloat(item.volume) || 1) > 1">
                                     <div class="kas-transaction-meta" style="text-align:right;" x-text="(parseFloat(item.volume) || 1) + ' ' + (item.satuan || 'Paket') + ' × Rp ' + formatNumber(item.harga_satuan || item.jumlah)"></div>
                                 </template>
-                            </td>
-                            <td style="white-space:nowrap;">
-                                <span class="kas-transaction-meta" style="margin-top:0;font-size:11.5px;color:#475569;"
-                                      x-text="item.metode_pembayaran || (item.payment_mode === 'dp' ? 'DP (Uang Muka)' : (item.type === 'masuk' ? 'Transfer Bank' : 'Kas Tunai'))"></span>
                             </td>
                             <td style="text-align:center;white-space:nowrap;">
                                 <span class="badge"
@@ -321,7 +316,7 @@
                         </div>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;margin-bottom:1rem;">
+                    <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;margin-bottom:1rem;">
                         <div style="background:#f8fafc;padding:10px;border-radius:8px;">
                             <div style="color:#64748b;font-size:11px;">Kode</div>
                             <div style="font-weight:700;" x-text="detailModal.item.kode || '-'"></div>
@@ -348,16 +343,10 @@
                                 <div style="font-size:10.5px;color:#d97706;font-weight:600;margin-top:3px;">(Tagihan Piutang)</div>
                             </template>
                         </div>
-                        <template x-if="detailModal.item.piutang_nama || detailModal.item.no_hp">
+                        <template x-if="detailModal.item.piutang_nama">
                             <div style="background:#f8fafc;padding:10px;border-radius:8px;">
-                                <div style="color:#64748b;font-size:11px;">Kontak &amp; Siswa / Pembayar</div>
-                                <div style="font-weight:700;color:#0f172a;" x-text="detailModal.item.piutang_nama || 'Pelanggan'"></div>
-                                <template x-if="detailModal.item.no_hp">
-                                    <div style="font-size:12px;color:#16a34a;font-weight:700;margin-top:2px;display:flex;align-items:center;gap:4px;">
-                                        <span class="material-icons-round" style="font-size:14px;">chat</span>
-                                        <span x-text="detailModal.item.no_hp"></span>
-                                    </div>
-                                </template>
+                                <div style="color:#64748b;font-size:11px;">Siswa / Pembayar</div>
+                                <div style="font-weight:700;color:#0f172a;" x-text="detailModal.item.piutang_nama"></div>
                             </div>
                         </template>
                         <div style="background:#f8fafc;padding:10px;border-radius:8px;">
@@ -367,10 +356,6 @@
                         <div style="background:#f8fafc;padding:10px;border-radius:8px;">
                             <div style="color:#64748b;font-size:11px;">Harga Satuan</div>
                             <div style="font-weight:700;" x-text="'Rp ' + formatNumber(detailModal.item.harga_satuan || detailModal.item.jumlah)"></div>
-                        </div>
-                        <div style="background:#f8fafc;padding:10px;border-radius:8px;">
-                            <div style="color:#64748b;font-size:11px;">Metode Pembayaran</div>
-                            <div style="font-weight:700;color:#0f172a;margin-top:2px;" x-text="detailModal.item.metode_pembayaran || 'Transfer Bank'"></div>
                         </div>
                         <div style="grid-column:1/-1;background:#f8fafc;padding:12px;border-radius:8px;">
                             <div style="color:#64748b;font-size:11px;margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;">Keterangan &amp; Uraian</div>
@@ -394,26 +379,11 @@
                         </div>
                     </template>
 
-                    <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;padding-top:14px;flex-wrap:wrap;gap:10px;">
-                        <div>
-                            <template x-if="detailModal.item.no_hp">
-                                <a :href="window.DHSKasHelper.getWhatsAppUrl(detailModal.item)" target="_blank"
-                                   style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:#25D366;color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;box-shadow:0 3px 10px rgba(37,211,102,0.3);transition:all 0.15s;"
-                                   onmouseover="this.style.background='#1ebc59';" onmouseout="this.style.background='#25D366';">
-                                    <span class="material-icons-round" style="font-size:18px;">chat</span>
-                                    <span>Hubungi via WhatsApp</span>
-                                </a>
-                            </template>
-                            <template x-if="!detailModal.item.no_hp">
-                                <span style="font-size:12px;color:#94a3b8;font-style:italic;">(Nomor HP belum diisi)</span>
-                            </template>
-                        </div>
-                        <div style="display:flex;gap:8px;">
-                            <button type="button" class="btn-secondary" x-on:click="openModal('edit', detailModal.item); detailModal.open = false;">
-                                <span class="material-icons-round" style="font-size:16px;">edit</span> Edit
-                            </button>
-                            <button type="button" class="btn-primary" x-on:click="detailModal.open = false">Tutup</button>
-                        </div>
+                    <div style="display:flex;justify-content:flex-end;align-items:center;border-top:1px solid #f1f5f9;padding-top:14px;flex-wrap:wrap;gap:8px;">
+                        <button type="button" class="btn-secondary" x-on:click="openModal('edit', detailModal.item); detailModal.open = false;">
+                            <span class="material-icons-round" style="font-size:16px;">edit</span> Edit
+                        </button>
+                        <button type="button" class="btn-primary" x-on:click="detailModal.open = false">Tutup</button>
                     </div>
                 </div>
             </template>

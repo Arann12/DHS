@@ -263,7 +263,7 @@
                 <span style="font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#475569;text-transform:uppercase;">RIWAYAT PEMASUKAN</span>
                 <span style="font-size:12px;color:#64748b;">{{ count($pemasukanList) }} transaksi tercatat</span>
             </div>
-            <div>
+            <div style="overflow-x:auto;">
                 <table class="bo-table kas-transaction-table">
                     <thead>
                         <tr>
@@ -362,7 +362,7 @@
                 <span style="font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#475569;text-transform:uppercase;">RIWAYAT PENGELUARAN</span>
                 <span style="font-size:12px;color:#64748b;">{{ count($pengeluaranList) }} transaksi tercatat</span>
             </div>
-            <div>
+            <div style="overflow-x:auto;">
                 <table class="bo-table kas-transaction-table">
                     <thead>
                         <tr>
@@ -430,7 +430,7 @@
                     <div style="font-size:12px;color:#b45309;">Klik Bayar / Lunasi untuk mencatat pelunasan penuh atau cicilan masuk ke kas</div>
                 </div>
             </div>
-            <div>
+            <div style="overflow-x:auto;">
                 <table class="bo-table kas-transaction-table">
                     <thead>
                         <tr>
@@ -479,7 +479,7 @@
                     Kembali ke Keuangan Program
                 </a>
             </div>
-            <div>
+            <div style="overflow-x:auto;">
                 <table class="bo-table kas-transaction-table">
                     <thead>
                         <tr>

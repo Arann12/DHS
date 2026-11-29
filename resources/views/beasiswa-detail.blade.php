@@ -132,11 +132,11 @@
                 <div class="bg-white border border-black/10 rounded-3xl p-8 shadow-sm space-y-5">
                     <h5 class="text-xs uppercase tracking-wider font-bold text-primary px-1">Program Beasiswa Lainnya</h5>
                     <div class="space-y-3">
-                        @foreach([
+                        @foreach(($allScholarships ?? [
                             'beasiswa-prestasi' => 'Beasiswa Prestasi',
                             'beasiswa-stt' => 'Beasiswa STT / Desa',
                             'beasiswa-khusus' => 'Beasiswa Khusus'
-                        ] as $key => $title)
+                        ]) as $key => $title)
                         <a href="/beasiswa/{{ $key }}" class="flex items-center justify-between p-3.5 px-5 rounded-2xl text-xs md:text-sm font-semibold {{ $type == $key ? 'bg-primary text-white shadow-md' : 'text-text-light hover:bg-dhs-lightblue' }} transition-all">
                             <span>{{ $title }}</span>
                             <span class="material-icons text-base">chevron_right</span>

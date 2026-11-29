@@ -105,7 +105,7 @@
     {{-- Filter & Search Toolbar --}}
     <div class="bo-card" style="margin-bottom:20px;padding:16px 20px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
-            <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:280px;">
+            <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:min(100%, 260px);">
                 <div class="bo-search" style="flex:1;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:9px 14px;">
                     <span class="material-icons-round" style="font-size:20px;color:#94a3b8;">search</span>
                     <input type="text" placeholder="Cari nama, email, username..." x-model="search" style="font-size:13.5px;width:100%;">

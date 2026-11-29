@@ -154,10 +154,13 @@
                     <label class="bo-label">Kategori</label>
                     <select class="bo-select" x-model="modal.form.kategori">
                         <option>Prestasi</option>
+                        <option>Partnership</option>
+                        <option>Kampus</option>
                         <option>Akademik</option>
                         <option>Kegiatan</option>
                         <option>Admisi</option>
                         <option>Alumni</option>
+                        <option>Keberlanjutan</option>
                         <option>Umum</option>
                     </select>
                 </div>
@@ -170,8 +173,15 @@
                     <select class="bo-select" x-model="modal.form.status">
                         <option>Dipublikasikan</option>
                         <option>Draft</option>
+                        <option>Archived</option>
                     </select>
                 </div>
+            </div>
+            <div style="margin-bottom:16px;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;color:#0F2440;">
+                    <input type="checkbox" x-model="modal.form.is_featured" style="width:16px;height:16px;accent-color:#C53030;">
+                    <span>Jadikan Sorotan Utama (Cover Story di Halaman Berita)</span>
+                </label>
             </div>
             <div class="form-group">
                 <label class="bo-label">Excerpt / Ringkasan</label>
@@ -185,7 +195,7 @@
                 <label class="bo-label">Thumbnail</label>
                 <div style="display:flex;align-items:flex-start;gap:14px;">
                     <div style="width:140px;height:80px;border-radius:10px;overflow:hidden;border:2px dashed #d1d5db;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fafafa;"
-                         @click="$store.imageUpload.open(url => { modal.form.thumbnail = url }, 'uploads/berita')">
+                         @click="$store.imageUpload.open(url => { modal.form.thumbnail = url; modal.form.removeThumbnail = false; }, 'uploads/berita')">
                         <template x-if="modal.form.thumbnail">
                             <img :src="modal.form.thumbnail" style="width:100%;height:100%;object-fit:cover;">
                         </template>
@@ -195,11 +205,11 @@
                     </div>
                     <div>
                         <button type="button" class="btn-secondary" style="font-size:12px;padding:7px 14px;"
-                                @click="$store.imageUpload.open(url => { modal.form.thumbnail = url }, 'uploads/berita')">
+                                @click="$store.imageUpload.open(url => { modal.form.thumbnail = url; modal.form.removeThumbnail = false; }, 'uploads/berita')">
                             <span class="material-icons-round" style="font-size:16px;">edit</span> Ganti Thumbnail
                         </button>
                         <button type="button" x-show="modal.form.thumbnail" class="btn-danger" style="font-size:11px;padding:5px 10px;margin-top:6px;"
-                                @click="modal.form.thumbnail = null">
+                                @click="modal.form.thumbnail = null; modal.form.removeThumbnail = true;">
                             <span class="material-icons-round" style="font-size:13px;">delete</span> Hapus
                         </button>
                         <div style="font-size:11px;color:#aaa;margin-top:6px;">16:9 disarankan — URL atau upload</div>
@@ -239,13 +249,14 @@
 </div>
 @php
     $articlesData = $articles->map(function($a) {
+        $pubDate = $a->published_at ?? $a->created_at;
         return [
             'id'         => $a->id,
             'judul'      => $a->title,
             'slug'       => $a->slug,
             'kategori'   => ucfirst($a->category),
-            'tanggal'    => $a->created_at->format('d M Y'),
-            'tanggalRaw' => $a->created_at->format('Y-m-d'),
+            'tanggal'    => $pubDate ? $pubDate->format('d M Y') : '',
+            'tanggalRaw' => $pubDate ? $pubDate->format('Y-m-d') : '',
             'status'     => $a->status === 'dipublikasikan' ? 'Dipublikasikan' : ($a->status === 'archived' ? 'Archived' : 'Draft'),
             'konten'     => $a->content ?? '',
             'excerpt'    => $a->excerpt ?? '',
@@ -325,8 +336,8 @@ function beritaData() {
             this.modal.mode = mode;
             this.modal.editId = item ? item.id : null;
             this.modal.form = item
-                ? { ...item }
-                : { judul:'', kategori:'umum', tanggalRaw:'', status:'draft', konten:'', excerpt:'', thumbnail:null, is_featured: false };
+                ? { ...item, removeThumbnail: false }
+                : { judul:'', kategori:'Umum', tanggalRaw: new Date().toISOString().slice(0, 10), status:'Dipublikasikan', konten:'', excerpt:'', thumbnail:null, removeThumbnail:false, is_featured: false };
             this.modal.open = true;
 
             this.$nextTick(() => {
@@ -354,13 +365,18 @@ function beritaData() {
         saveItem() {
             if (!this.modal.form.judul.trim()) return alert('Judul berita tidak boleh kosong.');
             const formData = new FormData();
-            formData.append('title',       this.modal.form.judul);
-            formData.append('category',    this.modal.form.kategori.toLowerCase());
-            formData.append('excerpt',     this.modal.form.excerpt || '');
-            formData.append('content',     $('#summernote-konten').summernote('code') || '');
-            formData.append('status',      this.modal.form.status === 'Dipublikasikan' ? 'dipublikasikan' : 'draft');
-            formData.append('is_featured', this.modal.form.is_featured ? '1' : '0');
-            formData.append('_token',      '{{ csrf_token() }}');
+            const statusMap = { 'Dipublikasikan': 'dipublikasikan', 'Archived': 'archived', 'Draft': 'draft' };
+            formData.append('title',          this.modal.form.judul);
+            formData.append('category',       (this.modal.form.kategori || 'umum').toLowerCase());
+            formData.append('excerpt',        this.modal.form.excerpt || '');
+            formData.append('content',        $('#summernote-konten').summernote('code') || '');
+            formData.append('status',         statusMap[this.modal.form.status] || 'draft');
+            formData.append('published_date', this.modal.form.tanggalRaw || '');
+            formData.append('is_featured',    this.modal.form.is_featured ? '1' : '0');
+            if (this.modal.form.removeThumbnail) {
+                formData.append('remove_thumbnail', '1');
+            }
+            formData.append('_token',         '{{ csrf_token() }}');
 
             // Handle thumbnail: convert base64 data URL to File if needed
             if (this.modal.form.thumbnail) {

@@ -230,6 +230,9 @@ class BackofficeController extends Controller
         }
         
         $this->logActivity('update', 'branding_settings', null, null, $request->input('settings'));
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'message' => 'Pengaturan branding berhasil diperbarui.']);
+        }
         return back()->with('success', 'Pengaturan branding berhasil diperbarui.');
     }
 
@@ -419,27 +422,47 @@ class BackofficeController extends Controller
         if ($redirect = $this->guard()) return $redirect;
         $program = Program::findOrFail($id);
         $old = $program->toArray();
-        $data = $request->only([
+
+        $allInput = $request->all();
+        $allowedFields = [
             'title', 'description', 'duration', 'country_badge', 'category_id',
-            'thumbnail_url', 'brochure_url', 'tuition_fee',
+            'thumbnail_url', 'brochure_url',
             'curriculum', 'requirements', 'facilities',
             'display_order',
-        ]);
-        $data['is_active']   = $request->input('is_active') ? 1 : 0;
-        $data['is_featured'] = $request->input('is_featured') ? 1 : 0;
+        ];
+
+        $data = [];
+        foreach ($allowedFields as $field) {
+            if (array_key_exists($field, $allInput)) {
+                $val = $request->input($field);
+                $data[$field] = is_string($val) ? (trim($val) !== '' ? trim($val) : null) : $val;
+            }
+        }
+
+        if (array_key_exists('is_active', $allInput)) {
+            $data['is_active'] = $request->boolean('is_active') ? 1 : 0;
+        }
+        if (array_key_exists('is_featured', $allInput)) {
+            $data['is_featured'] = $request->boolean('is_featured') ? 1 : 0;
+        }
 
         // Regenerate slug if title changed
         if (!empty($data['title']) && $data['title'] !== $program->title) {
-            $data['slug'] = Str::slug($data['title']);
+            $baseSlug = Str::slug($data['title']) ?: ('program-' . $program->id);
+            $slug = $baseSlug;
+            $seq = 2;
+            while (Program::where('slug', $slug)->where('id', '!=', $program->id)->exists()) {
+                $slug = $baseSlug . '-' . $seq;
+                $seq++;
+            }
+            $data['slug'] = $slug;
         }
 
         // Handle tuition_fee cleanly (accepts formatted "15.000.000" or blank to clear)
-        $hasTuitionKey = $request->has('tuition_fee');
-        $rawTuition = $hasTuitionKey ? trim((string) ($request->input('tuition_fee') ?? '')) : null;
-        if ($hasTuitionKey) {
+        if (array_key_exists('tuition_fee', $allInput)) {
+            $rawTuition = trim((string) ($request->input('tuition_fee') ?? ''));
             if ($rawTuition === '') {
-                unset($data['tuition_fee']);
-                $program->tuition_fee = null;
+                $data['tuition_fee'] = null;
             } else {
                 $cleanTuition = preg_replace('/[^\d]/', '', $rawTuition);
                 $data['tuition_fee'] = $cleanTuition !== '' ? (float) $cleanTuition : null;
@@ -452,11 +475,12 @@ class BackofficeController extends Controller
             $name = Str::random(40) . '.' . $file->getClientOriginalExtension();
             $this->moveUploadedFile($file, 'uploads/program', $name);
             $data['thumbnail_url'] = '/uploads/program/' . $name;
+        } elseif (array_key_exists('thumbnail_url', $data) && $data['thumbnail_url'] === null && $program->thumbnail_url) {
+            $this->deleteOldFile($program->thumbnail_url);
         }
 
-        $program->update(array_filter($data, fn($v) => $v !== null));
-        if ($hasTuitionKey && $rawTuition === '') {
-            $program->save();
+        if (!empty($data)) {
+            $program->update($data);
         }
         $this->logActivity('update', 'programs', $id, $old, $program->fresh()->toArray());
 
@@ -896,10 +920,10 @@ class BackofficeController extends Controller
     {
         if ($redirect = $this->guard()) return $redirect;
         $request->validate([
-            'file' => 'required|image|mimes:jpeg,png,gif,webp,svg,jpg|max:5120',
+            'file' => 'required|file|mimes:jpeg,png,gif,webp,svg,jpg|max:5120',
         ]);
         $file = $request->file('file');
-        $allowedFolders = ['uploads', 'uploads/hero', 'uploads/hero/faq', 'uploads/hero/berita', 'uploads/dokumen', 'uploads/layanan', 'uploads/beranda', 'uploads/berita', 'uploads/galeri', 'uploads/galeri/foto', 'uploads/galeri/video', 'uploads/program', 'uploads/testimoni', 'uploads/partner', 'uploads/branding', 'uploads/pendaftaran', 'uploads/pendaftaran/bukti', 'uploads/kas'];
+        $allowedFolders = ['uploads', 'uploads/hero', 'uploads/hero/faq', 'uploads/hero/berita', 'uploads/dokumen', 'uploads/layanan', 'uploads/beranda', 'uploads/tentang', 'uploads/about', 'uploads/akademi', 'uploads/berita', 'uploads/galeri', 'uploads/galeri/foto', 'uploads/galeri/video', 'uploads/program', 'uploads/testimoni', 'uploads/partner', 'uploads/branding', 'uploads/pendaftaran', 'uploads/pendaftaran/bukti', 'uploads/kas'];
         $dir = $request->input('folder', 'uploads');
         if (!str_starts_with($dir, 'uploads')) {
             $dir = 'uploads/' . trim($dir, '/');
@@ -907,7 +931,11 @@ class BackofficeController extends Controller
         if (!in_array($dir, $allowedFolders)) {
             $dir = 'uploads';
         }
-        $name = Str::random(40) . '.' . $file->getClientOriginalExtension();
+        $ext = strtolower($file->getClientOriginalExtension() ?: ($file->extension() ?: 'jpg'));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'])) {
+            $ext = 'jpg';
+        }
+        $name = Str::random(40) . '.' . $ext;
         $this->moveUploadedFile($file, $dir, $name);
         return response()->json(['url' => '/' . $dir . '/' . $name]);
     }
@@ -970,17 +998,23 @@ class BackofficeController extends Controller
     {
         if ($redirect = $this->guard()) return $redirect;
         $validated = $request->validate([
-            'title'     => 'required|string|max:255',
-            'category'  => 'required|in:prestasi,akademik,kegiatan,admisi,alumni,umum,partnership,kampus,keberlanjutan',
-            'excerpt'   => 'nullable|string',
-            'content'   => 'nullable|string',
-            'status'    => 'required|in:draft,dipublikasikan,archived',
-            'thumbnail' => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
+            'title'          => 'required|string|max:255',
+            'category'       => 'required|in:prestasi,akademik,kegiatan,admisi,alumni,umum,partnership,kampus,keberlanjutan',
+            'excerpt'        => 'nullable|string',
+            'content'        => 'nullable|string',
+            'status'         => 'required|in:draft,dipublikasikan,archived',
+            'published_date' => 'nullable|date',
+            'thumbnail'      => 'nullable|file|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
         $validated['slug']        = Str::slug($validated['title']) . '-' . time();
         $validated['author_id']   = session('backoffice_user')['id'] ?? null;
-        $validated['published_at'] = $validated['status'] === 'dipublikasikan' ? now() : null;
-        $validated['is_featured'] = $request->has('is_featured') ? 1 : 0;
+        if (!empty($validated['published_date'])) {
+            $validated['published_at'] = \Carbon\Carbon::parse($validated['published_date'])->setTimeFrom(now());
+        } else {
+            $validated['published_at'] = $validated['status'] === 'dipublikasikan' ? now() : null;
+        }
+        unset($validated['published_date']);
+        $validated['is_featured'] = $request->boolean('is_featured') ? 1 : 0;
         // Sanitize HTML content — allow safe tags only
         if (isset($validated['content'])) {
             $allowed = '<p><br><h1><h2><h3><h4><h5><h6><strong><b><em><i><u><ul><ol><li><a><img><blockquote><pre><code><table><thead><tbody><tr><th><td><div><span>';
@@ -1007,13 +1041,17 @@ class BackofficeController extends Controller
         $article = NewsArticle::findOrFail($id);
         $old = $article->toArray();
         $data = $request->only(['title', 'category', 'excerpt', 'content', 'status']);
-        $data['is_featured'] = $request->has('is_featured') ? 1 : 0;
+        if ($request->has('is_featured')) {
+            $data['is_featured'] = $request->boolean('is_featured') ? 1 : 0;
+        }
         // Sanitize HTML content — allow safe tags only
         if (isset($data['content'])) {
             $allowed = '<p><br><h1><h2><h3><h4><h5><h6><strong><b><em><i><u><ul><ol><li><a><img><blockquote><pre><code><table><thead><tbody><tr><th><td><div><span>';
             $data['content'] = strip_tags($data['content'], $allowed);
         }
-        if (isset($data['status']) && $data['status'] === 'dipublikasikan' && !$article->published_at) {
+        if ($request->filled('published_date')) {
+            $data['published_at'] = \Carbon\Carbon::parse($request->input('published_date'))->setTimeFrom($article->published_at ?? now());
+        } elseif (isset($data['status']) && $data['status'] === 'dipublikasikan' && !$article->published_at) {
             $data['published_at'] = now();
         }
         if ($request->hasFile('thumbnail')) {
@@ -1025,6 +1063,9 @@ class BackofficeController extends Controller
             $data['thumbnail_url'] = '/uploads/berita/' . $name;
         } elseif ($request->filled('thumbnail_url')) {
             $data['thumbnail_url'] = $request->input('thumbnail_url');
+        } elseif ($request->boolean('remove_thumbnail')) {
+            $this->deleteOldFile($article->thumbnail_url);
+            $data['thumbnail_url'] = null;
         }
         $article->update($data);
         $this->logActivity('update', 'news_articles', $id, $old, $article->fresh()->toArray());
@@ -1143,8 +1184,8 @@ class BackofficeController extends Controller
             $validated['photo_url'] = $request->input('photo_url');
         }
 
-        $validated['is_featured']  = $request->has('is_featured') ? 1 : 0;
-        $validated['is_active']    = 1;
+        $validated['is_featured']   = $request->boolean('is_featured', true) ? 1 : 0;
+        $validated['is_active']     = $request->has('is_active') ? ($request->boolean('is_active') ? 1 : 0) : 1;
         $validated['display_order'] = (Testimonial::max('display_order') ?? 0) + 1;
         $t = Testimonial::create($validated);
         $this->logActivity('create', 'testimonials', $t->id, null, $t->toArray());
@@ -1156,8 +1197,13 @@ class BackofficeController extends Controller
         if ($redirect = $this->guard()) return $redirect;
         $t = Testimonial::findOrFail($id);
         $old = $t->toArray();
-        $data = $request->only(['name', 'position', 'company', 'quote', 'rating', 'is_active']);
-        $data['is_featured'] = $request->has('is_featured') ? 1 : 0;
+        $data = $request->only(['name', 'position', 'company', 'quote', 'rating']);
+        if ($request->has('is_featured')) {
+            $data['is_featured'] = $request->boolean('is_featured') ? 1 : 0;
+        }
+        if ($request->has('is_active')) {
+            $data['is_active'] = $request->boolean('is_active') ? 1 : 0;
+        }
 
         if ($request->hasFile('photo')) {
             $request->validate(['photo' => 'file|mimes:jpg,jpeg,png,webp|max:2048']);
@@ -1168,6 +1214,9 @@ class BackofficeController extends Controller
             $data['photo_url'] = '/uploads/testimoni/' . $name;
         } elseif ($request->filled('photo_url')) {
             $data['photo_url'] = $request->input('photo_url');
+        } elseif ($request->boolean('remove_photo')) {
+            $this->deleteOldFile($t->photo_url);
+            $data['photo_url'] = null;
         }
 
         $t->update($data);
@@ -1449,9 +1498,14 @@ class BackofficeController extends Controller
             'menu_url'   => 'nullable|string|max:500',
             'menu_type'  => 'required|in:header,footer,both',
         ]);
-        $validated['display_order'] = (NavigationMenu::max('display_order') ?? 0) + 1;
+        $validated['display_order'] = $request->filled('display_order')
+            ? (int) $request->input('display_order')
+            : ((NavigationMenu::max('display_order') ?? 0) + 1);
         $m = NavigationMenu::create($validated);
         $this->logActivity('create', 'navigation_menus', $m->id, null, $m->toArray());
+        if ($request->expectsJson() || $request->isJson() || $request->ajax()) {
+            return response()->json(['success' => true, 'id' => $m->id, 'menu' => $m]);
+        }
         return back()->with('success', 'Menu navigasi berhasil ditambahkan.');
     }
 
@@ -1657,8 +1711,8 @@ class BackofficeController extends Controller
             'country'     => 'nullable|string|max:100',
             'logo_url'    => 'nullable|string',
         ]);
-        $validated['is_active']    = $request->has('is_active') ? 1 : 0;
-        $validated['is_featured']  = $request->has('is_featured') ? 1 : 0;
+        $validated['is_active']    = $request->has('is_active') ? ($request->boolean('is_active') ? 1 : 0) : 1;
+        $validated['is_featured']  = $request->boolean('is_featured') ? 1 : 0;
         $validated['display_order'] = (Partner::max('display_order') ?? 0) + 1;
 
         if ($request->hasFile('logo_file')) {
@@ -1685,8 +1739,12 @@ class BackofficeController extends Controller
         $p = Partner::findOrFail($id);
         $old = $p->toArray();
         $data = $request->only(['name', 'partner_group', 'type', 'description', 'website_url', 'country', 'logo_url', 'display_order']);
-        $data['is_active']   = $request->has('is_active') ? 1 : 0;
-        $data['is_featured'] = $request->has('is_featured') ? 1 : 0;
+        if ($request->has('is_active')) {
+            $data['is_active'] = $request->boolean('is_active') ? 1 : 0;
+        }
+        if ($request->has('is_featured')) {
+            $data['is_featured'] = $request->boolean('is_featured') ? 1 : 0;
+        }
 
         if ($request->hasFile('logo_file')) {
             $this->deleteOldFile($p->logo_url);
@@ -1694,7 +1752,10 @@ class BackofficeController extends Controller
             $name = Str::random(40) . '.' . $file->getClientOriginalExtension();
             $this->moveUploadedFile($file, 'uploads/partner', $name);
             $data['logo_url'] = '/uploads/partner/' . $name;
-        } elseif (array_key_exists('logo_url', $data)) {
+        } elseif (array_key_exists('logo_url', $request->all())) {
+            if (empty($data['logo_url']) && $p->logo_url) {
+                $this->deleteOldFile($p->logo_url);
+            }
             $data['logo_url'] = $data['logo_url'] ?: null;
         }
 
@@ -2597,7 +2658,7 @@ class BackofficeController extends Controller
             $out = fopen('php://output', 'w');
             fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($out, [
-                'Tanggal', 'Kode', 'Program', 'Tipe', 'Kategori', 'No. HP', 'Metode Pembayaran',
+                'Tanggal', 'Kode', 'Program', 'Tipe', 'Kategori',
                 'Deskripsi', 'Volume', 'Satuan', 'Harga Satuan', 'Total (Rp)', 'Keterangan', 'Status'
             ]);
             foreach ($rows as $r) {
@@ -2613,8 +2674,6 @@ class BackofficeController extends Controller
                     $relName,
                     $r->type === 'masuk' ? 'Pemasukan' : 'Pengeluaran',
                     $r->jenis,
-                    $r->no_hp ?: '-',
-                    $r->metode_pembayaran ?: 'Transfer Bank',
                     $r->deskripsi ?: '-',
                     $vol,
                     $r->satuan ?: 'Paket',
@@ -2913,11 +2972,7 @@ class BackofficeController extends Controller
             'payment_mode'      => 'nullable|in:lunas,dp,piutang,cicil',
             'dp_nominal'        => 'nullable|numeric|min:0',
         ]);
-        unset($data['payment_mode'], $data['dp_nominal']);
-
-        if (empty($data['metode_pembayaran'])) {
-            $data['metode_pembayaran'] = 'Transfer Bank';
-        }
+        unset($data['payment_mode'], $data['dp_nominal'], $data['no_hp'], $data['metode_pembayaran']);
 
         // Jika input deskripsi ditiadakan dari form, isi otomatis dari plain text keterangan
         if (empty($data['deskripsi'])) {

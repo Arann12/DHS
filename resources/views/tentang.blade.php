@@ -9,6 +9,7 @@
     $aboutTimeline = isset($sections['timeline']) ? $sections['timeline']->section_content : [];
     $aboutDirector = isset($sections['director']) ? $sections['director']->section_content : [];
     $aboutLeader = isset($sections['leader']) ? $sections['leader']->section_content : [];
+    $aboutPartner = isset($sections['partner']) ? $sections['partner']->section_content : [];
     $aboutCta = isset($sections['cta']) ? $sections['cta']->section_content : [];
 
     $heroTitle   = $aboutHero['title'] ?? 'Membangun Pemimpin Hospitality Masa Depan';
@@ -33,14 +34,16 @@
         ['title' => 'Kualitas (Quality)', 'desc' => 'DHS memberikan pelayanan dan solusi terbaik yang berfokus pada kualitas pembelajaran.']
     ];
 
-    $visionSectionLabel = $aboutVision['sectionLabel'] ?? 'Tujuan Kami';
-    $visionSectionTitle = $aboutVision['sectionTitle'] ?? 'Visi, Misi & Core Values';
-    $visionVisiLabel    = $aboutVision['visiLabel'] ?? 'Visi';
-    $visionMisiLabel    = $aboutVision['misiLabel'] ?? 'Misi';
+    $visionSectionLabel = !empty($aboutVision['sectionLabel']) ? $aboutVision['sectionLabel'] : 'Tujuan Kami';
+    $visionSectionTitle = !empty($aboutVision['sectionTitle']) ? $aboutVision['sectionTitle'] : 'Visi, Misi & Core Values';
+    $visionVisiLabel    = !empty($aboutVision['visiLabel']) ? $aboutVision['visiLabel'] : 'Visi';
+    $visionMisiLabel    = !empty($aboutVision['misiLabel']) ? $aboutVision['misiLabel'] : 'Misi';
+    $visionCoreTitle    = !empty($aboutVision['coreValuesTitle']) ? $aboutVision['coreValuesTitle'] : 'Core Values (Nilai-Nilai Utama)';
 
-    $timelineSectionLabel = $aboutTimeline['sectionLabel'] ?? 'Perjalanan Kami';
-    $timelineSectionTitle = $aboutTimeline['sectionTitle'] ?? 'Sejarah & Milestone';
-    $timelineItems = $aboutTimeline['items'] ?? [
+    $timelineSectionLabel    = !empty($aboutTimeline['sectionLabel']) ? $aboutTimeline['sectionLabel'] : 'Perjalanan Kami';
+    $timelineSectionTitle    = !empty($aboutTimeline['sectionTitle']) ? $aboutTimeline['sectionTitle'] : 'Sejarah & Milestone';
+    $timelineSectionSubtitle = !empty($aboutTimeline['sectionSubtitle']) ? $aboutTimeline['sectionSubtitle'] : 'Jejak langkah transformasi Denpasar Hotel School dari pulau Bali menuju panggung perhotelan dan kapal pesiar dunia.';
+    $timelineItems = (!empty($aboutTimeline['items']) && is_array($aboutTimeline['items'])) ? $aboutTimeline['items'] : [
         ['year' => '2017', 'title' => 'Kemitraan Marriott International', 'desc' => 'Penandatanganan kemitraan strategis dengan Marriott International membuka akses penyaluran karir langsung tanpa potongan biaya agen fee ke jaringan hotel bintang 5 dunia.'],
         ['year' => '2022', 'title' => 'Program Internasional Swiss & Singapura', 'desc' => 'Peluncuran program pertukaran mahasiswa dan magang berbayar lintas benua di Swiss dan Singapura, memperkuat kompetensi berstandar hospitality global.'],
         ['year' => '2024', 'title' => '3.000+ Alumni di 20+ Negara Dunia', 'desc' => 'Lebih dari 3.000 alumni DHS sukses berkarir di maskapai kapal pesiar mewah internasional serta jaringan hotel bintang 5 di lebih dari 20 negara.'],
@@ -83,28 +86,19 @@
     $timelineStages = [];
     foreach ($timelineItems as $item) {
         $yr = (string)($item['year'] ?? '');
-        $meta = $stageMeta[$yr] ?? [
-            'phase' => $item['phase'] ?? 'Milestone Strategis',
-            'hub' => $item['hub'] ?? 'Jaringan Global DHS',
-            'image' => !empty($item['image']) ? $item['image'] : '/image/hotel_lobby.jpg',
-            'stat_val' => $item['stat_val'] ?? $yr,
-            'stat_label' => $item['stat_label'] ?? 'Pencapaian',
-            'stat_desc' => $item['stat_desc'] ?? ($item['title'] ?? ''),
-            'badge' => $item['badge'] ?? 'MILESTONE',
-            'quote' => $item['quote'] ?? 'Komitmen pendidikan hospitality kelas dunia.'
-        ];
+        $meta = $stageMeta[$yr] ?? [];
         $timelineStages[] = [
             'year'       => $yr,
-            'title'      => $item['title'] ?? ($meta['title'] ?? 'Milestone DHS'),
-            'desc'       => $item['desc'] ?? ($meta['desc'] ?? ''),
-            'phase'      => $item['phase'] ?? ($meta['phase'] ?? 'Milestone Strategis'),
-            'hub'        => $item['hub'] ?? ($meta['hub'] ?? 'Jaringan Global DHS'),
+            'title'      => !empty($item['title']) ? $item['title'] : ($meta['phase'] ?? 'Milestone DHS'),
+            'desc'       => !empty($item['desc']) ? $item['desc'] : ($meta['stat_desc'] ?? ''),
+            'phase'      => !empty($item['phase']) ? $item['phase'] : ($meta['phase'] ?? 'Milestone Strategis'),
+            'hub'        => !empty($item['hub']) ? $item['hub'] : ($meta['hub'] ?? 'Jaringan Global DHS'),
             'image'      => !empty($item['image']) ? $item['image'] : ($meta['image'] ?? '/image/hotel_lobby.jpg'),
-            'stat_val'   => $item['stat_val'] ?? ($meta['stat_val'] ?? $yr),
-            'stat_label' => $item['stat_label'] ?? ($meta['stat_label'] ?? 'Pencapaian'),
-            'stat_desc'  => $item['stat_desc'] ?? ($meta['stat_desc'] ?? ''),
-            'badge'      => $item['badge'] ?? ($meta['badge'] ?? 'MILESTONE'),
-            'quote'      => $item['quote'] ?? ($meta['quote'] ?? 'Komitmen pendidikan hospitality kelas dunia.')
+            'stat_val'   => !empty($item['stat_val']) ? $item['stat_val'] : ($meta['stat_val'] ?? $yr),
+            'stat_label' => !empty($item['stat_label']) ? $item['stat_label'] : ($meta['stat_label'] ?? 'Pencapaian'),
+            'stat_desc'  => !empty($item['stat_desc']) ? $item['stat_desc'] : ($meta['stat_desc'] ?? ''),
+            'badge'      => !empty($item['badge']) ? $item['badge'] : ($meta['badge'] ?? 'MILESTONE'),
+            'quote'      => isset($item['quote']) ? $item['quote'] : ($meta['quote'] ?? 'Komitmen pendidikan hospitality kelas dunia.')
         ];
     }
     // Fallback if empty
@@ -118,8 +112,14 @@
         }
     }
 
+    $directorLabel = !empty($aboutDirector['label']) ? $aboutDirector['label'] : 'KATA SAMBUTAN';
+    $directorTitle = !empty($aboutDirector['title']) ? $aboutDirector['title'] : 'Pesan Direktur';
     $directorP1 = $aboutDirector['p1'] ?? '';
     $directorP2 = $aboutDirector['p2'] ?? '';
+
+    $partnerLabel = !empty($aboutPartner['label']) ? $aboutPartner['label'] : 'Kemitraan & Jaringan Global';
+    $partnerTitle = !empty($aboutPartner['title']) ? $aboutPartner['title'] : 'Partnership Program';
+    $partnerDesc  = !empty($aboutPartner['desc']) ? $aboutPartner['desc'] : 'DHS berkomitmen penuh untuk mengintegrasikan pendidikan vokasi dengan dunia industri global. Program ini menjamin penempatan magang internasional (OJT) berkualitas dan penyaluran kerja langsung di hotel bintang 4 & 5 serta kapal pesiar mewah tanpa potongan agen fee (Zero Agent Fee).';
     $directorPhoto = !empty($aboutDirector['photo']) ? $aboutDirector['photo'] : 'https://lh3.googleusercontent.com/aida-public/AB6AXuDeYrRiWE5PIngmO86w0Cn5hPsDfiG59HTAVn8-asaEPcvD_fxcdAfcXy_4KR3Pj-pL3DyMS_WN9hCkZFO-lSelGflhgKm5r2oTS_3HJ83ZvydeMvZY_QKmjAItPrh0n3Yvymm1YaFTXkLZpopTGMNQl17m_JEFUai2rxAdUHMzWu383ihOl9jx19ZEtRwSlqf0azKeZNaeaNPVSW6SAXdOP0RroYx1ZflK8JBFkyTsOLiVdTtucCRmxQ';
 
     // Baca tim kepemimpinan — support format baru (array members) dan lama (single object)
@@ -154,108 +154,148 @@
 @endphp
 
 @section('content')
+    @include('partials.architectural-motion')
     <!-- Hero Section -->
-    <section class="relative h-[75vh] min-h-[520px] flex items-center justify-center text-center overflow-hidden">
+    <section class="relative h-[62vh] sm:h-[75vh] min-h-[430px] sm:min-h-[520px] flex items-center justify-center text-center overflow-hidden">
         <div class="absolute inset-0 bg-black/50 z-10"></div>
-        <img alt="DHS Campus panoramic view" class="absolute inset-0 w-full h-full object-cover"
+        <img alt="DHS Campus panoramic view" class="dhs-img-parallax absolute inset-0 w-full h-full object-cover" data-img-parallax="44"
             src="{{ $heroBgImage }}">
 
-        <div class="relative z-20 px-6 max-w-5xl mx-auto pt-24 text-white" data-reveal="fade-up">
-            <div class="mb-6 inline-flex items-center space-x-2 justify-center text-white/80 text-xs font-semibold uppercase tracking-wider">
-                <a class="hover:text-white transition-colors" href="/"><span data-id="Beranda" data-en="Home">Beranda</span></a>
-                <span class="material-icons text-sm text-white/40">chevron_right</span>
-                <span class="text-white font-bold"><span data-id="Tentang Kami" data-en="About Us">Tentang Kami</span></span>
+        <div class="dhs-parallax-layer relative z-20 px-5 sm:px-6 max-w-5xl mx-auto pt-20 sm:pt-24 text-white" data-parallax="-32">
+            <div data-reveal="fade-up">
+                <div class="mb-4 sm:mb-6 inline-flex items-center space-x-2 justify-center text-white/80 text-xs font-semibold uppercase tracking-wider">
+                    <a class="hover:text-white transition-colors" href="/"><span data-id="Beranda" data-en="Home">Beranda</span></a>
+                    <span class="material-icons text-sm text-white/40">chevron_right</span>
+                    <span class="text-white font-bold"><span data-id="Tentang Kami" data-en="About Us">Tentang Kami</span></span>
+                </div>
+                <h1 class="text-[30px] sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-white mb-4 sm:mb-6 leading-[1.16] sm:leading-[1.1]">
+                    <span data-id="{{ $heroTitle }}" data-en="{{ $heroTitle }}">{{ $heroTitle }}</span>
+                </h1>
+                <p class="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.22em] sm:tracking-[0.25em] text-white/75 font-medium">
+                    <span data-id="{{ $heroSubtitle }}" data-en="{{ $heroSubtitle }}">{{ $heroSubtitle }}</span>
+                </p>
             </div>
-            <h1 class="text-4xl md:text-6xl lg:text-7xl font-serif font-bold text-white mb-6 leading-[1.1]">
-                <span data-id="{{ $heroTitle }}" data-en="{{ $heroTitle }}">{{ $heroTitle }}</span>
-            </h1>
-            <p class="text-xs md:text-sm uppercase tracking-[0.25em] text-white/70 font-medium">
-                <span data-id="{{ $heroSubtitle }}" data-en="{{ $heroSubtitle }}">{{ $heroSubtitle }}</span>
-            </p>
         </div>
     </section>
 
     <!-- Tagline / Intro -->
-    <section class="bg-white pt-24 md:pt-32 pb-20 md:pb-28">
-        <div class="max-w-[1280px] mx-auto px-5 md:px-16 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-            <div data-reveal="fade-right">
-                <span class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-primary mb-4 block">
-                    <span data-id="{{ $introLabel }}" data-en="ABOUT DHS">{{ $introLabel }}</span>
-                </span>
-                <h2 class="text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-text-light mb-6">
-                    <span data-id="{{ $introHeadline }}" data-en="{{ $introHeadline }}">{{ $introHeadline }}</span>
-                </h2>
-                <p class="text-base text-muted-light leading-relaxed mb-6">
-                    <span data-id="{{ $introP1 }}" data-en="{{ $introP1 }}">{{ $introP1 }}</span>
-                </p>
-                <p class="text-base text-muted-light leading-relaxed">
-                    <span data-id="{{ $introP2 }}" data-en="{{ $introP2 }}">{{ $introP2 }}</span>
-                </p>
-            </div>
-            <div class="relative overflow-hidden rounded-sm shadow-lg" data-reveal="fade-left" data-delay="200" style="min-height: 420px;">
-                @php
-                    $introImage = !empty($aboutIntro['image']) ? $aboutIntro['image'] : '/image/about_dhs.jpg';
-                @endphp
-                <img
-                    src="{{ $introImage }}"
-                    alt="Mahasiswa DHS berprestasi di dunia hospitality internasional"
-                    class="w-full h-full object-cover absolute inset-0"
-                    style="min-height: 420px;"
-                >
-                <!-- Overlay with quote -->
-                <div class="absolute inset-0 bg-gradient-to-t from-dhs-navy/80 via-dhs-navy/20 to-transparent flex items-end p-8">
-                    <blockquote class="text-white">
-                        <p class="font-serif text-lg md:text-xl italic leading-relaxed mb-3">
-                            <span data-id="{{ $introQuote }}" data-en="{{ $introQuote }}">{{ $introQuote }}</span>
-                        </p>
-                        <footer class="text-white/60 text-xs uppercase tracking-widest font-semibold">— Denpasar Hotel School</footer>
-                    </blockquote>
+    <section class="bg-white py-14 sm:py-20 md:py-26 overflow-hidden">
+        <div class="max-w-[1280px] mx-auto px-5 md:px-16 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 md:gap-16 items-center">
+            <div class="dhs-parallax-layer" data-parallax="-20">
+                <div data-reveal="fade-up">
+                    <span class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-primary mb-3 sm:mb-4 block">
+                        <span data-id="{{ $introLabel }}" data-en="ABOUT DHS">{{ $introLabel }}</span>
+                    </span>
+                    <h2 class="text-[28px] sm:text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-text-light mb-4 sm:mb-6">
+                        <span data-id="{{ $introHeadline }}" data-en="{{ $introHeadline }}">{{ $introHeadline }}</span>
+                    </h2>
+                    <p class="text-[15px] sm:text-base text-muted-light leading-relaxed mb-4 sm:mb-6">
+                        <span data-id="{{ $introP1 }}" data-en="{{ $introP1 }}">{{ $introP1 }}</span>
+                    </p>
+                    <p class="text-[15px] sm:text-base text-muted-light leading-relaxed">
+                        <span data-id="{{ $introP2 }}" data-en="{{ $introP2 }}">{{ $introP2 }}</span>
+                    </p>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <!-- Visi & Misi -->
-    <section class="bg-white py-20 md:py-24">
-        <div class="px-5 md:px-16 max-w-[1280px] mx-auto">
-            <div class="text-center mb-16" data-reveal="fade-up">
-                <span class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-primary mb-4 block">
-                    <span data-id="Tujuan Kami" data-en="Our Purpose">{{ $visionSectionLabel }}</span>
-                </span>
-                <h2 class="text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-text-light">
-                    <span data-id="Visi, Misi &amp; Core Values" data-en="Vision, Mission &amp; Core Values">{{ $visionSectionTitle }}</span>
-                </h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-                <div class="bg-white p-10 shadow-sm" data-reveal="fade-right" data-delay="100">
-                    <span class="material-icons text-primary text-4xl mb-6 block">visibility</span>
-                    <h3 class="text-[24px] font-semibold font-serif text-text-light mb-4"><span data-id="Visi" data-en="Vision">{{ $visionVisiLabel }}</span></h3>
-                    <p class="text-base text-muted-light leading-relaxed"><span data-id="{{ $visionVisi }}" data-en="{{ $visionVisi }}">{{ $visionVisi }}</span></p>
-                </div>
-                <div class="bg-dhs-lightblue p-10 shadow-sm" data-reveal="fade-left" data-delay="200">
-                    <span class="material-icons text-primary text-4xl mb-6 block">flag</span>
-                    <h3 class="text-[24px] font-semibold font-serif text-text-light mb-4"><span data-id="Misi" data-en="Mission">{{ $visionMisiLabel }}</span></h3>
-                    <ul class="space-y-3 text-muted-light text-base">
-                        @foreach($visionMisi as $misiItem)
-                        <li class="flex items-start"><span class="text-primary mr-2 mt-1">•</span> <span data-id="{{ $misiItem }}" data-en="{{ $misiItem }}">{{ $misiItem }}</span></li>
-                        @endforeach
-                    </ul>
-                </div>
-            </div>
-
-            <div class="bg-white p-10 shadow-sm" data-reveal="zoom-in" data-delay="150">
-                <h3 class="text-[24px] font-semibold font-serif text-text-light mb-8 text-center"><span data-id="Core Values (Nilai-Nilai Utama)" data-en="Core Values">Core Values (Nilai-Nilai Utama)</span></h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    @foreach($visionCoreValues as $cv)
-                    <div>
-                        <h4 class="font-bold text-lg text-primary mb-2"><span data-id="{{ $cv['title'] }}" data-en="{{ $cv['title'] }}">{{ $cv['title'] }}</span></h4>
-                        <p class="text-sm text-muted-light leading-relaxed"><span data-id="{{ $cv['desc'] }}" data-en="{{ $cv['desc'] }}">{{ $cv['desc'] }}</span></p>
+            <div class="dhs-parallax-layer" data-parallax="24">
+                <div class="relative overflow-hidden rounded-2xl shadow-xl border border-slate-200/70 min-h-[290px] sm:min-h-[380px] md:min-h-[440px]" data-reveal="fade-up" data-delay="150">
+                    @php
+                        $introImage = !empty($aboutIntro['image']) ? $aboutIntro['image'] : '/image/about_dhs.jpg';
+                    @endphp
+                    <img
+                        src="{{ $introImage }}"
+                        alt="Mahasiswa DHS berprestasi di dunia hospitality internasional"
+                        class="dhs-img-parallax w-full h-full object-cover absolute inset-0"
+                        data-img-parallax="36"
+                    >
+                    <!-- Overlay with quote -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#0F2440]/88 via-[#0F2440]/30 to-transparent flex items-end p-5 sm:p-8">
+                        <blockquote class="text-white">
+                            <p class="font-serif text-base sm:text-lg md:text-xl italic leading-relaxed mb-2.5 sm:mb-3">
+                                <span data-id="{{ $introQuote }}" data-en="{{ $introQuote }}">{{ $introQuote }}</span>
+                            </p>
+                            <footer class="text-white/75 text-[11px] sm:text-xs uppercase tracking-widest font-semibold">— Denpasar Hotel School</footer>
+                        </blockquote>
                     </div>
-                    @endforeach
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- Visi, Misi & Core Values — Architectural Sheet + Frosted Glass -->
+    <div class="dhs-sheet-stage bg-white">
+        <section class="dhs-arch-sheet bg-dhs-darknavy py-14 sm:py-24 text-white px-4 sm:px-8 md:px-14 lg:px-16" data-arch-sheet>
+            <div class="dhs-scroll-seam dhs-scroll-seam-top" aria-hidden="true"><div class="dhs-scroll-seam-fill"></div></div>
+            <div class="dhs-scroll-seam dhs-scroll-seam-bottom" aria-hidden="true"><div class="dhs-scroll-seam-fill"></div></div>
+            <div class="dhs-scroll-seam-glow" aria-hidden="true"></div>
+            <div class="home-ambient-a absolute -top-24 right-0 w-[420px] h-[420px] rounded-full bg-white/[0.045] blur-3xl pointer-events-none"></div>
+            <div class="home-ambient-b absolute -bottom-24 left-0 w-[360px] h-[360px] rounded-full bg-primary/[0.08] blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-[1280px] mx-auto relative z-10">
+                <div class="text-center mb-10 sm:mb-16" data-reveal="fade-up">
+                    <span class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-red-400 mb-3 sm:mb-4 block">
+                        <span data-id="Tujuan Kami" data-en="Our Purpose">{{ $visionSectionLabel }}</span>
+                    </span>
+                    <h2 class="text-[28px] sm:text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-white">
+                        <span data-id="Visi, Misi &amp; Core Values" data-en="Vision, Mission &amp; Core Values">{{ $visionSectionTitle }}</span>
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8 mb-8 sm:mb-10">
+                    <!-- Visi Glass Card -->
+                    <div class="dhs-glass-card group relative rounded-2xl bg-white/[0.06] hover:bg-white/[0.11] backdrop-blur-md border border-white/15 hover:border-white/30 p-6 sm:p-10 shadow-[0_18px_42px_-16px_rgba(0,0,0,0.45)] hover:-translate-y-1.5 overflow-hidden" data-reveal="fade-up" data-delay="100">
+                        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none"></div>
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-primary/20 border border-red-400/30 text-red-400 group-hover:bg-primary group-hover:text-white group-hover:border-primary flex items-center justify-center mb-4 sm:mb-6 transition-all duration-400">
+                            <span class="material-icons text-xl sm:text-2xl">visibility</span>
+                        </div>
+                        <div class="w-8 h-[2px] bg-primary group-hover:w-14 transition-all duration-500 mb-2.5 sm:mb-3 rounded-full"></div>
+                        <h3 class="text-[21px] sm:text-[24px] font-semibold font-serif text-white mb-3 sm:mb-4"><span data-id="Visi" data-en="Vision">{{ $visionVisiLabel }}</span></h3>
+                        <p class="text-[14.5px] sm:text-base text-white/85 leading-relaxed font-serif italic"><span data-id="{{ $visionVisi }}" data-en="{{ $visionVisi }}">"{{ $visionVisi }}"</span></p>
+                    </div>
+
+                    <!-- Misi Glass Card -->
+                    <div class="dhs-glass-card group relative rounded-2xl bg-white/[0.06] hover:bg-white/[0.11] backdrop-blur-md border border-white/15 hover:border-white/30 p-6 sm:p-10 shadow-[0_18px_42px_-16px_rgba(0,0,0,0.45)] hover:-translate-y-1.5 overflow-hidden" data-reveal="fade-up" data-delay="180">
+                        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none"></div>
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-primary/20 border border-red-400/30 text-red-400 group-hover:bg-primary group-hover:text-white group-hover:border-primary flex items-center justify-center mb-4 sm:mb-6 transition-all duration-400">
+                            <span class="material-icons text-xl sm:text-2xl">flag</span>
+                        </div>
+                        <div class="w-8 h-[2px] bg-primary group-hover:w-14 transition-all duration-500 mb-2.5 sm:mb-3 rounded-full"></div>
+                        <h3 class="text-[21px] sm:text-[24px] font-semibold font-serif text-white mb-3 sm:mb-4"><span data-id="Misi" data-en="Mission">{{ $visionMisiLabel }}</span></h3>
+                        <ul class="space-y-2.5 sm:space-y-3 text-white/85 text-[14.5px] sm:text-base">
+                            @foreach($visionMisi as $misiItem)
+                            <li class="flex items-start"><span class="material-icons text-red-400 text-lg mr-2.5 mt-0.5 shrink-0">check_circle_outline</span> <span data-id="{{ $misiItem }}" data-en="{{ $misiItem }}">{{ $misiItem }}</span></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Core Values Glass Bento Grid -->
+                <div class="pt-2 sm:pt-4">
+                    <h3 class="text-[20px] sm:text-[26px] font-semibold font-serif text-white mb-5 sm:mb-7 text-center" data-reveal="fade-up">
+                        <span data-id="{{ $visionCoreTitle }}" data-en="Core Values">{{ $visionCoreTitle }}</span>
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+                        @foreach($visionCoreValues as $idx => $cv)
+                        <div class="dhs-glass-card group relative rounded-2xl bg-white/[0.06] hover:bg-white/[0.11] backdrop-blur-md border border-white/15 hover:border-white/30 p-5 sm:p-7 flex flex-col justify-between hover:-translate-y-1.5 shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)] overflow-hidden"
+                             data-reveal="zoom-in" data-delay="{{ ($idx + 1) * 100 }}">
+                            <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none"></div>
+                            <div class="flex items-center justify-between mb-3.5 sm:mb-5">
+                                <div class="w-7 h-[2px] bg-primary group-hover:w-12 transition-all duration-500 rounded-full"></div>
+                                <span class="font-serif text-xl sm:text-2xl font-bold text-white/20 group-hover:text-white/40 transition-colors select-none">
+                                    {{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}
+                                </span>
+                            </div>
+                            <div>
+                                <h4 class="font-serif font-bold text-base sm:text-lg text-white mb-2"><span data-id="{{ $cv['title'] }}" data-en="{{ $cv['title'] }}">{{ $cv['title'] }}</span></h4>
+                                <p class="text-[13.5px] sm:text-sm text-white/75 leading-relaxed"><span data-id="{{ $cv['desc'] }}" data-en="{{ $cv['desc'] }}">{{ $cv['desc'] }}</span></p>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
 
 
         
@@ -263,656 +303,701 @@
     
     
     
-    <!-- ░░ FULLSCREEN AMBIENT SHOWCASE: SEJARAH & MILESTONE (100VH DESKTOP, NATURAL SCROLL) ░░ -->
-    <section id="fullscreen-chrono-section" class="dhs-fullscreen-chrono w-full text-white select-none relative overflow-hidden" style="background: #080D15; color: #ffffff;">
-        {{-- Ambient Radial Lighting & Subtle Mesh Glow --}}
-        <div class="absolute -top-32 right-1/4 w-[600px] h-[600px] rounded-full pointer-events-none opacity-20" style="background: radial-gradient(circle, #C5A880 0%, transparent 70%); filter: blur(110px);"></div>
-        <div class="absolute -bottom-32 left-10 w-[550px] h-[550px] rounded-full pointer-events-none opacity-15" style="background: radial-gradient(circle, #C53030 0%, transparent 70%); filter: blur(100px);"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] rounded-full pointer-events-none opacity-5" style="background: radial-gradient(ellipse, #C5A880 0%, transparent 75%); filter: blur(120px);"></div>
+    <!-- ░░ FLUID STORYTELLING ODYSSEY (DESKTOP 3B) + CLASSIC LEFT TIMELINE RAIL (MOBILE 2B) ░░ -->
+    <section id="dhs-odyssey-section" class="relative py-14 sm:py-20 md:py-28 bg-gradient-to-b from-white via-[#F8FAFC] to-white overflow-x-clip">
+        {{-- Soft Ambient Background Orbs --}}
+        <div class="pointer-events-none absolute top-24 -left-32 w-[480px] h-[480px] rounded-full bg-[#0F2440]/[0.03] blur-3xl"></div>
+        <div class="pointer-events-none absolute bottom-24 -right-32 w-[480px] h-[480px] rounded-full bg-primary/[0.04] blur-3xl"></div>
 
-        <div class="max-w-[1540px] mx-auto w-full h-full flex flex-col justify-between px-4 sm:px-8 lg:px-14 relative z-10">
-            {{-- Top Header & Navigation Controls --}}
-            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10 shrink-0">
-                <div class="min-w-0 pr-2">
-                    <div class="flex items-center gap-1.5 mb-0.5">
-                        <span class="w-2 h-2 rounded-full shrink-0" style="background-color: #C5A880;"></span>
-                        <span class="text-[0.62rem] sm:text-[0.68rem] tracking-[0.2em] uppercase font-bold" style="color: #E5C397;">
-                            MILESTONE STRATEGIS (2017 — 2024)
-                        </span>
-                    </div>
-                    <h2 class="text-base sm:text-xl lg:text-2xl font-serif font-bold tracking-tight text-white leading-snug truncate sm:overflow-visible">
-                        Transformasi Keunggulan & Reputasi Global
-                    </h2>
-                </div>
-
-                {{-- Interactive Controls --}}
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <span id="dhs-counter-label" class="font-mono text-[0.7rem] sm:text-xs font-semibold px-2.5 sm:px-3 py-1 rounded-full border border-white/10" style="background: rgba(255,255,255,0.05); color: #cbd5e1;">
-                        01 / 0{{ count($timelineStages) }}
-                    </span>
-                    <button type="button" onclick="dhsChronoNav(-1)"
-                            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-white/15 flex items-center justify-center text-white transition-all hover:bg-white/10 hover:border-white/30 cursor-pointer active:scale-95"
-                            title="Sebelumnya">
-                        <span class="material-icons text-sm sm:text-base">arrow_back</span>
-                    </button>
-                    <button type="button" onclick="dhsChronoNav(1)"
-                            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-white/15 flex items-center justify-center text-white transition-all hover:bg-white/10 hover:border-white/30 cursor-pointer active:scale-95"
-                            title="Selanjutnya">
-                        <span class="material-icons text-sm sm:text-base">arrow_forward</span>
-                    </button>
-                </div>
+        <div class="max-w-[1240px] mx-auto px-5 sm:px-8 md:px-14 relative z-10">
+            {{-- Editorial Section Header --}}
+            <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-12" data-reveal="fade-up">
+                <span class="inline-flex items-center gap-2 text-[0.68rem] sm:text-[0.7rem] uppercase tracking-[0.18em] sm:tracking-[0.2em] font-semibold text-primary mb-2.5 sm:mb-3">
+                    <span class="w-5 sm:w-6 h-[1.5px] bg-primary rounded-full"></span>
+                    <span data-id="{{ $timelineSectionLabel }}" data-en="Our Journey">{{ $timelineSectionLabel }}</span>
+                    <span class="w-5 sm:w-6 h-[1.5px] bg-primary rounded-full"></span>
+                </span>
+                <h2 class="text-[26px] sm:text-[40px] md:text-[50px] leading-[1.18] sm:leading-[1.15] font-semibold font-serif text-dhs-darknavy mb-3 sm:mb-4">
+                    <span data-id="{{ $timelineSectionTitle }}" data-en="History &amp; Milestones">{{ $timelineSectionTitle }}</span>
+                </h2>
+                <p class="text-[13.5px] sm:text-base text-muted-light leading-relaxed">
+                    {{ $timelineSectionSubtitle }}
+                </p>
             </div>
 
-            {{-- Center Viewport: Split Screen Theater (50:50) --}}
-            <div class="flex-1 flex items-center justify-center my-auto py-2.5 lg:py-4 min-h-0">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-12 items-center w-full">
-                    {{-- Left Column: 3D Tilt Archival Visual Theater (lg:col-span-6) --}}
-                    <div class="lg:col-span-6 w-full flex flex-col items-center justify-center">
-                        <div class="dhs-tilt-perspective w-full max-w-[500px] lg:max-w-[540px]">
-                            <div id="dhs-tilt-card" class="dhs-tilt-card group">
-                                <img id="dhs-chrono-img"
-                                     src="{{ $timelineStages[0]['image'] ?? '/image/hotel_lobby.jpg' }}"
-                                     alt="Denpasar Hotel School Milestone"
-                                     class="dhs-photo-kenburns" />
+            {{-- Main Image-to-Image Storytelling Stage (Desktop 3B S-Curve / Mobile 2B Left Rail) --}}
+            <div id="dhs-odyssey-stage" class="relative pt-2 sm:pt-4 pb-4 sm:pb-8">
+                {{-- Desktop-Only Dynamic Clean Solid S-Curve Connectors Between Milestone Images --}}
+                <svg id="dhs-odyssey-svg"
+                     class="hidden md:block pointer-events-none absolute inset-0 w-full h-full z-30 overflow-visible"
+                     aria-hidden="true">
+                    <defs>
+                        <linearGradient id="dhsOdysseyRibbonGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1200">
+                            <stop offset="0%" stop-color="#0F2440" />
+                            <stop offset="50%" stop-color="#C53030" />
+                            <stop offset="100%" stop-color="#0F2440" />
+                        </linearGradient>
+                        <filter id="dhsOdysseyCometGlow" x="-80%" y="-80%" width="260%" height="260%">
+                            <feGaussianBlur stdDeviation="5" result="blur" />
+                            <feMerge>
+                                <feMergeNode in="blur" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    </defs>
 
-                                {{-- Specular Glare Overlay --}}
-                                <div id="dhs-glare" class="dhs-glare-overlay"></div>
+                    {{-- Clean Solid Guide Curves (Gambar 1 -> 2 -> 3, Zero Corak) --}}
+                    <g id="dhs-odyssey-guides"></g>
 
-                                {{-- Subtle Vignette --}}
-                                <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(8,13,21,0.05) 0%, rgba(8,13,21,0.65) 100%);"></div>
+                    {{-- Clean Solid Drawn Progress Curves --}}
+                    <g id="dhs-odyssey-draws"></g>
 
-                                {{-- Floating Badges over Photo --}}
-                                <div class="absolute top-3 left-3 z-10">
-                                    <span id="dhs-photo-badge" class="px-2.5 py-0.5 rounded-full text-[0.6rem] sm:text-[0.65rem] font-bold tracking-widest uppercase border backdrop-blur-md"
-                                          style="background: rgba(8, 13, 21, 0.75); border-color: rgba(197, 168, 128, 0.4); color: #E5C397;">
-                                        {{ $timelineStages[0]['badge'] ?? 'GLOBAL NETWORK' }}
+                    {{-- Clean Docking Nodes on Image Edges --}}
+                    <g id="dhs-odyssey-nodes"></g>
+
+                    {{-- Soft Travelling Light Point Along Active Bridge --}}
+                    <g id="dhs-odyssey-comet" style="opacity:0; transition: opacity 0.35s ease;">
+                        <circle id="dhs-odyssey-comet-halo" cx="0" cy="0" r="13" fill="rgba(197, 48, 48, 0.2)" />
+                        <circle id="dhs-odyssey-comet-core" cx="0" cy="0" r="5" fill="#C53030" stroke="#FFFFFF" stroke-width="2" filter="url(#dhsOdysseyCometGlow)" />
+                    </g>
+                </svg>
+
+                {{-- Milestone Story Chapters: Left Timeline Rail on Mobile (Opsi 2B), Alternating Stage on Desktop --}}
+                <div class="relative z-20 space-y-6 sm:space-y-8 md:space-y-44 pl-6 sm:pl-8 md:pl-0 before:content-[''] before:absolute before:left-[7px] sm:before:left-[9px] before:top-5 before:bottom-5 before:w-[2px] before:bg-gradient-to-b before:from-[#0F2440]/25 before:via-primary/55 before:to-[#0F2440]/25 md:before:hidden">
+                    @foreach($timelineStages as $idx => $m)
+                        @php
+                            $isEven = ($idx % 2 === 0);
+                            $numDigits = preg_replace('/[^0-9]/', '', (string) ($m['stat_val'] ?? ''));
+                            $hasAnimCounter = strlen($numDigits) >= 3;
+                        @endphp
+                        <article class="dhs-odyssey-chapter group relative"
+                                 data-chapter-index="{{ $idx }}">
+
+                            {{-- Mobile Classic Left Timeline Node (Opsi 2B) --}}
+                            <span class="md:hidden absolute -left-[24px] sm:-left-[30px] top-5 w-4 h-4 rounded-full bg-primary border-[3px] border-white shadow-[0_0_0_3px_rgba(197,48,48,0.18)] z-20" aria-hidden="true"></span>
+
+                            {{-- Giant Floating Parallax Watermark Year (Desktop Only so Mobile stays clean) --}}
+                            <div class="dhs-odyssey-watermark hidden md:block {{ $isEven ? 'md:right-4' : 'md:left-4' }}" aria-hidden="true">
+                                {{ $m['year'] }}
+                            </div>
+
+                            <div class="rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 shadow-[0_12px_30px_-16px_rgba(15,36,64,0.16)] md:rounded-none md:bg-transparent md:border-0 md:p-0 md:shadow-none grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 md:gap-14 lg:gap-20 items-center relative">
+                                {{-- Mobile In-Card Year & Stat Header (Opsi 2B — No Dangling Stat Pill Outside Image) --}}
+                                <div class="flex md:hidden items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-serif text-2xl font-bold text-dhs-darknavy leading-none">{{ $m['year'] }}</span>
+                                        <span class="px-2 py-0.5 rounded bg-primary/10 text-primary font-mono text-[10.5px] font-bold">0{{ $idx + 1 }}</span>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-dhs-darknavy text-white text-[10.5px] font-bold">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0"></span>
+                                        <span>{{ $m['stat_val'] }} &middot; {{ $m['stat_label'] }}</span>
                                     </span>
                                 </div>
 
-                                {{-- Top-Right Lightbox Zoom Button --}}
-                                <div class="absolute top-3 right-3 z-10">
-                                    <button type="button"
-                                            id="dhs-zoom-btn"
-                                            class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-white/20 bg-black/50 backdrop-blur-md flex items-center justify-center text-white/80 hover:text-white hover:scale-110 transition-all cursor-pointer"
-                                            onclick="dhsOpenCurrentLightbox()"
-                                            title="Perbesar Foto Arsip">
-                                        <span class="material-icons text-xs sm:text-sm">fullscreen</span>
-                                    </button>
-                                </div>
+                                {{-- Visual Side: Interactive 3D Magnetic Photo Frame + Desktop Outer-Corner Capsule --}}
+                                <div class="md:col-span-6 {{ $isEven ? 'md:order-1 md:pr-4' : 'md:order-2 md:pl-4' }}">
+                                    <div class="dhs-odyssey-photo-wrap relative mx-auto max-w-[510px]">
+                                        <div class="dhs-odyssey-tilt dhs-lightbox-trigger relative rounded-2xl md:rounded-3xl overflow-hidden aspect-[16/10] bg-dhs-darknavy border border-slate-200/60 md:border-white/80 shadow-md md:shadow-[0_26px_60px_-20px_rgba(15,36,64,0.28)] cursor-pointer"
+                                             data-lightbox-src="{{ $m['image'] }}"
+                                             data-lightbox-caption="{{ $m['year'] }} — {{ $m['title'] }} ({{ $m['hub'] }})">
 
-                                {{-- Bottom Location Bar --}}
-                                <div class="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between text-xs backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10" style="background: rgba(8, 13, 21, 0.85);">
-                                    <div class="flex items-center gap-1.5 min-w-0 pr-1">
-                                        <span class="material-icons text-xs sm:text-sm shrink-0" style="color: #E5C397;">place</span>
-                                        <span id="dhs-photo-hub" class="font-medium text-white text-[0.65rem] sm:text-xs truncate">{{ $timelineStages[0]['hub'] ?? 'Jaringan Hotel Bintang 5 Dunia' }}</span>
-                                    </div>
-                                    <span class="text-[0.6rem] font-mono tracking-wider text-slate-400 shrink-0">HISTORIC ARCHIVE</span>
-                                </div>
-                            </div>
-                        </div>
+                                            <img src="{{ $m['image'] }}"
+                                                 alt="{{ $m['year'] }} — {{ $m['title'] }}"
+                                                 loading="lazy"
+                                                 class="dhs-odyssey-img w-full h-full object-cover" />
 
-                        {{-- Mobile Micro Swipe Hint --}}
-                        <div class="flex sm:hidden items-center justify-center gap-1.5 text-[0.62rem] text-slate-400 mt-2">
-                            <span class="material-icons text-xs" style="color: #E5C397;">swipe</span>
-                            <span>Usap ke samping untuk berganti tahun</span>
-                        </div>
-                    </div>
+                                            {{-- Soft Specular Interactive Light Glare --}}
+                                            <div class="dhs-odyssey-glare" aria-hidden="true"></div>
 
-                    {{-- Right Column: Kinetic Editorial Narrative (lg:col-span-6) --}}
-                    <div class="lg:col-span-6 flex flex-col justify-center">
-                        <div class="space-y-2 lg:space-y-3 max-w-xl">
-                            {{-- Phase Indicator --}}
-                            <div class="flex items-center gap-2">
-                                <span class="text-[0.68rem] sm:text-xs uppercase tracking-[0.2em] font-bold" style="color: #E5C397;" id="dhs-chrono-phase">
-                                    01 / {{ strtoupper($timelineStages[0]['phase'] ?? 'Kemitraan Global Bintang 5') }}
-                                </span>
-                            </div>
+                                            {{-- Subtle Editorial Bottom Gradient --}}
+                                            <div class="absolute inset-0 bg-gradient-to-t from-[#0F2440]/80 via-[#0F2440]/15 to-transparent pointer-events-none"></div>
 
-                            {{-- Rolling Number Year Animation Container --}}
-                            <div class="dhs-rolling-year-container">
-                                <div id="dhs-chrono-year" class="dhs-rolling-year font-serif italic font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-none" style="color: #C5A880;">
-                                    {{ $timelineStages[0]['year'] ?? '2017' }}
-                                </div>
-                            </div>
+                                            {{-- Top-Left Era Badge & Top-Right Zoom Trigger --}}
+                                            <div class="absolute top-3 left-3 right-3 md:top-4 md:left-4 md:right-4 flex items-center justify-between gap-2 pointer-events-none">
+                                                <span class="px-2.5 py-1 md:px-3 rounded-full bg-[#0F2440]/70 backdrop-blur-md border border-white/25 text-white text-[9.5px] md:text-[10px] font-bold uppercase tracking-[0.14em] md:tracking-[0.16em]">
+                                                    {{ $m['badge'] }}
+                                                </span>
+                                                <span class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white flex items-center justify-center opacity-85 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300">
+                                                    <span class="material-icons text-sm md:text-base">zoom_in</span>
+                                                </span>
+                                            </div>
 
-                            {{-- Milestone Title --}}
-                            <h3 class="text-base sm:text-xl lg:text-2xl font-serif font-bold text-white tracking-wide transition-opacity duration-300" id="dhs-chrono-title">
-                                {{ $timelineStages[0]['title'] ?? 'Kemitraan Marriott International' }}
-                            </h3>
-
-                            {{-- Milestone Description --}}
-                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed transition-opacity duration-300" id="dhs-chrono-desc">
-                                {{ $timelineStages[0]['desc'] ?? '' }}
-                            </p>
-
-                            {{-- Editorial Quote Pill --}}
-                            <div class="pl-3 border-l-2 transition-opacity duration-300" style="border-color: #C5A880;" id="dhs-chrono-quote-box">
-                                <p class="text-[0.72rem] sm:text-xs italic text-slate-300 leading-relaxed" id="dhs-chrono-quote">
-                                    "{{ $timelineStages[0]['quote'] ?? 'Membuka akses karir eksklusif ke jaringan hotel bintang 5 global tanpa biaya agen.' }}"
-                                </p>
-                            </div>
-
-                            {{-- Single Metric Card --}}
-                            <div class="pt-0.5 sm:pt-1">
-                                <div class="p-2 sm:p-3 rounded-xl sm:rounded-2xl border border-white/10 flex items-center gap-3 sm:gap-3.5 transition-all" style="background: rgba(255, 255, 255, 0.04);">
-                                    <div class="font-serif text-lg sm:text-2xl font-extrabold shrink-0 tracking-tight" style="color: #E5C397;" id="dhs-stat-val">
-                                        {{ $timelineStages[0]['stat_val'] ?? '5-STAR' }}
-                                    </div>
-                                    <div class="w-px h-7 sm:h-8 bg-white/15 shrink-0"></div>
-                                    <div class="min-w-0">
-                                        <div class="text-[0.62rem] sm:text-[0.65rem] uppercase tracking-wider font-semibold text-slate-400" id="dhs-stat-label">
-                                            {{ $timelineStages[0]['stat_label'] ?? 'Mitra Marriott Group' }}
+                                            {{-- Bottom Location Hub Caption --}}
+                                            <div class="absolute bottom-3 left-3.5 right-3.5 md:bottom-4 md:left-5 md:right-5 flex items-center gap-1.5 md:gap-2 text-white/95 text-[11px] md:text-xs font-medium pointer-events-none">
+                                                <span class="material-icons text-sm text-red-400">place</span>
+                                                <span class="truncate">{{ $m['hub'] }}</span>
+                                            </div>
                                         </div>
-                                        <div class="text-[0.7rem] sm:text-xs font-medium text-white truncate" id="dhs-stat-desc">
-                                            {{ $timelineStages[0]['stat_desc'] ?? 'Jalur karir langsung ke hotel luxury internasional' }}
+
+                                        {{-- Desktop-Only Outer-Corner Floating Frosted Glass Stat Capsule --}}
+                                        <div class="dhs-odyssey-stat-pill hidden md:block {{ $isEven ? 'md:-left-4' : 'md:-right-4' }} -bottom-5">
+                                            <div class="flex items-center gap-3">
+                                                <span class="w-2 h-2 rounded-full bg-red-400 animate-pulse shrink-0"></span>
+                                                <div>
+                                                    <div class="font-serif text-lg sm:text-xl font-bold text-white leading-none"
+                                                         @if($hasAnimCounter) data-odyssey-stat="{{ $m['stat_val'] }}" @endif>
+                                                        {{ $m['stat_val'] }}
+                                                    </div>
+                                                    <div class="text-[10px] uppercase tracking-wider text-white/75 font-semibold mt-1">
+                                                        {{ $m['stat_label'] }}
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            {{-- Bottom: 3-Segment Interactive Milestone Timeline Tabs with Live Progress Bar --}}
-            <div class="pt-2 sm:pt-2.5 border-t border-white/10 shrink-0">
-                <div class="grid grid-cols-3 gap-1.5 sm:gap-3 max-w-4xl lg:max-w-5xl mx-auto w-full">
-                    @foreach($timelineStages as $idx => $m)
-                    <button type="button"
-                            onclick="dhsChronoSelect({{ $idx }})"
-                            id="dhs-tab-{{ $idx }}"
-                            class="dhs-milestone-tab group text-left p-2 sm:p-2.5 lg:p-3 rounded-xl sm:rounded-2xl border transition-all duration-300 cursor-pointer {{ $idx === 0 ? 'active' : '' }}">
-                        <div class="flex items-center justify-between mb-0.5">
-                            <span class="dhs-tab-year font-serif font-bold text-xs sm:text-sm lg:text-base transition-colors">{{ $m['year'] }}</span>
-                            <span class="dhs-tab-badge text-[0.55rem] sm:text-[0.62rem] font-bold tracking-wider uppercase px-1.5 sm:px-2 py-0.5 rounded-full transition-colors hidden sm:inline-block">{{ $m['badge'] }}</span>
-                        </div>
-                        <div class="dhs-tab-title text-[0.65rem] sm:text-xs font-semibold text-slate-300 truncate transition-colors">{{ $m['title'] }}</div>
-                        {{-- Micro Progress Bar for Autoplay --}}
-                        <div class="mt-1 sm:mt-1.5 w-full h-[2px] sm:h-[3px] bg-white/10 rounded-full overflow-hidden">
-                            <div class="dhs-tab-progress h-full w-0 rounded-full transition-all duration-75" style="background: linear-gradient(90deg, #C53030, #E5C397);"></div>
-                        </div>
-                    </button>
+                                {{-- Narrative Story Side: Crisp In-Card Copy on Mobile, Flowing Editorial Chapter on Desktop --}}
+                                <div class="dhs-odyssey-narrative md:col-span-6 {{ $isEven ? 'md:order-2 md:pl-6 text-left' : 'md:order-1 md:pr-6 md:text-right text-left' }}">
+                                    <div class="inline-flex items-center gap-2 mb-2 md:mb-3 {{ !$isEven ? 'md:flex-row-reverse' : '' }}">
+                                        <span class="hidden md:inline-block px-2.5 py-0.5 rounded-md bg-primary/10 text-primary font-mono text-xs font-bold">
+                                            0{{ $idx + 1 }}
+                                        </span>
+                                        <span class="text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] md:tracking-[0.18em] font-bold text-primary">
+                                            {{ $m['phase'] }}
+                                        </span>
+                                    </div>
+
+                                    <div class="hidden md:block font-serif text-4xl sm:text-5xl font-bold text-dhs-darknavy/90 leading-none mb-3 tracking-tight">
+                                        {{ $m['year'] }}
+                                    </div>
+
+                                    <h3 class="text-lg sm:text-2xl md:text-[28px] font-serif font-bold text-dhs-darknavy leading-[1.3] md:leading-[1.28] mb-2.5 md:mb-4">
+                                        {{ $m['title'] }}
+                                    </h3>
+
+                                    <p class="text-[13.5px] sm:text-[15.5px] text-slate-600 leading-[1.72] md:leading-[1.78] mb-3.5 md:mb-5">
+                                        {{ $m['desc'] }}
+                                    </p>
+
+                                    @if(!empty($m['quote']))
+                                        <blockquote class="dhs-odyssey-quote block md:inline-block max-w-lg rounded-xl md:rounded-2xl bg-slate-50/90 md:bg-white/90 border border-slate-200/80 px-3.5 py-2.5 md:px-5 md:py-3.5 shadow-2xs md:shadow-xs text-left">
+                                            <p class="font-serif italic text-xs sm:text-[13.5px] text-dhs-darknavy/85 leading-relaxed">
+                                                <span class="text-primary font-bold mr-1">&ldquo;</span>{{ $m['quote'] }}<span class="text-primary font-bold ml-1">&rdquo;</span>
+                                            </p>
+                                        </blockquote>
+                                    @endif
+                                </div>
+                            </div>
+                        </article>
                     @endforeach
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- ░░ SCOPED FULLSCREEN LUXURY CSS ░░ --}}
     <style>
-        /* Exact 100vh on Desktop */
-        @media (min-width: 1024px) {
-            .dhs-fullscreen-chrono {
-                width: 100%;
-                height: 100vh;
-                min-height: 100vh;
-                max-height: 100vh;
-                padding-top: 5.25rem; /* Exactly 84px for the floating navbar */
-                padding-bottom: 1.25rem;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                position: relative;
-                box-sizing: border-box;
-                scroll-snap-align: start;
-                scroll-margin-top: 0;
-                overflow: hidden;
-            }
-        }
-        /* Fluid Natural Height on Tablet & Mobile */
-        @media (max-width: 1023px) {
-            .dhs-fullscreen-chrono {
-                width: 100%;
-                min-height: 100vh;
-                height: auto !important;
-                display: flex;
-                flex-direction: column;
-                justify-content: space-between;
-                position: relative;
-                padding-top: 5rem;
-                padding-bottom: 2rem;
-                box-sizing: border-box;
-                overflow: visible !important;
-            }
-        }
-
-        /* 3D Parallax Tilt Card Container */
-        .dhs-tilt-perspective {
-            perspective: 1200px;
-        }
-        .dhs-tilt-card {
+        /* Chapter Container & Giant Watermark */
+        .dhs-odyssey-chapter {
             position: relative;
-            width: 100%;
-            aspect-ratio: 16 / 10;
-            max-height: min(320px, 34vh);
-            border-radius: 1.25rem;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7);
-            background: #060B12;
-            transform-style: preserve-3d;
-            transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-            transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+            transition: opacity 0.5s ease;
         }
-        .dhs-tilt-card:hover {
-            box-shadow: 0 25px 60px rgba(197, 168, 128, 0.25);
-        }
-        @media (max-width: 640px) {
-            .dhs-tilt-card {
-                aspect-ratio: 16 / 9;
-                max-height: 205px;
-            }
-            .dhs-rolling-year-container {
-                height: 2.5rem;
-            }
-        }
-        .dhs-photo-kenburns {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            animation: dhsKenBurnsMotion 18s ease-in-out infinite alternate;
-            transition: opacity 0.4s ease-in-out;
-        }
-        @keyframes dhsKenBurnsMotion {
-            0% { transform: scale(1) translate(0, 0); }
-            50% { transform: scale(1.06) translate(-1%, -0.8%); }
-            100% { transform: scale(1.03) translate(0.8%, -1%); }
+        .dhs-odyssey-watermark {
+            position: absolute;
+            top: 50%;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(5.5rem, 13vw, 10.5rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            color: rgba(15, 36, 64, 0.05);
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            will-change: transform;
         }
 
-        /* Specular Glare */
-        .dhs-glare-overlay {
+        /* 3D Magnetic Photo Frame */
+        .dhs-odyssey-photo-wrap {
+            perspective: 1100px;
+        }
+        .dhs-odyssey-tilt {
+            transform-style: preserve-3d;
+            will-change: transform;
+            transition: box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.45s ease;
+        }
+        .dhs-odyssey-tilt:hover {
+            box-shadow: 0 32px 68px -18px rgba(15, 36, 64, 0.36);
+            border-color: rgba(197, 48, 48, 0.35);
+        }
+        .dhs-odyssey-img {
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dhs-odyssey-tilt:hover .dhs-odyssey-img {
+            transform: scale(1.05);
+        }
+        .dhs-odyssey-glare {
             position: absolute;
             inset: 0;
             pointer-events: none;
-            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.18) 0%, transparent 60%);
+            background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.28) 0%, transparent 58%);
             opacity: var(--go, 0);
-            transition: opacity 0.2s ease;
+            transition: opacity 0.35s ease;
             mix-blend-mode: overlay;
-            z-index: 5;
         }
 
-        /* Rolling Year Animation */
-        .dhs-rolling-year-container {
-            overflow: hidden;
-            height: 3.5rem;
-            display: flex;
-            align-items: center;
+        /* Floating Frosted Glass Stat Capsule */
+        .dhs-odyssey-stat-pill {
+            position: absolute;
+            z-index: 20;
+            padding: 11px 18px;
+            border-radius: 18px;
+            background: rgba(15, 36, 64, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 18px 38px -12px rgba(15, 36, 64, 0.48);
+            will-change: transform;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .dhs-rolling-year {
-            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
-        }
-        .dhs-rolling-year.anim-out {
-            transform: translateY(-40px);
-            opacity: 0;
-        }
-        .dhs-rolling-year.anim-in {
-            transform: translateY(40px);
-            opacity: 0;
+        .dhs-odyssey-chapter:hover .dhs-odyssey-stat-pill {
+            border-color: rgba(248, 113, 113, 0.5);
         }
 
-        /* 3 Modern Interactive Milestone Tabs */
-        .dhs-milestone-tab {
-            background: rgba(255, 255, 255, 0.03);
-            border-color: rgba(255, 255, 255, 0.08);
+        .dhs-odyssey-quote {
+            border-left: 3px solid #C53030;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
         }
-        .dhs-milestone-tab .dhs-tab-year {
-            color: #94a3b8;
-        }
-        .dhs-milestone-tab .dhs-tab-badge {
-            background: rgba(255, 255, 255, 0.05);
-            color: #94a3b8;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .dhs-milestone-tab:hover {
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(197, 168, 128, 0.3);
+        .dhs-odyssey-chapter:hover .dhs-odyssey-quote {
             transform: translateY(-2px);
+            box-shadow: 0 12px 28px -12px rgba(15, 36, 64, 0.14);
         }
 
-        /* Active Tab State */
-        .dhs-milestone-tab.active {
-            background: rgba(197, 168, 128, 0.08);
-            border-color: rgba(197, 168, 128, 0.5);
-            box-shadow: 0 4px 20px rgba(197, 168, 128, 0.12);
+        /* Clean Docking Node on Image Frame */
+        .dhs-odyssey-node {
+            cursor: pointer;
+            pointer-events: auto;
         }
-        .dhs-milestone-tab.active .dhs-tab-year {
-            color: #E5C397;
-        }
-        .dhs-milestone-tab.active .dhs-tab-title {
-            color: #ffffff;
-        }
-        .dhs-milestone-tab.active .dhs-tab-badge {
-            background: rgba(197, 168, 128, 0.18);
-            color: #E5C397;
-            border-color: rgba(197, 168, 128, 0.4);
+
+        @media (prefers-reduced-motion: reduce) {
+            .dhs-odyssey-chapter,
+            .dhs-odyssey-narrative,
+            .dhs-odyssey-tilt,
+            .dhs-odyssey-stat-pill {
+                filter: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
         }
     </style>
 
-    {{-- ░░ AMBIENT SHOWCASE CONTROLLER (NO SCROLL-LOCK, NATURAL FLUID FLOW) ░░ --}}
     <script>
-    (function() {
-        const milestones = @json($timelineStages);
-        let currentIndex = 0;
-        let autoplayInterval = null;
-        let isAutoplay = true;
-        let autoplayProgress = 0;
-        const PROGRESS_STEP_MS = 60;
-        const DURATION_MS = 6000;
+    (function () {
+        function initOdysseyStory() {
+            var section = document.getElementById('dhs-odyssey-section');
+            var stage = document.getElementById('dhs-odyssey-stage');
+            var svg = document.getElementById('dhs-odyssey-svg');
+            if (!section || !stage || !svg || section.dataset.odysseyInit === '1') return;
+            section.dataset.odysseyInit = '1';
 
-        function updateView(idx) {
-            currentIndex = idx;
-            const data = milestones[idx];
-            if (!data) return;
+            var ribbonGrad = document.getElementById('dhsOdysseyRibbonGrad');
+            var guidesGroup = document.getElementById('dhs-odyssey-guides');
+            var drawsGroup = document.getElementById('dhs-odyssey-draws');
+            var nodesGroup = document.getElementById('dhs-odyssey-nodes');
+            var cometWrap = document.getElementById('dhs-odyssey-comet');
+            var cometHalo = document.getElementById('dhs-odyssey-comet-halo');
+            var cometCore = document.getElementById('dhs-odyssey-comet-core');
 
-            // Update Photo with cross-fade
-            const img = document.getElementById('dhs-chrono-img');
-            if (img && data.image) {
-                img.style.opacity = '0.2';
-                setTimeout(() => {
-                    img.src = data.image;
-                    img.style.opacity = '1';
-                }, 180);
-            }
+            var chapters = Array.prototype.slice.call(stage.querySelectorAll('.dhs-odyssey-chapter'));
+            if (!chapters.length) return;
 
-            // Update Photo Badges
-            const photoBadge = document.getElementById('dhs-photo-badge');
-            const photoHub = document.getElementById('dhs-photo-hub');
-            if (photoBadge) photoBadge.textContent = data.badge || data.phase.toUpperCase();
-            if (photoHub) photoHub.textContent = data.hub || 'Jaringan Global DHS';
+            var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var bridges = [];
+            var hoveredIdx = -1;
+            var rafRunning = false;
 
-            // Rolling Year Digits Animation
-            const yearEl = document.getElementById('dhs-chrono-year');
-            if (yearEl) {
-                yearEl.classList.add('anim-out');
-                setTimeout(() => {
-                    yearEl.textContent = data.year;
-                    yearEl.classList.remove('anim-out');
-                    yearEl.classList.add('anim-in');
-                    void yearEl.offsetWidth; // trigger reflow
-                    yearEl.classList.remove('anim-in');
-                }, 180);
-            }
-
-            // Update Narrative Texts with soft fade
-            const phase = document.getElementById('dhs-chrono-phase');
-            const title = document.getElementById('dhs-chrono-title');
-            const desc = document.getElementById('dhs-chrono-desc');
-            const quote = document.getElementById('dhs-chrono-quote');
-            const quoteBox = document.getElementById('dhs-chrono-quote-box');
-            const counter = document.getElementById('dhs-counter-label');
-
-            if (phase) phase.textContent = String(idx + 1).padStart(2, '0') + ' / ' + (data.phase || '').toUpperCase();
-            if (title) {
-                title.style.opacity = '0.3';
-                setTimeout(() => { title.textContent = data.title; title.style.opacity = '1'; }, 180);
-            }
-            if (desc) {
-                desc.style.opacity = '0.3';
-                setTimeout(() => { desc.textContent = data.desc; desc.style.opacity = '1'; }, 180);
-            }
-            if (quote && quoteBox) {
-                quoteBox.style.opacity = '0.3';
-                setTimeout(() => {
-                    quote.textContent = '"' + (data.quote || 'Komitmen pendidikan hospitality kelas dunia.') + '"';
-                    quoteBox.style.opacity = '1';
-                }, 180);
-            }
-            if (counter) counter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(milestones.length).padStart(2, '0');
-
-            // Update Metric Box
-            const statVal = document.getElementById('dhs-stat-val');
-            const statLabel = document.getElementById('dhs-stat-label');
-            const statDesc = document.getElementById('dhs-stat-desc');
-            if (statVal) statVal.textContent = data.stat_val || data.year;
-            if (statLabel) statLabel.textContent = data.stat_label || 'Pencapaian';
-            if (statDesc) statDesc.textContent = data.stat_desc || data.highlight || '';
-
-            // Update Tabs Active State
-            milestones.forEach((_, i) => {
-                const tab = document.getElementById('dhs-tab-' + i);
-                if (tab) {
-                    tab.classList.toggle('active', i === idx);
-                    const prog = tab.querySelector('.dhs-tab-progress');
-                    if (prog && i !== idx) prog.style.width = '0%';
+            // Transform-immune layout box relative to stage
+            function getRelativeBox(el, root) {
+                var x = 0;
+                var y = 0;
+                var cur = el;
+                while (cur && cur !== root && cur !== document.body) {
+                    x += cur.offsetLeft || 0;
+                    y += cur.offsetTop || 0;
+                    cur = cur.offsetParent;
                 }
-            });
-        }
-
-        window.dhsChronoSelect = function(idx) {
-            updateView(idx);
-            autoplayProgress = 0;
-            if (isAutoplay) {
-                resetAndStartAutoplay();
+                return {
+                    left: x,
+                    top: y,
+                    width: el.offsetWidth || 0,
+                    height: el.offsetHeight || 0
+                };
             }
-        };
 
-        window.dhsChronoNav = function(dir) {
-            let next = (currentIndex + dir + milestones.length) % milestones.length;
-            dhsChronoSelect(next);
-        };
+            function scrollToChapter(idx) {
+                var ch = chapters[idx];
+                if (!ch) return;
+                var rect = ch.getBoundingClientRect();
+                var targetTop = window.scrollY + rect.top - (window.innerHeight * 0.24);
+                window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+            }
 
-        // ── AUTOPLAY ENGINE WITH MICRO-PROGRESS BAR ──
-        function resetAndStartAutoplay() {
-            stopAutoplay();
-            isAutoplay = true;
-            autoplayProgress = 0;
+            function makeDockNode(x, y, chapterIdx) {
+                var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'dhs-odyssey-node');
 
-            autoplayInterval = setInterval(() => {
-                autoplayProgress += (PROGRESS_STEP_MS / DURATION_MS) * 100;
-                const activeProg = document.querySelector('#dhs-tab-' + currentIndex + ' .dhs-tab-progress');
-                if (activeProg) {
-                    activeProg.style.width = Math.min(100, autoplayProgress) + '%';
+                var outer = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                outer.setAttribute('cx', x.toFixed(1));
+                outer.setAttribute('cy', y.toFixed(1));
+                outer.setAttribute('r', '5.5');
+                outer.setAttribute('fill', '#FFFFFF');
+                outer.setAttribute('stroke', '#CBD5E1');
+                outer.setAttribute('stroke-width', '2.5');
+
+                g.appendChild(outer);
+                g.addEventListener('click', function () {
+                    scrollToChapter(chapterIdx);
+                });
+                nodesGroup.appendChild(g);
+                return outer;
+            }
+
+            // 1. Build clean solid S-curve connectors directly from Gambar 1 -> Gambar 2 -> Gambar 3
+            function buildCurveGeometry() {
+                var w = stage.clientWidth || 1000;
+                var h = stage.offsetHeight || 900;
+                var isDesktop = window.innerWidth >= 768;
+                svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+                if (ribbonGrad) {
+                    ribbonGrad.setAttribute('x2', String(w));
+                    ribbonGrad.setAttribute('y2', String(h));
                 }
 
-                if (autoplayProgress >= 100) {
-                    autoplayProgress = 0;
-                    let next = (currentIndex + 1) % milestones.length;
-                    dhsChronoSelect(next);
+                var prevProgress = bridges.map(function (b) { return b.smoothP; });
+                bridges = [];
+                guidesGroup.innerHTML = '';
+                drawsGroup.innerHTML = '';
+                nodesGroup.innerHTML = '';
+
+                // On mobile (< 768px), Opsi 2B Classic Left Timeline Rail is active — skip SVG curve drawing
+                if (!isDesktop) {
+                    if (cometWrap) cometWrap.style.opacity = '0';
+                    return;
                 }
-            }, PROGRESS_STEP_MS);
-        }
 
-        function stopAutoplay() {
-            if (autoplayInterval) {
-                clearInterval(autoplayInterval);
-                autoplayInterval = null;
-            }
-            const activeProg = document.querySelector('#dhs-tab-' + currentIndex + ' .dhs-tab-progress');
-            if (activeProg && !isAutoplay) {
-                activeProg.style.width = '0%';
-            }
-        }
+                for (var i = 0; i < chapters.length - 1; i++) {
+                    var chA = chapters[i];
+                    var chB = chapters[i + 1];
+                    var photoA = chA.querySelector('.dhs-odyssey-tilt');
+                    var photoB = chB.querySelector('.dhs-odyssey-tilt');
+                    if (!photoA || !photoB) continue;
 
-        // 3D Parallax Tilt Card Implementation
-        function initTilt() {
-            const card = document.getElementById('dhs-tilt-card');
-            if (!card) return;
+                    var boxA = getRelativeBox(photoA, stage);
+                    var boxB = getRelativeBox(photoB, stage);
+                    var rowA = getRelativeBox(chA, stage);
+                    var rowB = getRelativeBox(chB, stage);
 
-            card.addEventListener('mousemove', function(e) {
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                const cx = rect.width / 2;
-                const cy = rect.height / 2;
-                
-                const rx = ((y - cy) / cy) * -6;
-                const ry = ((x - cx) / cx) * 6;
-                
-                card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
-                card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
-                card.style.setProperty('--gx', ((x / rect.width) * 100).toFixed(1) + '%');
-                card.style.setProperty('--gy', ((y / rect.height) * 100).toFixed(1) + '%');
-                card.style.setProperty('--go', '1');
-            });
+                    var x0, y0, x1, y1, d;
+                    if (isDesktop) {
+                        // Bottom-center of Gambar i -> graceful wide S-curve across open valley -> Top-center of Gambar i+1
+                        x0 = boxA.left + boxA.width * 0.5;
+                        y0 = boxA.top + boxA.height;
+                        x1 = boxB.left + boxB.width * 0.5;
+                        y1 = boxB.top;
 
-            card.addEventListener('mouseleave', function() {
-                card.style.setProperty('--rx', '0deg');
-                card.style.setProperty('--ry', '0deg');
-                card.style.setProperty('--go', '0');
-            });
-        }
+                        var valleyTop = Math.max(y0 + 24, rowA.top + rowA.height + 8);
+                        var valleyBot = Math.min(y1 - 24, rowB.top - 8);
+                        var midY = valleyBot > valleyTop ? (valleyTop + valleyBot) * 0.5 : (y0 + y1) * 0.5;
 
-        // Lightbox Zoom Handler
-        window.dhsOpenCurrentLightbox = function() {
-            const cur = milestones[currentIndex];
-            if (!cur) return;
-            const src = cur.image || '/image/hotel_lobby.jpg';
-            const caption = cur.year + ' — ' + cur.title + ' (' + (cur.hub || 'Denpasar Hotel School') + ')';
-            
-            const modal = document.getElementById('dhs-lightbox-modal');
-            const img = document.getElementById('dhs-lightbox-img');
-            const cap = document.getElementById('dhs-lightbox-caption');
-            if (modal && img) {
-                img.src = src;
-                if (cap) cap.textContent = caption;
-                modal.classList.add('active');
-                modal.setAttribute('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
-            }
-        };
-
-        // Keyboard Navigation (Arrow Left / Right)
-        window.addEventListener('keydown', function(e) {
-            const section = document.getElementById('fullscreen-chrono-section');
-            if (!section) return;
-            const rect = section.getBoundingClientRect();
-            if (rect.top <= window.innerHeight && rect.bottom >= 0) {
-                if (e.key === 'ArrowLeft') dhsChronoNav(-1);
-                if (e.key === 'ArrowRight') dhsChronoNav(1);
-            }
-        });
-
-        // Hover to Pause / Resume Autoplay
-        function initHoverPause() {
-            const section = document.getElementById('fullscreen-chrono-section');
-            if (!section) return;
-
-            section.addEventListener('mouseenter', function() {
-                if (isAutoplay && autoplayInterval) {
-                    clearInterval(autoplayInterval);
-                    autoplayInterval = null;
-                }
-            });
-
-            section.addEventListener('mouseleave', function() {
-                if (isAutoplay && !autoplayInterval) {
-                    resetAndStartAutoplay();
-                }
-            });
-        }
-
-        // Auto-alignment helper to lock exactly 1 full screen when user scrolls near
-        let isSnapping = false;
-        function initAutoAlign() {
-            const section = document.getElementById('fullscreen-chrono-section');
-            if (!section) return;
-
-            let snapTimer = null;
-            window.addEventListener('scroll', function() {
-                if (window.innerWidth < 1024 || isSnapping) return;
-                const rect = section.getBoundingClientRect();
-                const viewportH = window.innerHeight;
-
-                // When section covers between 35% and 85% of viewport
-                if (rect.top > -viewportH * 0.35 && rect.top < viewportH * 0.55 && Math.abs(rect.top) > 25) {
-                    if (snapTimer) clearTimeout(snapTimer);
-                    snapTimer = setTimeout(function() {
-                        const r = section.getBoundingClientRect();
-                        if (r.top > -viewportH * 0.4 && r.top < viewportH * 0.55 && Math.abs(r.top) > 20) {
-                            isSnapping = true;
-                            window.scrollTo({
-                                top: section.offsetTop,
-                                behavior: 'smooth'
-                            });
-                            setTimeout(function() { isSnapping = false; }, 750);
-                        }
-                    }, 220);
-                }
-            }, { passive: true });
-        }
-
-        // Touch Swipe Navigation for Mobile / Tablet
-        function initTouchSwipe() {
-            const section = document.getElementById('fullscreen-chrono-section');
-            if (!section) return;
-
-            let touchStartX = 0;
-            let touchStartY = 0;
-
-            section.addEventListener('touchstart', function(e) {
-                if (e.touches && e.touches.length === 1) {
-                    touchStartX = e.touches[0].clientX;
-                    touchStartY = e.touches[0].clientY;
-                }
-            }, { passive: true });
-
-            section.addEventListener('touchend', function(e) {
-                if (!touchStartX) return;
-                const endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : touchStartX;
-                const endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : touchStartY;
-                const deltaX = touchStartX - endX;
-                const deltaY = touchStartY - endY;
-                touchStartX = 0;
-                touchStartY = 0;
-
-                // Horizontal swipe (deltaX > deltaY) with at least 45px threshold
-                if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-                    if (deltaX > 0) {
-                        dhsChronoNav(1);
+                        d = 'M ' + x0.toFixed(1) + ' ' + y0.toFixed(1)
+                          + ' C ' + x0.toFixed(1) + ' ' + midY.toFixed(1) + ', '
+                                  + x1.toFixed(1) + ' ' + midY.toFixed(1) + ', '
+                                  + x1.toFixed(1) + ' ' + y1.toFixed(1);
                     } else {
-                        dhsChronoNav(-1);
+                        // Mobile: left-side of Gambar i -> clean curve along left margin -> left-side of Gambar i+1
+                        x0 = boxA.left;
+                        y0 = boxA.top + boxA.height * 0.84;
+                        x1 = boxB.left;
+                        y1 = boxB.top + boxB.height * 0.16;
+                        var gutterX = 8;
+
+                        d = 'M ' + x0.toFixed(1) + ' ' + y0.toFixed(1)
+                          + ' C ' + gutterX.toFixed(1) + ' ' + (y0 + 34).toFixed(1) + ', '
+                                  + gutterX.toFixed(1) + ' ' + (y1 - 34).toFixed(1) + ', '
+                                  + x1.toFixed(1) + ' ' + y1.toFixed(1);
+                    }
+
+                    // Clean solid guide path (no pattern / no dashes)
+                    var guide = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    guide.setAttribute('d', d);
+                    guide.setAttribute('fill', 'none');
+                    guide.setAttribute('stroke', 'rgba(15, 36, 64, 0.13)');
+                    guide.setAttribute('stroke-width', '2');
+                    guide.setAttribute('stroke-linecap', 'round');
+                    guidesGroup.appendChild(guide);
+
+                    // Clean solid drawn progress path (no pattern / no corak)
+                    var draw = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    draw.setAttribute('d', d);
+                    draw.setAttribute('fill', 'none');
+                    draw.setAttribute('stroke', 'url(#dhsOdysseyRibbonGrad)');
+                    draw.setAttribute('stroke-width', '3');
+                    draw.setAttribute('stroke-linecap', 'round');
+                    drawsGroup.appendChild(draw);
+
+                    var len = draw.getTotalLength() || 1;
+                    draw.style.strokeDasharray = len.toFixed(1);
+                    var initP = prefersReduced ? 1 : (typeof prevProgress[i] === 'number' ? prevProgress[i] : 0);
+                    draw.style.strokeDashoffset = (len * (1 - initP)).toFixed(1);
+
+                    var startDot = makeDockNode(x0, y0, i);
+                    var endDot = makeDockNode(x1, y1, i + 1);
+
+                    bridges.push({
+                        draw: draw,
+                        len: len,
+                        y0: y0,
+                        y1: y1,
+                        startDot: startDot,
+                        endDot: endDot,
+                        targetP: initP,
+                        smoothP: initP
+                    });
+                }
+            }
+
+            function computeTargetProgress() {
+                var rect = stage.getBoundingClientRect();
+                var vh = window.innerHeight || 800;
+                // Story reading horizon inside stage coordinates
+                var triggerY = vh * 0.62 - rect.top;
+
+                bridges.forEach(function (b) {
+                    var midB = (b.y0 + b.y1) * 0.5;
+                    var span = Math.max(280, (b.y1 - b.y0) * 1.55);
+                    var raw = (triggerY - (midB - span * 0.5)) / span;
+                    b.targetP = Math.max(0, Math.min(1, raw));
+                });
+            }
+
+            // Optional stat number gentle roll-up when first illuminated
+            function triggerStatRoll(ch) {
+                var statEl = ch.querySelector('[data-odyssey-stat]');
+                if (!statEl || statEl.dataset.rolled === '1') return;
+                statEl.dataset.rolled = '1';
+                var raw = statEl.getAttribute('data-odyssey-stat') || '';
+                var digits = parseInt(raw.replace(/[^0-9]/g, ''), 10);
+                if (!digits || digits < 100) return;
+                var suffix = raw.replace(/[0-9.,]/g, '');
+                var startT = null;
+                var dur = 1300;
+                function stepNum(ts) {
+                    if (!startT) startT = ts;
+                    var p = Math.min(1, (ts - startT) / dur);
+                    var ease = 1 - Math.pow(1 - p, 3);
+                    statEl.textContent = Math.round(digits * ease).toLocaleString('id-ID') + suffix;
+                    if (p < 1) window.requestAnimationFrame(stepNum);
+                    else statEl.textContent = raw;
+                }
+                window.requestAnimationFrame(stepNum);
+            }
+
+            // 2. Ultra-Soft 60fps Interpolated Render Loop
+            function renderFrame() {
+                var stillMoving = false;
+                var activeTip = null;
+
+                bridges.forEach(function (b) {
+                    b.smoothP += (b.targetP - b.smoothP) * 0.065;
+                    if (Math.abs(b.targetP - b.smoothP) > 0.0005) {
+                        stillMoving = true;
+                    }
+
+                    var offset = b.len * (1 - b.smoothP);
+                    b.draw.style.strokeDashoffset = offset.toFixed(1);
+
+                    b.startDot.setAttribute('stroke', b.smoothP > 0.02 ? '#0F2440' : '#CBD5E1');
+                    b.endDot.setAttribute('stroke', b.smoothP > 0.96 ? '#C53030' : '#CBD5E1');
+
+                    if (b.smoothP > 0.015 && b.smoothP < 0.992) {
+                        activeTip = b.draw.getPointAtLength(b.len * b.smoothP);
+                    }
+                });
+
+                if (cometWrap) {
+                    if (activeTip) {
+                        var cx = activeTip.x.toFixed(1);
+                        var cy = activeTip.y.toFixed(1);
+                        cometHalo.setAttribute('cx', cx);
+                        cometHalo.setAttribute('cy', cy);
+                        cometCore.setAttribute('cx', cx);
+                        cometCore.setAttribute('cy', cy);
+                        cometWrap.style.opacity = '1';
+                    } else {
+                        cometWrap.style.opacity = '0';
                     }
                 }
+
+                var vh = window.innerHeight || 800;
+                var isDesktop = window.innerWidth >= 768;
+
+                chapters.forEach(function (ch, i) {
+                    var wm = ch.querySelector('.dhs-odyssey-watermark');
+                    var statPill = ch.querySelector('.dhs-odyssey-stat-pill');
+                    var narrative = ch.querySelector('.dhs-odyssey-narrative');
+
+                    // Mobile (< 768px, Opsi 2B): keep 100% crisp opacity & zero blur so timeline cards read cleanly
+                    if (!isDesktop) {
+                        ch.style.opacity = '1';
+                        if (narrative) {
+                            narrative.style.filter = 'none';
+                            narrative.style.transform = 'none';
+                        }
+                        if (statPill) statPill.style.transform = '';
+                        return;
+                    }
+
+                    var rect = ch.getBoundingClientRect();
+                    var centerDist = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+                    var closeness = Math.max(0, 1 - Math.abs(centerDist) * 1.65);
+
+                    var isHovered = (hoveredIdx === i);
+                    var baseFocus = centerDist < 0
+                        ? Math.max(0.78, closeness)
+                        : Math.max(0.34, Math.min(1, 0.3 + closeness * 0.88));
+                    var focus = isHovered ? 1 : baseFocus;
+
+                    if (focus > 0.72) triggerStatRoll(ch);
+
+                    ch.style.opacity = focus.toFixed(3);
+
+                    if (wm) {
+                        var wmShift = centerDist * -68;
+                        wm.style.transform = 'translate3d(0, calc(-50% + ' + wmShift.toFixed(1) + 'px), 0)';
+                    }
+
+                    if (narrative) {
+                        var blurPx = isHovered ? 0 : Math.max(0, (1 - focus) * 2.6);
+                        var liftY = isHovered ? 0 : ((1 - focus) * 20);
+                        narrative.style.filter = blurPx > 0.08 ? ('blur(' + blurPx.toFixed(2) + 'px)') : 'none';
+                        narrative.style.transform = 'translate3d(0, ' + liftY.toFixed(1) + 'px, 0)';
+                    }
+
+                    if (statPill) {
+                        var pillY = centerDist * -26;
+                        statPill.style.transform = 'translate3d(0, ' + pillY.toFixed(1) + 'px, 0)';
+                    }
+                });
+
+                if (stillMoving || hoveredIdx !== -1) {
+                    window.requestAnimationFrame(renderFrame);
+                } else {
+                    rafRunning = false;
+                }
+            }
+
+            function wakeLoop() {
+                computeTargetProgress();
+                if (!rafRunning && !prefersReduced) {
+                    rafRunning = true;
+                    window.requestAnimationFrame(renderFrame);
+                }
+            }
+
+            // 3. Interactive Hover Focus & 3D Magnetic Photo Tilt
+            chapters.forEach(function (ch, idx) {
+                ch.addEventListener('mouseenter', function () {
+                    hoveredIdx = idx;
+                    wakeLoop();
+                });
+                ch.addEventListener('mouseleave', function () {
+                    hoveredIdx = -1;
+                    wakeLoop();
+                });
+
+                var tilt = ch.querySelector('.dhs-odyssey-tilt');
+                if (tilt && !prefersReduced) {
+                    tilt.addEventListener('mousemove', function (e) {
+                        if (window.innerWidth < 768) return;
+                        var r = tilt.getBoundingClientRect();
+                        var x = e.clientX - r.left;
+                        var y = e.clientY - r.top;
+                        var rx = ((y - r.height * 0.5) / (r.height * 0.5)) * -4.2;
+                        var ry = ((x - r.width * 0.5) / (r.width * 0.5)) * 4.2;
+                        tilt.style.transform = 'perspective(1100px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) scale(1.012)';
+                        tilt.style.setProperty('--gx', ((x / r.width) * 100).toFixed(1) + '%');
+                        tilt.style.setProperty('--gy', ((y / r.height) * 100).toFixed(1) + '%');
+                        tilt.style.setProperty('--go', '1');
+                    });
+                    tilt.addEventListener('mouseleave', function () {
+                        tilt.style.transform = '';
+                        tilt.style.setProperty('--go', '0');
+                        wakeLoop();
+                    });
+                }
+            });
+
+            buildCurveGeometry();
+            computeTargetProgress();
+            bridges.forEach(function (b) { b.smoothP = b.targetP; });
+            if (!prefersReduced) {
+                renderFrame();
+            }
+
+            window.addEventListener('scroll', wakeLoop, { passive: true });
+            var resTimer = null;
+            window.addEventListener('resize', function () {
+                clearTimeout(resTimer);
+                resTimer = setTimeout(function () {
+                    buildCurveGeometry();
+                    wakeLoop();
+                }, 140);
             }, { passive: true });
+            window.addEventListener('load', function () {
+                buildCurveGeometry();
+                wakeLoop();
+            });
         }
 
-        // Initialize on DOM Ready
-        document.addEventListener('DOMContentLoaded', function() {
-            updateView(0);
-            initTilt();
-            initHoverPause();
-            initAutoAlign();
-            initTouchSwipe();
-            resetAndStartAutoplay();
-        });
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initOdysseyStory);
+        } else {
+            initOdysseyStory();
+        }
     })();
     </script>
 
 
     <!-- Pesan Direktur Section -->
-    <section class="bg-white py-20 md:py-24 px-5 md:px-16 max-w-[1280px] mx-auto border-t border-black/5">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 items-center">
-            <div class="md:col-span-1" data-reveal="fade-right">
-                <img class="w-full h-auto object-cover border border-black/10" alt="{{ $leaderTeam[0]['name'] ?? 'Direktur DHS' }}"
-                    src="{{ $directorPhoto }}">
+    <section class="bg-white py-14 sm:py-20 md:py-24 px-5 md:px-16 overflow-hidden border-t border-slate-100">
+        <div class="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-7 sm:gap-10 md:gap-12 items-center">
+            <div class="dhs-parallax-layer md:col-span-1" data-parallax="18">
+                <div class="relative rounded-2xl overflow-hidden shadow-xl border border-slate-200/80 aspect-[4/3] md:aspect-auto max-h-[300px] sm:max-h-[360px] md:max-h-none" data-reveal="fade-up">
+                    <img class="dhs-img-parallax w-full h-full md:h-auto object-cover" data-img-parallax="24" alt="{{ $leaderTeam[0]['name'] ?? 'Direktur DHS' }}"
+                        src="{{ $directorPhoto }}">
+                </div>
             </div>
-            <div class="md:col-span-2 text-text-light" data-reveal="fade-left" data-delay="200">
-                <span class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-primary mb-4 block">
-                    <span data-id="KATA SAMBUTAN" data-en="WELCOME MESSAGE">KATA SAMBUTAN</span>
-                </span>
-                <h2 class="text-[32px] font-semibold font-serif mb-6"><span data-id="Pesan Direktur" data-en="Director's Message">Pesan Direktur</span></h2>
-                <div class="text-base text-muted-light leading-relaxed space-y-4">
-                    @if($directorP1)
-                    <p><span data-id="{{ $directorP1 }}" data-en="{{ $directorP1 }}">{{ $directorP1 }}</span></p>
-                    @endif
-                    @if($directorP2)
-                    <p><span data-id="{{ $directorP2 }}" data-en="{{ $directorP2 }}">{{ $directorP2 }}</span></p>
-                    @endif
-                    <p class="font-bold text-primary pt-4">Salam Excellent!<br>— {{ $leaderTeam[0]['name'] ?? 'Direktur DHS' }} (<span data-id="Direktur" data-en="Director">Direktur</span>)</p>
+            <div class="dhs-parallax-layer md:col-span-2" data-parallax="-14">
+                <div class="text-text-light" data-reveal="fade-up" data-delay="140">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0F2440]/[0.05] border border-[#0F2440]/10 mb-4 sm:mb-5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                        <span class="text-[0.68rem] uppercase tracking-[0.16em] font-semibold text-dhs-darknavy leading-none" data-id="{{ $directorLabel }}" data-en="WELCOME MESSAGE">{{ $directorLabel }}</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-[36px] font-semibold font-serif text-dhs-darknavy mb-4 sm:mb-6"><span data-id="{{ $directorTitle }}" data-en="Director's Message">{{ $directorTitle }}</span></h2>
+                    <div class="text-[15px] sm:text-base text-muted-light leading-relaxed space-y-4">
+                        @if($directorP1)
+                        <p><span data-id="{{ $directorP1 }}" data-en="{{ $directorP1 }}">{{ $directorP1 }}</span></p>
+                        @endif
+                        @if($directorP2)
+                        <p><span data-id="{{ $directorP2 }}" data-en="{{ $directorP2 }}">{{ $directorP2 }}</span></p>
+                        @endif
+                        <p class="font-bold text-primary pt-4 border-t border-slate-200/80">Salam Excellent!<br><span class="text-dhs-darknavy">— {{ $leaderTeam[0]['name'] ?? 'Direktur DHS' }} (<span data-id="Direktur" data-en="Director">Direktur</span>)</span></p>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Tim Kepemimpinan -->
-    <section class="bg-white py-20 md:py-24">
+    <section class="bg-white py-14 sm:py-20 md:py-24 border-t border-slate-100">
         <div class="px-5 md:px-16 max-w-[1280px] mx-auto">
-            <div class="text-center mb-16" data-reveal="fade-up">
-                <span class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-primary mb-4 block">
+            <div class="text-center mb-9 sm:mb-14" data-reveal="fade-up">
+                <span class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-primary mb-3 sm:mb-4 block">
                     <span data-id="Orang-Orang di Balik DHS" data-en="The People Behind DHS">Orang-Orang di Balik DHS</span>
                 </span>
-                <h2 class="text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-text-light">
+                <h2 class="text-[28px] sm:text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-dhs-darknavy">
                     <span data-id="Tim Kepemimpinan" data-en="Leadership Team">Tim Kepemimpinan</span>
                 </h2>
             </div>
@@ -921,8 +1006,8 @@
                 $count = count($leaderTeam);
                 $gridClass = match(true) {
                     $count === 1 => 'grid grid-cols-1 justify-items-center',
-                    $count === 2 => 'grid grid-cols-1 md:grid-cols-2 gap-8 max-w-2xl mx-auto',
-                    default      => 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8',
+                    $count === 2 => 'grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-2xl mx-auto',
+                    default      => 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8',
                 };
             @endphp
 
@@ -934,93 +1019,99 @@
                     $mBio   = $member['bio']   ?? '';
                     $mPhoto = !empty($member['photo']) ? $member['photo'] : $directorPhoto;
                 @endphp
-                <div class="group text-center {{ $count === 1 ? 'mx-auto max-w-xs' : '' }}" data-reveal="zoom-in" data-delay="{{ $i * 100 }}">
-                    <div class="relative overflow-hidden mb-6 aspect-square max-w-[280px] mx-auto">
+                <div class="group text-center bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-400 {{ $count === 1 ? 'mx-auto max-w-sm w-full' : '' }}" data-reveal="zoom-in" data-delay="{{ $i * 100 }}">
+                    <div class="relative overflow-hidden rounded-xl mb-4 sm:mb-6 aspect-square max-w-[210px] sm:max-w-[280px] mx-auto border border-slate-100">
                         <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                             alt="{{ $mName }}"
                             src="{{ $mPhoto }}">
                     </div>
-                    <h3 class="text-[20px] font-semibold font-serif text-text-light mb-1">{{ $mName }}</h3>
-                    <p class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-primary mb-3"><span data-id="{{ $mTitle }}" data-en="{{ $mTitle }}">{{ $mTitle }}</span></p>
-                    <p class="text-sm text-muted-light leading-relaxed"><span data-id="{{ $mBio }}" data-en="{{ $mBio }}">{{ $mBio }}</span></p>
+                    <h3 class="text-lg sm:text-[20px] font-semibold font-serif text-dhs-darknavy mb-1">{{ $mName }}</h3>
+                    <p class="text-[0.68rem] sm:text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-primary mb-2.5 sm:mb-3"><span data-id="{{ $mTitle }}" data-en="{{ $mTitle }}">{{ $mTitle }}</span></p>
+                    <p class="text-[13.5px] sm:text-sm text-muted-light leading-relaxed"><span data-id="{{ $mBio }}" data-en="{{ $mBio }}">{{ $mBio }}</span></p>
                 </div>
                 @endforeach
             </div>
         </div>
     </section>
 
-    <!-- Partnership & Mitra Section -->
-    <section class="py-12 md:py-16 bg-white/50 border-t border-b border-black/5 overflow-hidden">
-        <div class="max-w-[1280px] mx-auto px-5 md:px-16 text-center mb-10">
-            <span class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-primary mb-4 block">
-                <span data-id="Kemitraan &amp; Jaringan Global" data-en="Partnership &amp; Global Network">Kemitraan &amp; Jaringan Global</span>
-            </span>
-            <h2 class="text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-text-light mb-6" data-reveal="fade-up">
-                <span data-id="Partnership Program" data-en="Partnership Program">Partnership Program</span>
-            </h2>
-            <p class="text-base text-muted-light max-w-3xl mx-auto leading-relaxed" data-reveal="fade-up" data-delay="100">
-                <span data-id="DHS berkomitmen penuh untuk mengintegrasikan pendidikan vokasi dengan dunia industri global. Program ini menjamin penempatan magang internasional (OJT) berkualitas dan penyaluran kerja langsung di hotel bintang 4 &amp; 5 serta kapal pesiar mewah tanpa potongan agen fee (Zero Agent Fee)." data-en="DHS is fully committed to integrating vocational education with the global industry. This program guarantees high-quality international internship (OJT) placement and direct recruitment in 4 &amp; 5-star hotels and luxury cruise lines with absolutely zero agent fees.">DHS berkomitmen penuh untuk mengintegrasikan pendidikan vokasi dengan dunia industri global. Program ini menjamin penempatan magang internasional (OJT) berkualitas dan penyaluran kerja langsung di hotel bintang 4 &amp; 5 serta kapal pesiar mewah tanpa potongan agen fee (Zero Agent Fee).</span>
-            </p>
-        </div>
+    <!-- Partnership & Mitra Section — Architectural Sheet + Frosted Glass (Synced with Beranda) -->
+    @php
+        $renderCard = function($item) {
+            $name = e(is_array($item) ? ($item['name'] ?? '') : ($item->name ?? ''));
+            $logo = is_array($item) ? ($item['logo_url'] ?? '') : ($item->logo_url ?? '');
+            $type = is_array($item) ? ($item['partner_group'] ?? '') : ($item->partner_group ?? '');
+            $typeLabel = $type === 'partnership' ? 'Mitra Internasional' : 'Mitra Industri';
 
-        @php
-            $renderCard = function($item) {
-                $name = e(is_array($item) ? ($item['name'] ?? '') : ($item->name ?? ''));
-                $logo = is_array($item) ? ($item['logo_url'] ?? '') : ($item->logo_url ?? '');
-
-                $out = '<div class="bg-white border border-black/10 hover:border-primary/30 hover:shadow-md transition-all duration-300 flex flex-col items-center justify-center w-48 h-32 p-4 cursor-default select-none shrink-0 rounded-lg gap-3">';
-
-                // Logo area
-                $out .= '<div class="flex items-center justify-center w-full h-16 flex-shrink-0">';
-                if (!empty($logo)) {
-                    $out .= '<img src="' . e($logo) . '" alt="' . $name . '" class="max-w-full max-h-full object-contain" loading="lazy">';
-                } else {
-                    $out .= '<div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center"><span class="material-icons text-slate-400 text-2xl">business</span></div>';
+            $out = '<div class="dhs-glass-card bg-white/[0.07] hover:bg-white/[0.13] backdrop-blur-md border border-white/15 hover:border-white/35 shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)] hover:-translate-y-1.5 transition-all duration-400 flex flex-col items-center justify-between w-44 h-32 sm:w-56 sm:h-40 p-3 sm:p-3.5 cursor-pointer select-none shrink-0 rounded-2xl gap-2 sm:gap-2.5 group relative overflow-hidden">';
+            $out .= '<div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400"></div>';
+            $out .= '<div class="flex items-center justify-center w-full h-14 sm:h-20 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white/95 shadow-xs flex-shrink-0 transition-transform duration-400 group-hover:scale-[1.03]">';
+            if (!empty($logo)) {
+                $out .= '<img src="' . e($logo) . '" alt="' . $name . '" class="max-w-full max-h-full object-contain transition-all duration-400" loading="lazy">';
+            } else {
+                $out .= '<div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-slate-100 flex items-center justify-center"><span class="material-icons text-slate-400 text-xl sm:text-2xl">business</span></div>';
+            }
+            $out .= '</div>';
+            $out .= '<div class="text-center w-full pt-0.5">';
+            $out .= '<div class="font-sans text-[0.7rem] sm:text-[0.74rem] font-bold tracking-wide text-white line-clamp-1 leading-tight group-hover:text-red-300 transition-colors">' . $name . '</div>';
+            $out .= '<span class="text-[0.58rem] sm:text-[0.6rem] text-white/65 uppercase tracking-wider block mt-0.5">' . $typeLabel . '</span>';
+            $out .= '</div>';
+            $out .= '</div>';
+            return $out;
+        };
+        $marqueeItems = function($items) use ($renderCard) {
+            $out = '';
+            for ($i = 0; $i < 3; $i++) {
+                foreach ($items as $item) {
+                    $out .= $renderCard($item);
                 }
-                $out .= '</div>';
+            }
+            return $out;
+        };
+        $mitraIndustri = ($partners ?? collect())->filter(fn($p) => $p->partner_group === 'mitra_industri')->values();
+        $partnershipItems = ($partners ?? collect())->filter(fn($p) => $p->partner_group === 'partnership')->values();
+    @endphp
 
-                // Text area below logo
-                $out .= '<div class="text-center w-full pt-2 border-t border-slate-100">';
-                $out .= '<div class="font-sans text-[0.7rem] font-bold tracking-wide text-dhs-navy line-clamp-1 leading-tight">' . $name . '</div>';
-                $out .= '</div>';
+    @if(($partners ?? collect())->count() > 0)
+    <div class="dhs-sheet-stage bg-white">
+        <section class="dhs-arch-sheet bg-dhs-darknavy py-12 sm:py-16 md:py-20 text-white" data-arch-sheet>
+            <div class="dhs-scroll-seam dhs-scroll-seam-top" aria-hidden="true"><div class="dhs-scroll-seam-fill"></div></div>
+            <div class="dhs-scroll-seam dhs-scroll-seam-bottom" aria-hidden="true"><div class="dhs-scroll-seam-fill"></div></div>
+            <div class="dhs-scroll-seam-glow" aria-hidden="true"></div>
+            <div class="home-ambient-a absolute -top-24 right-1/4 w-96 h-96 rounded-full bg-white/[0.04] blur-3xl pointer-events-none"></div>
 
-                $out .= '</div>';
-                return $out;
-            };
-            $marqueeItems = function($items) use ($renderCard) {
-                $out = '';
-                for ($i = 0; $i < 3; $i++) {
-                    foreach ($items as $item) {
-                        $out .= $renderCard($item);
-                    }
-                }
-                return $out;
-            };
-            $mitraIndustri = ($partners ?? collect())->filter(fn($p) => $p->partner_group === 'mitra_industri')->values();
-            $partnershipItems = ($partners ?? collect())->filter(fn($p) => $p->partner_group === 'partnership')->values();
-        @endphp
-
-        @if(($partners ?? collect())->count() > 0)
-        <div class="space-y-6 select-none">
-            {{-- Row 1: Mitra Industri — scroll left --}}
-            @if($mitraIndustri->count() > 0)
-            <div class="marquee-container relative flex overflow-hidden w-full">
-                <div class="marquee-track flex shrink-0 gap-8 py-4 animate-marquee-left" data-direction="left">
-                    {!! $marqueeItems($mitraIndustri) !!}
-                </div>
+            <div class="max-w-[1280px] mx-auto px-5 md:px-16 text-center mb-6 sm:mb-10 relative z-10">
+                <span class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-red-400 mb-3 sm:mb-4 block">
+                    <span data-id="{{ $partnerLabel }}" data-en="Partnership &amp; Global Network">{{ $partnerLabel }}</span>
+                </span>
+                <h2 class="text-[26px] sm:text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-white mb-3.5 sm:mb-5" data-reveal="fade-up">
+                    <span data-id="{{ $partnerTitle }}" data-en="Partnership Program">{{ $partnerTitle }}</span>
+                </h2>
+                <p class="text-[13.5px] sm:text-base text-white/75 max-w-3xl mx-auto leading-relaxed" data-reveal="fade-up" data-delay="100">
+                    <span data-id="{{ $partnerDesc }}" data-en="DHS is fully committed to integrating vocational education with the global industry.">{{ $partnerDesc }}</span>
+                </p>
             </div>
-            @endif
-            {{-- Row 2: Partnership — scroll right --}}
-            @if($partnershipItems->count() > 0)
-            <div class="marquee-container relative flex overflow-hidden w-full">
-                <div class="marquee-track flex shrink-0 gap-8 py-4 animate-marquee-right" data-direction="right">
-                    {!! $marqueeItems($partnershipItems) !!}
+
+            <div class="space-y-4 sm:space-y-6 select-none relative z-10">
+                {{-- Row 1: Mitra Industri — scroll left --}}
+                @if($mitraIndustri->count() > 0)
+                <div class="marquee-container relative flex overflow-hidden w-full">
+                    <div class="marquee-track flex shrink-0 gap-4 sm:gap-8 py-3 sm:py-4 animate-marquee-left" data-direction="left">
+                        {!! $marqueeItems($mitraIndustri) !!}
+                    </div>
                 </div>
+                @endif
+                {{-- Row 2: Partnership — scroll right --}}
+                @if($partnershipItems->count() > 0)
+                <div class="marquee-container relative flex overflow-hidden w-full">
+                    <div class="marquee-track flex shrink-0 gap-4 sm:gap-8 py-3 sm:py-4 animate-marquee-right" data-direction="right">
+                        {!! $marqueeItems($partnershipItems) !!}
+                    </div>
+                </div>
+                @endif
             </div>
-            @endif
-        </div>
-        @endif
-    </section>
+        </section>
+    </div>
+    @endif
 
     <style>
         @keyframes marquee-left {
@@ -1072,17 +1163,17 @@
     </script>
 
     <!-- CTA Section -->
-    <section class="bg-dhs-lightblue py-20 md:py-24 px-5 md:px-16">
+    <section class="bg-[#F8FAFC] border-t border-slate-200/80 py-20 md:py-24 px-5 md:px-16">
         <div class="max-w-3xl mx-auto text-center" data-reveal="zoom-in">
-            <h2 class="text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-text-light mb-6">
-                <span data-id="Jadilah Bagian dari Keluarga DHS" data-en="Become Part of the DHS Family">Jadilah Bagian dari Keluarga DHS</span>
+            <h2 class="text-3xl sm:text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-dhs-darknavy mb-6">
+                <span data-id="{{ $ctaTitle }}" data-en="Become Part of the DHS Family">{{ $ctaTitle }}</span>
             </h2>
-            <p class="text-lg text-muted-light mb-10 leading-relaxed">
-                <span data-id="Bergabunglah dengan ribuan alumni kami yang telah berhasil membangun karir gemilang di industri hospitality global." data-en="Join thousands of our alumni who have successfully built brilliant careers in the global hospitality industry.">Bergabunglah dengan ribuan alumni kami yang telah berhasil membangun karir gemilang di industri hospitality global.</span>
+            <p class="text-base sm:text-lg text-muted-light mb-10 leading-relaxed">
+                <span data-id="{{ $ctaDesc }}" data-en="Join thousands of our alumni who have successfully built brilliant careers in the global hospitality industry.">{{ $ctaDesc }}</span>
             </p>
             <div class="flex flex-col sm:flex-row justify-center gap-4" data-reveal="fade-up" data-delay="200">
-                <a class="px-8 py-4 bg-primary text-white text-[0.7rem] uppercase tracking-[0.15em] font-semibold hover:opacity-90 transition-opacity" href="{{ $ctaBtn1Url }}"><span data-id="Jelajahi Program" data-en="Explore Programs">{{ $ctaBtn1 }}</span></a>
-                <a class="px-8 py-4 bg-transparent border border-dhs-navy text-dhs-navy text-[0.7rem] uppercase tracking-[0.15em] font-semibold hover:bg-dhs-navy hover:text-white transition-colors" href="{{ $ctaBtn2Url }}"><span data-id="Daftar Sekarang" data-en="Register Now">{{ $ctaBtn2 }}</span></a>
+                <a class="px-8 py-4 bg-primary text-white text-[0.7rem] uppercase tracking-[0.15em] font-semibold rounded-xl shadow-md hover:shadow-lg hover:bg-red-700 transition-all" href="{{ $ctaBtn1Url }}"><span data-id="{{ $ctaBtn1 }}" data-en="Explore Programs">{{ $ctaBtn1 }}</span></a>
+                <a class="px-8 py-4 bg-white border border-dhs-darknavy/25 text-dhs-darknavy text-[0.7rem] uppercase tracking-[0.15em] font-semibold rounded-xl hover:bg-dhs-darknavy hover:text-white hover:border-dhs-darknavy transition-all" href="{{ $ctaBtn2Url }}"><span data-id="{{ $ctaBtn2 }}" data-en="Register Now">{{ $ctaBtn2 }}</span></a>
             </div>
         </div>
     </section>

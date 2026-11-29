@@ -331,37 +331,92 @@
         }
 
         #main-nav {
-            transform: translateY(0) scale(1);
+            transform: translateY(0);
             opacity: 1;
             filter: blur(0px);
-            transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-                        opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                        filter 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-                        background-color 0.35s ease,
-                        backdrop-filter 0.35s ease,
-                        box-shadow 0.35s ease,
-                        padding 0.3s ease !important;
+            transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+                        opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                        filter 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                        background 0.45s ease,
+                        backdrop-filter 0.45s ease,
+                        box-shadow 0.45s ease,
+                        padding 0.4s ease !important;
             will-change: transform, opacity, filter;
         }
 
+        /* Subtle light-line accent along bottom edge when navbar reappears */
+        #main-nav::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 30%, #C53030 50%, rgba(255, 255, 255, 0.45) 70%, transparent 100%);
+            transform: scaleX(0);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes navAccentSweep {
+            0%   { transform: scaleX(0); opacity: 0; }
+            40%  { transform: scaleX(1); opacity: 0.9; }
+            100% { transform: scaleX(1); opacity: 0; }
+        }
+
+        @keyframes navItemGlideIn {
+            0%   { opacity: 0.2; transform: translateY(-8px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        #main-nav.nav-reappear::after {
+            animation: navAccentSweep 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        #main-nav.nav-reappear .nav-link {
+            animation: navItemGlideIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        #main-nav.nav-reappear .nav-link:nth-child(2) { animation-delay: 55ms; }
+        #main-nav.nav-reappear .nav-link:nth-child(3) { animation-delay: 110ms; }
+        #main-nav.nav-reappear .nav-link:nth-child(4) { animation-delay: 165ms; }
+
         #main-nav.nav-hidden {
-            transform: translateY(-120%) scale(0.96) !important;
+            transform: translateY(-110%) !important;
             opacity: 0 !important;
-            filter: blur(12px) !important;
+            filter: blur(6px) !important;
             pointer-events: none !important;
-            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-                        opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
-                        filter 0.45s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+                        opacity 0.48s cubic-bezier(0.4, 0, 0.2, 1),
+                        filter 0.48s cubic-bezier(0.4, 0, 0.2, 1) !important;
         }
 
         /* ================================================================
-            SCROLL REVEAL SYSTEM WITH ENHANCED FADE OUT
+            SMOOTH HOVER-LIFT BASELINE & SCROLL REVEAL SYSTEM
         ================================================================ */
+        [class*="hover:-translate-y-"] {
+            transition:
+                translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                scale 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.45s ease,
+                background-color 0.45s ease,
+                color 0.35s ease,
+                opacity 0.45s ease;
+        }
+
         [data-reveal] {
+            --reveal-delay: 0s;
             opacity: 0;
-            transition-property: opacity, transform;
-            transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
-            transition-duration: 0.95s;
+            transition:
+                opacity 0.95s cubic-bezier(0.25, 1, 0.5, 1) var(--reveal-delay),
+                transform 0.95s cubic-bezier(0.25, 1, 0.5, 1) var(--reveal-delay),
+                translate 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+                scale 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+                box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0s,
+                border-color 0.45s ease 0s,
+                background-color 0.45s ease 0s;
         }
 
         [data-reveal="fade-up"] {
@@ -394,45 +449,45 @@
             transform: none;
         }
 
-        /* Stagger delay utilities */
+        /* Stagger delay utilities (scoped to reveal opacity/transform only, never delaying hover lift) */
         [data-delay="100"] {
-            transition-delay: 0.08s;
+            --reveal-delay: 0.08s;
         }
 
         [data-delay="150"] {
-            transition-delay: 0.12s;
+            --reveal-delay: 0.12s;
         }
 
         [data-delay="200"] {
-            transition-delay: 0.16s;
+            --reveal-delay: 0.16s;
         }
 
         [data-delay="250"] {
-            transition-delay: 0.20s;
+            --reveal-delay: 0.20s;
         }
 
         [data-delay="300"] {
-            transition-delay: 0.24s;
+            --reveal-delay: 0.24s;
         }
 
         [data-delay="350"] {
-            transition-delay: 0.28s;
+            --reveal-delay: 0.28s;
         }
 
         [data-delay="400"] {
-            transition-delay: 0.32s;
+            --reveal-delay: 0.32s;
         }
 
         [data-delay="500"] {
-            transition-delay: 0.40s;
+            --reveal-delay: 0.40s;
         }
 
         [data-delay="600"] {
-            transition-delay: 0.48s;
+            --reveal-delay: 0.48s;
         }
 
         [data-delay="700"] {
-            transition-delay: 0.56s;
+            --reveal-delay: 0.56s;
         }
 
         /* ================================================================
@@ -440,12 +495,12 @@
         ================================================================ */
         a.bg-primary,
         a.bg-dhs-navy,
-        a.border,
+        a.border:not(.dhs-glass-card):not(.dhs-stagger-card):not(.card-hover):not(.rounded-2xl):not(.rounded-3xl):not(.rounded-full),
         button[type="submit"],
         #lang-btn,
         .filter-tab-btn,
         .faq-cat-btn {
-            transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1) !important;
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
             position: relative;
             overflow: hidden;
         }
@@ -463,21 +518,20 @@
             filter: brightness(1.1);
         }
 
-        a.border:hover {
+        a.border:not(.dhs-glass-card):not(.dhs-stagger-card):not(.card-hover):not(.rounded-2xl):not(.rounded-3xl):not(.rounded-full):hover {
             background-color: rgba(255, 255, 255, 0.1);
             transform: translateY(-1px);
         }
 
         /* ================================================================
-            CARD HOVER LIFT
-        ================================================================ */
-        /* ================================================================
             CARD HOVER LIFT & LUXURY ACCENT
         ================================================================ */
         .card-hover {
             position: relative;
-            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+            transition:
+                translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1),
                 border-color 0.45s ease;
         }
 
@@ -489,13 +543,13 @@
             width: 0%;
             height: 3px;
             background: linear-gradient(90deg, #C53030 0%, #C5A880 100%);
-            transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
             pointer-events: none;
             z-index: 10;
         }
 
         .card-hover:hover {
-            transform: translateY(-6px);
+            translate: 0 -6px;
             box-shadow: 0 20px 40px -12px rgba(11, 26, 44, 0.12);
             border-color: rgba(197, 168, 128, 0.5) !important;
         }
@@ -950,7 +1004,23 @@
             var navbar = document.getElementById('main-nav');
             var scrollProgress = document.getElementById('dhs-scroll-progress');
             var navIdleTimer = null;
+            var navReappearTimer = null;
             var lastScrollY = window.scrollY;
+
+            function revealNavbarSmoothly() {
+                if (!navbar) return;
+                var wasHidden = navbar.classList.contains('nav-hidden');
+                navbar.classList.remove('nav-hidden');
+                if (wasHidden) {
+                    navbar.classList.remove('nav-reappear');
+                    void navbar.offsetWidth;
+                    navbar.classList.add('nav-reappear');
+                    if (navReappearTimer) clearTimeout(navReappearTimer);
+                    navReappearTimer = setTimeout(function () {
+                        navbar.classList.remove('nav-reappear');
+                    }, 1000);
+                }
+            }
 
             function handleScroll() {
                 var scrolled = window.scrollY;
@@ -970,20 +1040,21 @@
                         navbar.classList.add('nav-transparent');
                     }
 
-                    // Auto-hide navbar while scrolling, smoothly reappear after 2s idle
+                    // Auto-hide navbar while scrolling, smoothly reappear with animation after 1s idle
                     var isMobileMenuOpen = document.getElementById('mobile-menu') && document.getElementById('mobile-menu').classList.contains('is-open');
                     if (!isMobileMenuOpen) {
                         if (scrolled <= 60) {
                             if (navIdleTimer) clearTimeout(navIdleTimer);
-                            navbar.classList.remove('nav-hidden');
+                            revealNavbarSmoothly();
                         } else {
                             if (Math.abs(scrolled - lastScrollY) > 5) {
                                 navbar.classList.add('nav-hidden');
+                                navbar.classList.remove('nav-reappear');
                             }
                             if (navIdleTimer) clearTimeout(navIdleTimer);
                             navIdleTimer = setTimeout(function () {
-                                navbar.classList.remove('nav-hidden');
-                            }, 2000);
+                                revealNavbarSmoothly();
+                            }, 1000);
                         }
                         lastScrollY = scrolled;
                     }

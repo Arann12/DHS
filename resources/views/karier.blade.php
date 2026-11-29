@@ -28,7 +28,7 @@
     <section class="bg-dhs-lightblue py-20 px-5 md:px-16">
         <div class="max-w-3xl mx-auto text-center">
             <span class="material-icons text-primary text-6xl mb-8 block">work_outline</span>
-            <h2 class="text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-text-light mb-6">
+            <h2 class="text-3xl sm:text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-text-light mb-6">
                 <span data-id="Lowongan Kerja Tersedia" data-en="Available Job Vacancies">Lowongan Kerja Tersedia</span>
             </h2>
             <p class="text-base text-muted-light mb-10 leading-relaxed">
@@ -58,7 +58,7 @@
             <span class="text-[0.7rem] uppercase tracking-[0.15em] font-semibold text-primary mb-4 block">
                 <span data-id="Kenapa DHS?" data-en="Why DHS?">Kenapa DHS?</span>
             </span>
-            <h2 class="text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-text-light">
+            <h2 class="text-3xl sm:text-[40px] md:text-[48px] leading-[1.2] font-semibold font-serif text-text-light">
                 <span data-id="Mengapa Bergabung dengan Kami" data-en="Why Join Us">Mengapa Bergabung dengan Kami</span>
             </h2>
         </div>

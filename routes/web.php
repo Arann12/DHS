@@ -36,8 +36,11 @@ Route::get('/pendaftaran-dokumen',  function () { return redirect('/layanan?' . 
 Route::get('/dokumen/{type}',   [FrontendController::class, 'detailDokumen']);
 Route::get('/beasiswa/{type}',  [FrontendController::class, 'detailBeasiswa']);
 
-// Halaman Katalog Semua Program & Detail Program
-Route::get('/program',          [FrontendController::class, 'programIndex']);
+// Redirect rute lama /program ke /akademi (satu pintu katalog program), dan Detail Program
+Route::get('/program', function (\Illuminate\Http\Request $request) {
+    $cat = $request->query('category') ?: $request->query('filter');
+    return redirect($cat ? '/akademi?filter=' . urlencode((string) $cat) : '/akademi', 301);
+});
 Route::get('/program/{slug}',   [FrontendController::class, 'detailProgram']);
 
 

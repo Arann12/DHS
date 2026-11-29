@@ -64,6 +64,7 @@
                     Lihat Semua
                 </a>
             </div>
+            <div style="overflow-x:auto;">
             <table class="bo-table">
                 <thead>
                     <tr>
@@ -92,6 +93,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
 
         {{-- Quick Links + Activity --}}

@@ -51,7 +51,7 @@
         <div class="bo-card" style="max-width:900px;">
             <h3 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 20px;">1. Informasi Utama & Pengaturan Hero</h3>
 
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+            <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
                 <div style="grid-column:1/-1;">
                     <label class="bo-label">Judul Lengkap Program <span style="color:#C53030;">*</span></label>
                     <input type="text" class="bo-input" style="font-size:15px;font-weight:600;" x-model="form.title" placeholder="Contoh: Program 1 Tahun + Ausbildung Jerman">
@@ -104,7 +104,7 @@
 
                 <div style="grid-column:1/-1;">
                     <label class="bo-label">Gambar Thumbnail & Background Hero Program</label>
-                    <div style="display:flex;gap:12px;align-items:flex-start;">
+                    <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;">
                         <div style="width:180px;height:105px;border-radius:10px;overflow:hidden;border:2px dashed #d1d5db;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fafafa;"
                              @click="$store.imageUpload.open(url => { form.thumbnail_url = url }, 'program')">
                             <template x-if="form.thumbnail_url">

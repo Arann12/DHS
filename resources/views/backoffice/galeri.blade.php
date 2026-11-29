@@ -87,17 +87,21 @@
 </div>
 @endsection
 
+@php
+    $galeriItems = $galleries->map(fn($g) => [
+        'id'    => $g->id,
+        'src'   => $g->image_url,
+        'name'  => $g->title ?: 'Foto Kampus',
+        'order' => $g->display_order,
+    ])->values();
+@endphp
+
 @push('scripts')
 <script>
 function galeriData() {
     return {
         dragOver: false,
-        items: @json($galleries->map(fn($g) => [
-            'id'    => $g->id,
-            'src'   => $g->image_url,
-            'name'  => $g->title ?: 'Foto Kampus',
-            'order' => $g->display_order,
-        ])),
+        items: @json($galeriItems),
         confirmDelete: { open:false, targetId:null },
 
         handleUpload(e) {
@@ -126,15 +130,26 @@ function galeriData() {
                 this.confirmDelete.open = false;
             });
         },
+        persistOrder() {
+            this.items.forEach((it, i) => {
+                fetch(`/backoffice/galeri/${it.id}/update`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                    body: JSON.stringify({ display_order: i + 1 })
+                });
+            });
+        },
         moveUp(idx) {
             if (idx === 0) return;
             [this.items[idx-1], this.items[idx]] = [this.items[idx], this.items[idx-1]];
             this.items = [...this.items];
+            this.persistOrder();
         },
         moveDown(idx) {
             if (idx === this.items.length - 1) return;
             [this.items[idx], this.items[idx+1]] = [this.items[idx+1], this.items[idx]];
             this.items = [...this.items];
+            this.persistOrder();
         }
     };
 }

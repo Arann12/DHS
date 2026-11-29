@@ -466,12 +466,9 @@
                         @endif
                     </td>
                     <td>
-                        @if($r->piutang_nama || $r->no_hp)
+                        @if($r->piutang_nama)
                             <div style="font-weight: bold; color: #0f172a; margin-bottom: 2px;">
-                                {{ $r->piutang_nama ?: 'Pelanggan' }}
-                                @if($r->no_hp)
-                                    <span style="font-weight: normal; color: #059669; font-size: 7.5px;">({{ $r->no_hp }})</span>
-                                @endif
+                                {{ $r->piutang_nama }}
                             </div>
                         @endif
                         <div style="color: #475569; font-size: 8px;">

@@ -159,7 +159,7 @@
             </div>
 
             {{-- Preview Hero --}}
-            <div class="bo-card" style="position:sticky;top:88px;">
+            <div class="bo-card bo-sticky-preview" style="position:sticky;top:88px;">
                 <h3 style="font-family:'Playfair Display',serif;font-size:16px;color:#0F2440;margin:0 0 16px;">Preview Hero Section</h3>
                 <div style="border-radius:14px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.15);background:#0F2440;color:#fff;padding:28px;text-align:center;position:relative;">
                     <div style="font-size:10px;letter-spacing:0.12em;text-transform:uppercase;opacity:0.8;margin-bottom:12px;" x-text="hero.overline"></div>
@@ -271,9 +271,15 @@
                         <label class="bo-label">Judul Section</label>
                         <input type="text" class="bo-input" x-model="vision.sectionTitle">
                     </div>
-                    <div class="form-group">
-                        <label class="bo-label">Label Visi</label>
-                        <input type="text" class="bo-input" x-model="vision.visiLabel">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="bo-label">Label Visi</label>
+                            <input type="text" class="bo-input" x-model="vision.visiLabel">
+                        </div>
+                        <div class="form-group">
+                            <label class="bo-label">Label Misi</label>
+                            <input type="text" class="bo-input" x-model="vision.misiLabel">
+                        </div>
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
                         <label class="bo-label">Teks Visi</label>
@@ -510,46 +516,14 @@
                 </div>
             </div>
 
-            <h3 style="font-size:14px;font-weight:700;color:#0F2440;margin-bottom:10px;">Artikel Utama (Featured)</h3>
-            <div style="padding:14px;background:#fafafa;border-radius:12px;border:1.5px solid #eee;margin-bottom:20px;">
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label class="bo-label" style="font-size:11px;">Kategori</label>
-                        <input type="text" class="bo-input" style="padding:6px;" x-model="news.featured.category">
-                    </div>
-                    <div class="form-group">
-                        <label class="bo-label" style="font-size:11px;">Tanggal</label>
-                        <input type="text" class="bo-input" style="padding:6px;" x-model="news.featured.date">
-                    </div>
+            <div style="padding:16px 18px;background:#f8fafc;border-radius:12px;border:1.5px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                <div>
+                    <div style="font-size:13.5px;font-weight:700;color:#0F2440;">Daftar Artikel Otomatis dari Modul News</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:2px;">Artikel utama (Featured) dan 3 artikel terbaru di Beranda diambil otomatis dari artikel berstatus Dipublikasikan pada menu News.</div>
                 </div>
-                <div class="form-group">
-                    <label class="bo-label" style="font-size:11px;">Judul Artikel Utama</label>
-                    <input type="text" class="bo-input" style="padding:6px;font-weight:600;" x-model="news.featured.title">
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                    <label class="bo-label" style="font-size:11px;">Ringkasan / Excerpt</label>
-                    <textarea class="bo-textarea" style="min-height:50px;padding:6px;" x-model="news.featured.excerpt"></textarea>
-                </div>
-            </div>
-
-            <h3 style="font-size:14px;font-weight:700;color:#0F2440;margin-bottom:10px;">3 Artikel Samping</h3>
-            <div class="bo-grid-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
-                <template x-for="(art, idx) in news.smallArticles" :key="idx">
-                    <div style="padding:12px;background:#fafafa;border-radius:12px;border:1.5px solid #eee;">
-                        <div class="form-group">
-                            <label class="bo-label" style="font-size:11px;">Kategori</label>
-                            <input type="text" class="bo-input" style="padding:5px;" x-model="art.category">
-                        </div>
-                        <div class="form-group">
-                            <label class="bo-label" style="font-size:11px;">Judul</label>
-                            <input type="text" class="bo-input" style="padding:5px;font-weight:600;" x-model="art.title">
-                        </div>
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label class="bo-label" style="font-size:11px;">Tanggal</label>
-                            <input type="text" class="bo-input" style="padding:5px;" x-model="art.date">
-                        </div>
-                    </div>
-                </template>
+                <a href="/backoffice/berita" class="btn-primary" style="font-size:12.5px;padding:8px 16px;text-decoration:none;">
+                    <span class="material-icons-round" style="font-size:16px;">article</span> Kelola Artikel News
+                </a>
             </div>
         </div>
     </div>
@@ -576,6 +550,28 @@
     {{-- TAB 10: KONTAK & LOKASI KAMPUS --}}
     <div x-show="activeTab === 'contact'">
         <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+            <div class="bo-card" style="grid-column:1/-1;">
+                <h2 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 16px;">Judul Section Kontak &amp; Kartu Form Pertanyaan</h2>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="bo-label">Label Section Kontak</label>
+                        <input type="text" class="bo-input" x-model="contact.sectionLabel" placeholder="KONTAK">
+                    </div>
+                    <div class="form-group">
+                        <label class="bo-label">Judul Utama Kontak (H2)</label>
+                        <input type="text" class="bo-input" x-model="contact.sectionTitle" placeholder="Hubungi Kami.">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="bo-label">Judul Kartu Form Pertanyaan</label>
+                        <input type="text" class="bo-input" x-model="contact.formTitle" placeholder="Kirim Pertanyaan">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="bo-label">Subjudul Kartu Form Pertanyaan</label>
+                        <input type="text" class="bo-input" x-model="contact.formSubtitle" placeholder="Isi formulir — pesan dikirim otomatis...">
+                    </div>
+                </div>
+            </div>
+
             <div class="bo-card">
                 <h2 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 16px;">Kampus Denpasar</h2>
                 <div class="form-group">
@@ -678,7 +674,7 @@ function berandaCompleteData() {
     const db = window.__DB_SECTIONS__ || {};
     const h = db.hero || {}, a = db.about || {}, v = db.vision || {}, c = db.campus || {};
     const ac = db.academy || {}, f = db.facilities || {}, d = db.director || {};
-    const n = db.news || {}, p = db.partner || db.partners || {}, ct = db.contact || {};
+    const n = db.news || {}, p = db.partner || db.partners || {}, ct = db.contact || {}, cf = db.contact_form || {};
     return {
         saved: false,
         saving: false,
@@ -701,7 +697,7 @@ function berandaCompleteData() {
             cta1Text: h.cta1_text || 'JELAJAHI PROGRAM',
             cta1Link: h.cta1_link || '/akademi',
             cta2Text: h.cta2_text || 'DAFTAR SEKARANG',
-            cta2Link: h.cta2_link || '/cara-mendaftar',
+            cta2Link: (h.cta2_link && h.cta2_link !== '/cara-mendaftar') ? h.cta2_link : '/formulir-pendaftaran',
             scrollText: h.scroll_text || 'Geser Untuk Scroll',
             image: h.background_image || 'https://lh3.googleusercontent.com/aida-public/AB6AXuBaJKFYExsjON0pHP43rfmOAIqTkD_R2sTlmKK5Y3CMDGPSja6oJ9DR5erhpkcJFaGwf8hwJZD58ClcpjuTPYEL5LyfjSjhB-t-AumWxxUO-avGgwTwc2wPhoyV6tw23si9SHWgb-5qyJtdTi6WaHdheSZI6A0nWVeXVQ69zkjhtBFvmGPvNvIy5vgQ3-jvlnbQ4bpVLKjjmedqgkXlfk0i_oXHtaIcsJSv5idQg1RZWqqLN8RrwIF70A',
             videoType: h.background_video_type || '',
@@ -718,6 +714,7 @@ function berandaCompleteData() {
         vision: {
             sectionTitle: v.sectionTitle || 'Standar Visioner.',
             visiLabel: v.visiLabel || 'VISI',
+            misiLabel: v.misiLabel || 'MISI',
             visiText: v.vision_text || 'Mentransformasi lulusan SMA, SMK, dan sederajat menjadi tenaga profesional di bidang perhotelan dan pariwisata yang mau dan mampu bersaing di tingkat global.',
             misiItems: v.misiItems || [
                 'Melaksanakan program pendidikan inovatif sesuai kebutuhan industri.',
@@ -793,6 +790,10 @@ function berandaCompleteData() {
             desc: p.desc || 'DHS berkomitmen penuh untuk mengintegrasikan pendidikan vokasi dengan dunia industri global. Program ini menjamin penempatan magang internasional (OJT) berkualitas dan penyaluran kerja langsung di hotel bintang 4 & 5 serta kapal pesiar mewah tanpa potongan agen fee (Zero Agent Fee).'
         },
         contact: {
+            sectionLabel: ct.section_label || 'KONTAK',
+            sectionTitle: ct.section_title || 'Hubungi Kami.',
+            formTitle: cf.title || 'Kirim Pertanyaan',
+            formSubtitle: cf.subtitle || 'Isi formulir — pesan dikirim otomatis ke email resmi kami.',
             denpasar: {
                 address: ct.denpasar_address || 'Jl. Sari Dana IV No. 1 Gatsu Barat, Denpasar 80116, Bali',
                 wa: ct.denpasar_wa || '+62 81 246 319966',
@@ -905,7 +906,7 @@ function berandaCompleteData() {
                         sectionTitle: this.vision.sectionTitle,
                         visiLabel: this.vision.visiLabel,
                         vision_text: this.vision.visiText,
-                        misiLabel: 'MISI',
+                        misiLabel: this.vision.misiLabel || 'MISI',
                         misiItems: this.vision.misiItems,
                         coreValues: this.vision.coreValues
                     }
@@ -937,6 +938,8 @@ function berandaCompleteData() {
                 contact: {
                     title: 'Kontak & Lokasi',
                     content: {
+                        section_label: this.contact.sectionLabel,
+                        section_title: this.contact.sectionTitle,
                         denpasar_address: this.contact.denpasar.address,
                         denpasar_wa: this.contact.denpasar.wa,
                         denpasar_email: this.contact.denpasar.email,
@@ -946,6 +949,14 @@ function berandaCompleteData() {
                         linktree: this.contact.links.linktree,
                         google_maps: this.contact.links.googleMaps,
                         google_maps_dir: this.contact.links.googleMapsDir,
+                    }
+                },
+                contact_form: {
+                    title: 'Form Kontak',
+                    content: {
+                        title: this.contact.formTitle,
+                        subtitle: this.contact.formSubtitle,
+                        recipient_email: this.contact.denpasar.email
                     }
                 }
             };

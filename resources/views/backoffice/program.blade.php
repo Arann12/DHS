@@ -181,7 +181,7 @@
                                 <div class="form-group">
                                     <label class="bo-label" style="font-size:11px;">Negara / Badge</label>
                                     <input type="text" class="bo-input" style="padding:7px;" x-model="course.country"
-                                        placeholder="???? JERMAN / ???? BALI">
+                                        placeholder="JERMAN / AUSTRALIA / BALI">
                                 </div>
                                 <div class="form-group">
                                     <label class="bo-label" style="font-size:11px;">Deskripsi Kursus</label>
@@ -231,6 +231,99 @@
                     </div>
                 </div>
             </template>
+        </div>
+
+        {{-- Section: Program Beasiswa DHS (Architectural Sheet & Frosted Glass Cards) --}}
+        <div class="bo-card" style="margin-top:24px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                <div>
+                    <h2 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 4px;">
+                        Program Beasiswa DHS (Kartu Frosted Glass)
+                    </h2>
+                    <p style="font-size:13px;color:#718096;margin:0;">Pengaturan judul, 3 skema beasiswa, poin syarat, dan tombol ajukan beasiswa di halaman Akademi</p>
+                </div>
+                <button type="button" class="btn-primary" style="padding:6px 14px;font-size:12.5px;"
+                        @click="scholarships.cards.push({ title: 'Beasiswa Baru', slug: 'beasiswa-prestasi', icon: 'workspace_premium', badge: '', desc: '', perks: ['Syarat 1'] })">
+                    <span class="material-icons-round" style="font-size:16px;">add</span> Tambah Kartu Beasiswa
+                </button>
+            </div>
+
+            <div class="form-grid-2" style="margin-bottom:12px;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="bo-label">Label Overline</label>
+                    <input type="text" class="bo-input" x-model="scholarships.badge" placeholder="JALUR BEASISWA">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="bo-label">Judul Section (H3)</label>
+                    <input type="text" class="bo-input" x-model="scholarships.title" placeholder="Program Beasiswa DHS">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="bo-label">Deskripsi Pengantar</label>
+                <textarea class="bo-textarea" rows="2" x-model="scholarships.desc"></textarea>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:16px;">
+                <template x-for="(sc, sIdx) in scholarships.cards" :key="sIdx">
+                    <div style="padding:14px;background:#f8fafc;border-radius:12px;border:1.5px solid #e2e8f0;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                            <span style="font-size:12px;font-weight:700;color:#0F2440;" x-text="'Kartu Beasiswa ' + (sIdx + 1)"></span>
+                            <button type="button" x-show="scholarships.cards.length > 1" class="btn-icon danger" style="width:24px;height:24px;" @click="scholarships.cards.splice(sIdx, 1)">
+                                <span class="material-icons-round" style="font-size:15px;">close</span>
+                            </button>
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label class="bo-label" style="font-size:11px;">Judul Beasiswa</label>
+                            <input type="text" class="bo-input" style="padding:6px 8px;font-weight:700;font-size:12.5px;" x-model="sc.title">
+                        </div>
+                        <div class="bo-grid-3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
+                            <div>
+                                <label class="bo-label" style="font-size:10.5px;">Icon Material</label>
+                                <input type="text" class="bo-input" style="padding:5px 7px;font-size:11.5px;" x-model="sc.icon" placeholder="emoji_events">
+                            </div>
+                            <div>
+                                <label class="bo-label" style="font-size:10.5px;">Slug Halaman</label>
+                                <input type="text" class="bo-input" style="padding:5px 7px;font-size:11.5px;" x-model="sc.slug" placeholder="beasiswa-prestasi">
+                            </div>
+                            <div>
+                                <label class="bo-label" style="font-size:10.5px;">Badge Sorot</label>
+                                <input type="text" class="bo-input" style="padding:5px 7px;font-size:11.5px;" x-model="sc.badge" placeholder="Kosong / Populer">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label class="bo-label" style="font-size:11px;">Deskripsi Singkat</label>
+                            <textarea class="bo-textarea" style="min-height:54px;padding:6px 8px;font-size:12px;" x-model="sc.desc"></textarea>
+                        </div>
+                        <div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                                <label class="bo-label" style="font-size:10.5px;margin:0;">Poin Syarat Utama</label>
+                                <button type="button" style="font-size:11px;font-weight:700;color:#C53030;background:none;border:none;cursor:pointer;" @click="sc.perks.push('')">+ Poin</button>
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:5px;">
+                                <template x-for="(pk, pIdx) in sc.perks" :key="pIdx">
+                                    <div style="display:flex;gap:5px;align-items:center;">
+                                        <input type="text" class="bo-input" style="padding:4px 7px;font-size:11.5px;flex:1;" x-model="sc.perks[pIdx]" placeholder="Syarat beasiswa...">
+                                        <button type="button" class="btn-icon danger" style="width:22px;height:22px;" @click="sc.perks.splice(pIdx, 1)">
+                                            <span class="material-icons-round" style="font-size:13px;">close</span>
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="bo-label">Teks Tombol Pengajuan Beasiswa</label>
+                    <input type="text" class="bo-input" x-model="scholarships.btn_text" placeholder="Ajukan Beasiswa Sekarang">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="bo-label">Link Tombol Pengajuan Beasiswa</label>
+                    <input type="text" class="bo-input" x-model="scholarships.btn_link" placeholder="/layanan?type=beasiswa">
+                </div>
+            </div>
         </div>
 
         {{-- Section: Layanan Pengurusan Dokumen Sertifikasi --}}
@@ -425,6 +518,11 @@
             ? (is_array($academyCtaRecord->section_content) ? $academyCtaRecord->section_content : json_decode($academyCtaRecord->section_content ?? '[]', true) ?? [])
             : [];
 
+        $academySchRecord = \App\Models\AboutPage::where('section_key', 'academy_scholarships')->first();
+        $academyScholarships = $academySchRecord
+            ? (is_array($academySchRecord->section_content) ? $academySchRecord->section_content : json_decode($academySchRecord->section_content ?? '[]', true) ?? [])
+            : [];
+
         $catData = $categories->map(function ($cat) {
             return [
                 'id' => $cat->id,
@@ -452,14 +550,53 @@
         function academyCompleteData() {
             const rawDocs = @json($academyDocs);
             const rawCta = @json($academyCta);
+            const rawSch = @json($academyScholarships);
 
             return {
                 saved: false,
                 saving: false,
                 errorMsg: '',
                 activeCat: @json($categories->first() ? $categories->first()->id : null),
-                hero: @json($academyHero),
+                hero: {
+                    title: (@json($academyHero['title'] ?? '')) || 'Program Vokasi & Kursus',
+                    subtitle: (@json($academyHero['subtitle'] ?? '')) || 'Program Akademik & Pelatihan',
+                    bgImage: (@json($academyHero['bgImage'] ?? '')) || '/image/hero_registration.jpg'
+                },
                 categories: @json($catData),
+
+                scholarships: {
+                    badge: rawSch.badge || 'JALUR BEASISWA',
+                    title: rawSch.title || 'Program Beasiswa DHS',
+                    desc: rawSch.desc || 'Denpasar Hotel School menyediakan keringanan biaya pendidikan melalui berbagai skema beasiswa bagi calon profesional berprestasi.',
+                    btn_text: rawSch.btn_text || 'Ajukan Beasiswa Sekarang',
+                    btn_link: rawSch.btn_link || '/layanan?type=beasiswa',
+                    cards: (rawSch.cards && rawSch.cards.length > 0) ? rawSch.cards : [
+                        {
+                            title: 'Beasiswa Prestasi',
+                            slug: 'beasiswa-prestasi',
+                            icon: 'emoji_events',
+                            badge: '',
+                            desc: 'Bagi calon peserta didik dengan prestasi akademik dan non-akademik yang unggul. Keringanan biaya pendidikan hingga 50%.',
+                            perks: ['Nilai rata-rata rapor/ijazah ≥ 80', 'Piagam atau sertifikat prestasi', 'Lulus seleksi wawancara']
+                        },
+                        {
+                            title: 'Beasiswa STT / Desa',
+                            slug: 'beasiswa-stt',
+                            icon: 'groups',
+                            badge: 'Populer',
+                            desc: 'Khusus bagi anggota Sekaa Teruna Teruni (STT) dan utusan desa adat yang ingin meningkatkan kompetensi di bidang perhotelan.',
+                            perks: ['Surat rekomendasi Bendesa Adat', 'Aktif sebagai anggota STT', 'Warga Bali berdomisili di Bali']
+                        },
+                        {
+                            title: 'Beasiswa Khusus',
+                            slug: 'beasiswa-khusus',
+                            icon: 'workspace_premium',
+                            badge: '',
+                            desc: 'Bagi calon peserta didik dari keluarga kurang mampu dengan komitmen tinggi untuk berkarir di industri perhotelan dan pariwisata.',
+                            perks: ['Surat keterangan tidak mampu', 'Esai motivasi dan wawancara', 'Seleksi oleh Tim DHS']
+                        }
+                    ]
+                },
 
                 docs: {
                     badge: rawDocs.badge || 'Layanan Pendampingan Resmi',
@@ -563,6 +700,17 @@
                                 academy_hero: {
                                     title: 'Akademi Hero',
                                     content: { title: this.hero.title || '', subtitle: this.hero.subtitle || '', bgImage: this.hero.bgImage || '' }
+                                },
+                                academy_scholarships: {
+                                    title: 'Program Beasiswa DHS',
+                                    content: {
+                                        badge: this.scholarships.badge || '',
+                                        title: this.scholarships.title || '',
+                                        desc: this.scholarships.desc || '',
+                                        btn_text: this.scholarships.btn_text || '',
+                                        btn_link: this.scholarships.btn_link || '',
+                                        cards: this.scholarships.cards || []
+                                    }
                                 },
                                 academy_documents: {
                                     title: 'Layanan Pengurusan Dokumen',

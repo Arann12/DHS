@@ -136,7 +136,7 @@
 
                 <div style="display:grid;gap:10px;">
                     <template x-for="(opt, idx) in beasiswaOptions" :key="idx">
-                        <div style="background:#fafafa;border:1.5px solid #eee;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr 145px 90px 40px;gap:12px;align-items:center;">
+                        <div class="bo-grid-options-5" style="background:#fafafa;border:1.5px solid #eee;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr 145px 90px 40px;gap:12px;align-items:center;">
                             <div>
                                 <label class="bo-label" style="font-size:11px;">Nama Beasiswa</label>
                                 <input type="text" class="bo-input" style="padding:7px;font-weight:600;" x-model="opt.name">
@@ -180,7 +180,7 @@
 
                 <div style="display:grid;gap:10px;">
                     <template x-for="(opt, idx) in dokumenOptions" :key="idx">
-                        <div style="background:#fafafa;border:1.5px solid #eee;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1.4fr 1fr 1fr 135px 80px 40px;gap:10px;align-items:center;">
+                        <div class="bo-grid-options-6" style="background:#fafafa;border:1.5px solid #eee;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1.4fr 1fr 1fr 135px 80px 40px;gap:10px;align-items:center;">
                             <div>
                                 <label class="bo-label" style="font-size:11px;">Nama Dokumen</label>
                                 <input type="text" class="bo-input" style="padding:7px;font-weight:600;" x-model="opt.name">

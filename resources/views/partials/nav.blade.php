@@ -1,33 +1,39 @@
 <nav id="main-nav"
-    class="fixed top-0 left-0 right-0 w-full z-50 py-3 sm:py-5 px-4 sm:px-8 md:px-16 flex justify-between items-center nav-transparent">
+    class="fixed top-0 left-0 right-0 w-full z-50 py-2.5 sm:py-3.5 min-h-[60px] md:min-h-[64px] px-4 sm:px-6 md:px-8 lg:px-14 xl:px-16 flex justify-between items-center nav-transparent">
+
+    <!-- ── Soft Moving White Ambient Glow Layer (overflow clipped safely without clipping dropdowns) ── -->
+    <div class="nav-ambient-glow" aria-hidden="true">
+        <span class="nav-glow-orb nav-glow-orb-1"></span>
+        <span class="nav-glow-orb nav-glow-orb-2"></span>
+    </div>
 
     <!-- ── Left Menu: Beranda, Tentang Kami, Akademi, Layanan ── -->
-    <div class="hidden md:flex items-center justify-start space-x-8 text-xs font-light tracking-wide flex-1">
-        <a class="nav-link hover:opacity-70 transition-opacity {{ Request::is('/') ? 'nav-link-active' : '' }}"
+    <div class="relative z-10 hidden lg:flex items-center justify-start lg:space-x-5 xl:space-x-8 text-[11px] xl:text-xs font-light tracking-wide flex-1">
+        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('/') ? 'nav-link-active' : '' }}"
             href="/"><span data-id="Beranda" data-en="Home">Beranda</span></a>
-        <a class="nav-link hover:opacity-70 transition-opacity {{ Request::is('tentang-kami') ? 'nav-link-active' : '' }}"
+        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('tentang-kami') ? 'nav-link-active' : '' }}"
             href="/tentang-kami"><span data-id="Tentang Kami" data-en="About Us">Tentang Kami</span></a>
-        <a class="nav-link hover:opacity-70 transition-opacity {{ Request::is('akademi') ? 'nav-link-active' : '' }}"
+        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('akademi') ? 'nav-link-active' : '' }}"
             href="/akademi"><span data-id="Akademi" data-en="Academy">Akademi</span></a>
-        <a class="nav-link hover:opacity-70 transition-opacity {{ Request::is('layanan*') || Request::is('pengajuan*') ? 'nav-link-active' : '' }}"
+        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('layanan*') || Request::is('pengajuan*') ? 'nav-link-active' : '' }}"
             href="/layanan"><span data-id="Layanan" data-en="Services">Layanan</span></a>
     </div>
 
     <!-- ── Centered Logo (Absolute 50% Centered) ── -->
-    <a class="nav-logo absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center focus:outline-none transition-transform hover:scale-105"
+    <a class="nav-logo z-10 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center focus:outline-none transition-transform hover:scale-105"
         href="/">
         <img src="{{ isset($navLogo) ? asset(ltrim($navLogo, '/')) : asset('image/LogoDHS.png') }}" alt="Logo DHS"
-            class="h-8 sm:h-9 md:h-11 lg:h-12 w-auto object-contain shrink-0"
-            style="max-height: 46px; width: auto; aspect-ratio: auto; image-rendering: -webkit-optimize-contrast;">
+            class="h-8 sm:h-9 md:h-10 lg:h-11 w-auto object-contain shrink-0"
+            style="max-height: 44px; width: auto; aspect-ratio: auto; image-rendering: -webkit-optimize-contrast;">
     </a>
 
     <!-- ── Right Menu: Berita, FAQ, Formulir Pendaftaran, Language ── -->
-    <div class="hidden md:flex items-center justify-end space-x-6 lg:space-x-8 text-xs font-light tracking-wide flex-1">
-        <a class="nav-link hover:opacity-70 transition-opacity {{ Request::is('berita') ? 'nav-link-active' : '' }}"
+    <div class="relative z-10 hidden lg:flex items-center justify-end lg:space-x-5 xl:space-x-8 text-[11px] xl:text-xs font-light tracking-wide flex-1">
+        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('berita') ? 'nav-link-active' : '' }}"
             href="/berita"><span data-id="Berita" data-en="News">Berita</span></a>
-        <a class="nav-link hover:opacity-70 transition-opacity {{ Request::is('faq') ? 'nav-link-active' : '' }}"
+        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('faq') ? 'nav-link-active' : '' }}"
             href="/faq"><span data-id="FAQ" data-en="FAQ">FAQ</span></a>
-        <a class="nav-link hover:opacity-70 transition-opacity {{ Request::is('formulir-pendaftaran') ? 'nav-link-active' : '' }}"
+        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('formulir-pendaftaran') ? 'nav-link-active' : '' }}"
             href="/formulir-pendaftaran"><span data-id="Formulir Pendaftaran" data-en="Registration Form">Formulir
                 Pendaftaran</span></a>
 
@@ -62,254 +68,167 @@
         </div>
     </div>
 
-    <!-- ── Mobile Menu Toggle Button (Mobile Only) ── -->
+    <!-- ── Mobile & Tablet Portrait Menu Toggle Button (< 1024px) — Opsi 1A 2-Line Architectural Morph ── -->
     <button id="mobile-menu-btn" type="button"
-        class="md:hidden focus:outline-none ml-auto w-10 h-10 rounded-full flex items-center justify-center border transition-all duration-300 cursor-pointer"
+        class="relative z-10 lg:hidden focus:outline-none ml-auto w-10 h-10 rounded-xl flex items-center justify-center border transition-all duration-300 cursor-pointer"
         onclick="toggleMobileMenu()" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu">
-        <span id="mobile-menu-icon" class="material-icons text-2xl transition-transform duration-300">menu</span>
+        <span class="dhs-hb-wrap" aria-hidden="true">
+            <span class="dhs-hb-line dhs-hb-line-1"></span>
+            <span class="dhs-hb-line dhs-hb-line-2"></span>
+        </span>
     </button>
 
 </nav>
 
-<!-- ── 10x COOLER LUXURY MOBILE NAVIGATION DRAWER ── -->
-<div id="mobile-menu" class="md:hidden" hidden>
-    {{-- Ambient Liquid Dark Luxury Lighting --}}
-    <div class="dhs-mobile-glow-top"></div>
-    <div class="dhs-mobile-glow-bottom"></div>
+<!-- ── FLOATING FROSTED NAVY-GLASS MOBILE & TABLET NAVIGATION SHEET (OPSI 1A) ── -->
+<div id="mobile-menu" class="lg:hidden" aria-hidden="true" onclick="if(event.target === this) closeMobileMenu()">
+    <div class="dhs-mobile-glass-sheet">
+        {{-- Top Specular Glass Edge & Ambient Soft White Glow (Matches Desktop Glass Navbar) --}}
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent"></div>
+        <div class="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-72 h-32 rounded-full bg-white/[0.12] blur-2xl"></div>
 
-    <div class="dhs-mobile-menu-inner relative z-10 flex flex-col justify-between min-h-full px-4 sm:px-6 py-5">
-        <div>
-            {{-- Top Branding Micro Header --}}
-            <div class="flex items-center justify-between pb-3.5 mb-3 border-b border-white/10 shrink-0 dhs-mobile-item">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: #C5A880;"></span>
-                    <span class="text-[0.68rem] tracking-[0.22em] uppercase font-bold" style="color: #E5C397;">
-                        DENPASAR HOTEL SCHOOL
+        {{-- Navigation Links --}}
+        <div class="relative z-10 space-y-1">
+            {{-- 1. Beranda --}}
+            <a href="/" onclick="closeMobileMenu()"
+               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('/') ? 'active' : '' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="dhs-nav-icon-box">
+                        <span class="material-icons text-[18px]">home</span>
                     </span>
+                    <span class="dhs-nav-title" data-id="Beranda" data-en="Home">Beranda</span>
                 </div>
-                <span class="text-[0.6rem] font-mono tracking-widest text-slate-300 uppercase px-2 py-0.5 rounded-full border border-white/10" style="background: rgba(255, 255, 255, 0.05);">
-                    BALI CAMPUS
-                </span>
-            </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    @if(Request::is('/'))
+                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
+                    @endif
+                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
+                </div>
+            </a>
 
-            {{-- Navigation Cards (01 - 06) --}}
-            <div class="space-y-2">
-                {{-- 01. Beranda --}}
-                <a href="/" onclick="closeMobileMenu()"
-                   class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('/') ? 'active' : '' }}">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="dhs-nav-icon-box">
-                            <span class="material-icons text-lg">explore</span>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="dhs-nav-index">01</span>
-                                <span class="dhs-nav-title" data-id="Beranda" data-en="Home">Beranda</span>
-                            </div>
-                            <p class="dhs-nav-desc">Ikhtisar Kampus & Keunggulan</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        @if(Request::is('/'))
-                        <span class="dhs-active-chip">AKTIF</span>
-                        @endif
-                        <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                    </div>
-                </a>
+            {{-- 2. Tentang Kami --}}
+            <a href="/tentang-kami" onclick="closeMobileMenu()"
+               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('tentang*') ? 'active' : '' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="dhs-nav-icon-box">
+                        <span class="material-icons text-[18px]">corporate_fare</span>
+                    </span>
+                    <span class="dhs-nav-title" data-id="Tentang Kami" data-en="About Us">Tentang Kami</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    @if(Request::is('tentang*'))
+                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
+                    @endif
+                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
+                </div>
+            </a>
 
-                {{-- 02. Tentang Kami --}}
-                <a href="/tentang-kami" onclick="closeMobileMenu()"
-                   class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('tentang-kami*') ? 'active' : '' }}">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="dhs-nav-icon-box">
-                            <span class="material-icons text-lg">corporate_fare</span>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="dhs-nav-index">02</span>
-                                <span class="dhs-nav-title" data-id="Tentang Kami" data-en="About Us">Tentang Kami</span>
-                            </div>
-                            <p class="dhs-nav-desc">Profil, Visi, Misi & Milestone</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        @if(Request::is('tentang-kami*'))
-                        <span class="dhs-active-chip">AKTIF</span>
-                        @endif
-                        <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                    </div>
-                </a>
+            {{-- 3. Akademi --}}
+            <a href="/akademi" onclick="closeMobileMenu()"
+               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('akademi*') || Request::is('program*') ? 'active' : '' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="dhs-nav-icon-box">
+                        <span class="material-icons text-[18px]">school</span>
+                    </span>
+                    <span class="dhs-nav-title" data-id="Akademi" data-en="Academy">Akademi</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    @if(Request::is('akademi*') || Request::is('program*'))
+                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
+                    @endif
+                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
+                </div>
+            </a>
 
-                {{-- 03. Akademi --}}
-                <a href="/akademi" onclick="closeMobileMenu()"
-                   class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('akademi*') ? 'active' : '' }}">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="dhs-nav-icon-box">
-                            <span class="material-icons text-lg">school</span>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="dhs-nav-index">03</span>
-                                <span class="dhs-nav-title" data-id="Akademi" data-en="Academy">Akademi</span>
-                            </div>
-                            <p class="dhs-nav-desc">Program Studi Perhotelan & Kapal Pesiar</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        @if(Request::is('akademi*'))
-                        <span class="dhs-active-chip">AKTIF</span>
-                        @endif
-                        <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                    </div>
-                </a>
+            {{-- 4. Layanan --}}
+            <a href="/layanan" onclick="closeMobileMenu()"
+               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('layanan*') || Request::is('pengajuan*') ? 'active' : '' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="dhs-nav-icon-box">
+                        <span class="material-icons text-[18px]">verified_user</span>
+                    </span>
+                    <span class="dhs-nav-title" data-id="Layanan" data-en="Services">Layanan</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    @if(Request::is('layanan*') || Request::is('pengajuan*'))
+                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
+                    @endif
+                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
+                </div>
+            </a>
 
-                {{-- 04. Layanan Pengajuan --}}
-                <a href="/layanan" onclick="closeMobileMenu()"
-                   class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('layanan*') || Request::is('pengajuan*') ? 'active' : '' }}">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="dhs-nav-icon-box">
-                            <span class="material-icons text-lg">verified_user</span>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="dhs-nav-index">04</span>
-                                <span class="dhs-nav-title" data-id="Layanan" data-en="Services">Layanan Pengajuan</span>
-                            </div>
-                            <p class="dhs-nav-desc">Legalitas, Surat & Layanan Mahasiswa</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        @if(Request::is('layanan*') || Request::is('pengajuan*'))
-                        <span class="dhs-active-chip">AKTIF</span>
-                        @endif
-                        <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                    </div>
-                </a>
+            {{-- 5. Berita --}}
+            <a href="/berita" onclick="closeMobileMenu()"
+               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('berita*') ? 'active' : '' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="dhs-nav-icon-box">
+                        <span class="material-icons text-[18px]">newspaper</span>
+                    </span>
+                    <span class="dhs-nav-title" data-id="Berita" data-en="News">Berita</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    @if(Request::is('berita*'))
+                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
+                    @endif
+                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
+                </div>
+            </a>
 
-                {{-- 05. Berita --}}
-                <a href="/berita" onclick="closeMobileMenu()"
-                   class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('berita*') ? 'active' : '' }}">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="dhs-nav-icon-box">
-                            <span class="material-icons text-lg">newspaper</span>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="dhs-nav-index">05</span>
-                                <span class="dhs-nav-title" data-id="Berita" data-en="News">Berita & Informasi</span>
-                            </div>
-                            <p class="dhs-nav-desc">Prestasi, Agenda & Kabar Alumni</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        @if(Request::is('berita*'))
-                        <span class="dhs-active-chip">AKTIF</span>
-                        @endif
-                        <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                    </div>
-                </a>
-
-                {{-- 06. FAQ --}}
-                <a href="/faq" onclick="closeMobileMenu()"
-                   class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('faq*') ? 'active' : '' }}">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="dhs-nav-icon-box">
-                            <span class="material-icons text-lg">help_outline</span>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
-                                <span class="dhs-nav-index">06</span>
-                                <span class="dhs-nav-title" data-id="FAQ" data-en="FAQ">FAQ & Bantuan</span>
-                            </div>
-                            <p class="dhs-nav-desc">Pertanyaan Seputar Kuliah & Karir</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        @if(Request::is('faq*'))
-                        <span class="dhs-active-chip">AKTIF</span>
-                        @endif
-                        <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                    </div>
-                </a>
-            </div>
-
-            {{-- Section 3: High-Converting VIP Admission Card --}}
-            <div class="my-3 dhs-mobile-item">
-                <a href="/formulir-pendaftaran" onclick="closeMobileMenu()"
-                   class="dhs-mobile-cta-card group block p-3.5 rounded-2xl relative overflow-hidden transition-all duration-300 {{ Request::is('formulir-pendaftaran*') ? 'ring-2 ring-[#E5C397]' : '' }}">
-                    <div class="dhs-cta-sheen"></div>
-                    <div class="relative z-10 flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.6rem] font-bold tracking-wider uppercase bg-white/20 text-white backdrop-blur-md mb-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span>
-                                <span>PMB 2026/2027 DIBUKA</span>
-                            </div>
-                            <h4 class="text-white font-serif font-bold text-sm sm:text-base tracking-tight leading-tight">
-                                Formulir Pendaftaran Online
-                            </h4>
-                            <p class="text-white/80 text-[0.68rem] mt-0.5 leading-snug truncate">
-                                Jalur Langsung Karir Hotel Bintang 5 & Kapal Pesiar
-                            </p>
-                        </div>
-                        <div class="w-8 h-8 rounded-full bg-white text-[#C53030] flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 group-active:scale-95 transition-all">
-                            <span class="material-icons text-lg">arrow_forward</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
+            {{-- 6. FAQ --}}
+            <a href="/faq" onclick="closeMobileMenu()"
+               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('faq*') ? 'active' : '' }}">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="dhs-nav-icon-box">
+                        <span class="material-icons text-[18px]">help_outline</span>
+                    </span>
+                    <span class="dhs-nav-title" data-id="FAQ" data-en="FAQ">FAQ</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    @if(Request::is('faq*'))
+                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
+                    @endif
+                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
+                </div>
+            </a>
         </div>
 
-        {{-- Bottom Section: Language Selector + Quick Hotline --}}
-        <div class="pt-3 border-t border-white/10 shrink-0 space-y-3 dhs-mobile-item">
-            {{-- Quick Mobile Language Switcher --}}
-            <div>
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[0.62rem] uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1">
-                        <span class="material-icons text-xs" style="color: #E5C397;">translate</span>
-                        <span>PILIH BAHASA / LANGUAGE</span>
-                    </span>
-                </div>
-                <div class="grid grid-cols-4 gap-1.5">
-                    <button type="button" onclick="switchLang('id'); closeMobileMenu();" class="dhs-lang-pill">
-                        <img src="https://flagcdn.com/w20/id.png" alt="ID" class="w-4 h-2.5 rounded-xs object-cover" />
+        {{-- Primary Registration CTA + Compact Language & WhatsApp Strip --}}
+        <div class="relative z-10 mt-3 pt-3 border-t border-white/15 space-y-2.5 dhs-mobile-item">
+            <a href="/formulir-pendaftaran" onclick="closeMobileMenu()"
+               class="dhs-mobile-cta-btn group flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-white transition-all duration-300 {{ Request::is('formulir-pendaftaran*') ? 'ring-2 ring-white/60' : '' }}">
+                <span class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-white animate-pulse shrink-0"></span>
+                    <span class="text-xs sm:text-[13px] font-bold tracking-[0.1em] uppercase truncate" data-id="Formulir Pendaftaran" data-en="Registration Form">Formulir Pendaftaran</span>
+                </span>
+                <span class="material-icons text-lg transition-transform duration-300 group-hover:translate-x-1">arrow_forward</span>
+            </a>
+
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="switchLang('id'); closeMobileMenu();" class="dhs-lang-pill" title="Bahasa Indonesia">
+                        <img src="https://flagcdn.com/w20/id.png" alt="ID" class="w-3.5 h-2.5 rounded-2xs object-cover" />
                         <span>ID</span>
                     </button>
-                    <button type="button" onclick="switchLang('en'); closeMobileMenu();" class="dhs-lang-pill">
-                        <img src="https://flagcdn.com/w20/gb.png" alt="EN" class="w-4 h-2.5 rounded-xs object-cover" />
+                    <button type="button" onclick="switchLang('en'); closeMobileMenu();" class="dhs-lang-pill" title="English">
+                        <img src="https://flagcdn.com/w20/gb.png" alt="EN" class="w-3.5 h-2.5 rounded-2xs object-cover" />
                         <span>EN</span>
                     </button>
-                    <button type="button" onclick="switchLang('ja'); closeMobileMenu();" class="dhs-lang-pill">
-                        <img src="https://flagcdn.com/w20/jp.png" alt="JA" class="w-4 h-2.5 rounded-xs object-cover" />
+                    <button type="button" onclick="switchLang('ja'); closeMobileMenu();" class="dhs-lang-pill" title="日本語">
+                        <img src="https://flagcdn.com/w20/jp.png" alt="JA" class="w-3.5 h-2.5 rounded-2xs object-cover" />
                         <span>JA</span>
                     </button>
-                    <button type="button" onclick="switchLang('ko'); closeMobileMenu();" class="dhs-lang-pill">
-                        <img src="https://flagcdn.com/w20/kr.png" alt="KO" class="w-4 h-2.5 rounded-xs object-cover" />
+                    <button type="button" onclick="switchLang('ko'); closeMobileMenu();" class="dhs-lang-pill" title="한국어">
+                        <img src="https://flagcdn.com/w20/kr.png" alt="KO" class="w-3.5 h-2.5 rounded-2xs object-cover" />
                         <span>KO</span>
                     </button>
                 </div>
-            </div>
 
-            {{-- 1-Tap Concierge Contact --}}
-            <div class="grid grid-cols-2 gap-2">
                 <a href="https://wa.me/6281246319966?text=Halo%20Denpasar%20Hotel%20School%2C%20saya%20ingin%20konsultasi%20pendaftaran"
                    target="_blank" rel="noopener"
-                   class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-white/10 text-white text-xs font-medium transition-all active:scale-95"
-                   style="background: rgba(255, 255, 255, 0.04);">
-                    <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/18 text-white text-[11px] font-semibold transition-all active:scale-95 shrink-0">
+                    <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
                     <span>WhatsApp</span>
                 </a>
-                <a href="tel:03665582998"
-                   class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-white/10 text-white text-xs font-medium transition-all active:scale-95"
-                   style="background: rgba(255, 255, 255, 0.04);">
-                    <span class="material-icons text-sm" style="color: #E5C397;">phone</span>
-                    <span>Hotline Kampus</span>
-                </a>
-            </div>
-
-            <div class="text-center pb-2">
-                <span class="text-[0.6rem] text-slate-400 font-mono tracking-wider">
-                    SANUR, BALI • HOSPITALITY & CRUISE EXCELLENCE
-                </span>
             </div>
         </div>
     </div>
@@ -317,301 +236,397 @@
 
 
 <style>
-    /* Base style for sticky nav */
+    /* Base style for sticky nav (includes smooth slow top-to-bottom reveal transition) */
     #main-nav {
         position: fixed !important;
         width: 100%;
         left: 0;
         top: 0;
         z-index: 50;
-        transition: background 0.4s cubic-bezier(0.25, 1, 0.5, 1),
-            backdrop-filter 0.4s cubic-bezier(0.25, 1, 0.5, 1),
-            -webkit-backdrop-filter 0.4s cubic-bezier(0.25, 1, 0.5, 1),
-            border-color 0.4s cubic-bezier(0.25, 1, 0.5, 1),
-            box-shadow 0.4s cubic-bezier(0.25, 1, 0.5, 1),
-            padding 0.35s cubic-bezier(0.25, 1, 0.5, 1) !important;
+        transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+            filter 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+            background 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+            backdrop-filter 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+            -webkit-backdrop-filter 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+            border-color 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+            box-shadow 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+            padding 0.4s cubic-bezier(0.25, 1, 0.5, 1) !important;
     }
 
-    /* ── Transparent state (above hero / initial state) ── */
+    /* ── Soft Auto-Moving Patterned White Spotlight Glow inside Navbar ── */
+    .nav-ambient-glow {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+        transition: opacity 0.6s ease;
+    }
+    .nav-transparent .nav-ambient-glow {
+        opacity: 0.55;
+    }
+    .nav-glass .nav-ambient-glow {
+        opacity: 1;
+    }
+    #main-nav.menu-open .nav-ambient-glow {
+        opacity: 0.25;
+    }
+
+    .nav-glow-orb {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        border-radius: 9999px;
+        pointer-events: none;
+        will-change: transform, opacity;
+    }
+
+    /* Primary soft white spotlight gliding in rhythmic figure-8 wave */
+    .nav-glow-orb-1 {
+        width: 440px;
+        height: 150px;
+        margin-top: -75px;
+        background: radial-gradient(ellipse at center,
+            rgba(255, 255, 255, 0.19) 0%,
+            rgba(235, 244, 255, 0.09) 42%,
+            rgba(255, 255, 255, 0) 72%);
+        animation: navOrbPatternA 16s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    /* Secondary counter-phase soft white glow */
+    .nav-glow-orb-2 {
+        width: 340px;
+        height: 130px;
+        margin-top: -65px;
+        background: radial-gradient(ellipse at center,
+            rgba(255, 255, 255, 0.14) 0%,
+            rgba(235, 244, 255, 0.06) 45%,
+            rgba(255, 255, 255, 0) 74%);
+        animation: navOrbPatternB 21s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    @keyframes navOrbPatternA {
+        0%   { transform: translate3d(-12vw, -10px, 0) scale(0.95); opacity: 0.65; }
+        25%  { transform: translate3d(26vw, 12px, 0) scale(1.1);   opacity: 1; }
+        50%  { transform: translate3d(68vw, -10px, 0) scale(0.96); opacity: 0.85; }
+        75%  { transform: translate3d(34vw, 10px, 0) scale(1.08);  opacity: 0.95; }
+        100% { transform: translate3d(-12vw, -10px, 0) scale(0.95); opacity: 0.65; }
+    }
+
+    @keyframes navOrbPatternB {
+        0%   { transform: translate3d(82vw, 10px, 0) scale(1.05);  opacity: 0.7; }
+        30%  { transform: translate3d(44vw, -12px, 0) scale(0.94); opacity: 0.95; }
+        60%  { transform: translate3d(8vw, 12px, 0) scale(1.08);   opacity: 0.85; }
+        85%  { transform: translate3d(52vw, -8px, 0) scale(0.98);  opacity: 0.9; }
+        100% { transform: translate3d(82vw, 10px, 0) scale(1.05);  opacity: 0.7; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nav-glow-orb-1, .nav-glow-orb-2 { animation: none !important; }
+    }
+
+    /* ── Top state: Crystal-Clear Transparent Glass (kaca bening di paling atas) ── */
     .nav-transparent {
-        background: linear-gradient(to bottom, rgba(15, 23, 42, 0.45) 0%, rgba(15, 23, 42, 0) 100%);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: none;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+        backdrop-filter: blur(10px) saturate(145%);
+        -webkit-backdrop-filter: blur(10px) saturate(145%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 20px rgba(15, 36, 64, 0.08);
     }
 
-    /* When mobile menu is open, make nav seamlessly connect with dark luxury drawer */
+    /* When mobile menu is open, keep top navbar Frosted Navy Glass (matching desktop .nav-glass!) */
     #main-nav.menu-open {
-        background: rgba(8, 13, 21, 0.98) !important;
-        backdrop-filter: blur(20px) !important;
-        -webkit-backdrop-filter: blur(20px) !important;
-        border-bottom: 1px solid rgba(197, 168, 128, 0.2) !important;
+        background: rgba(15, 36, 64, 0.84) !important;
+        backdrop-filter: blur(22px) saturate(155%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+        box-shadow: 0 10px 30px rgba(15, 36, 64, 0.24) !important;
     }
 
     .nav-transparent .nav-logo,
     .nav-transparent .nav-link {
         color: #ffffff;
-        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
 
     .nav-transparent .nav-link-active {
-        border-bottom: 2px solid rgba(255, 255, 255, 0.9);
+        border-bottom: 2px solid #C53030;
         padding-bottom: 4px;
         color: #ffffff;
-        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
     }
 
 
-    /* ── Glass state (scrolled / active sticky) ── */
+    /* ── Scrolled state: Deeper Solid Navy Glass ── */
     .nav-glass {
-        background: rgba(255, 255, 255, 0.88);
-        backdrop-filter: blur(24px) saturate(1.7);
-        -webkit-backdrop-filter: blur(24px) saturate(1.7);
-        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-        padding-top: 0.8rem;
-        padding-bottom: 0.8rem;
+        background: rgba(15, 36, 64, 0.94);
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow: 0 10px 30px rgba(15, 36, 64, 0.28);
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
     }
 
     .nav-glass .nav-logo,
     .nav-glass .nav-link {
-        color: #1A365D;
+        color: #ffffff;
     }
 
     .nav-glass .nav-link-active {
         border-bottom: 2px solid #C53030;
         padding-bottom: 4px;
-        color: #C53030;
+        color: #ffffff;
     }
 
     @media (max-height: 500px) and (orientation: landscape) {
-        #main-nav { padding-top: 0.4rem; padding-bottom: 0.4rem; }
+        #main-nav { padding-top: 0.4rem; padding-bottom: 0.4rem; min-height: 56px; }
         .nav-logo img { height: 28px !important; }
     }
 
-    /* ─── Mobile Toggle Button Styling ─── */
+    /* ─── Mobile Toggle Button (Opsi 1A: Frosted Glass Squircle + 2-Line Architectural Morph) ─── */
     #mobile-menu-btn {
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.26);
         color: #ffffff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
     .nav-glass #mobile-menu-btn {
-        background: rgba(15, 23, 42, 0.06);
-        border: 1px solid rgba(15, 23, 42, 0.14);
-        color: #1A365D;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #ffffff;
     }
     #main-nav.menu-open #mobile-menu-btn {
-        background: rgba(197, 168, 128, 0.2) !important;
-        border-color: rgba(197, 168, 128, 0.5) !important;
-        color: #E5C397 !important;
-    }
-    #mobile-menu-btn.active #mobile-menu-icon {
-        transform: rotate(90deg);
+        background: rgba(255, 255, 255, 0.20) !important;
+        border-color: rgba(255, 255, 255, 0.44) !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12) !important;
     }
 
-    /* ─── 10x Cooler Luxury Mobile Menu Drawer ─── */
+    .dhs-hb-wrap {
+        position: relative;
+        width: 18px;
+        height: 14px;
+        display: block;
+    }
+    .dhs-hb-line {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        height: 2px;
+        margin-top: -1px;
+        border-radius: 9999px;
+        background-color: currentColor;
+        transform-origin: center center;
+        transition:
+            transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 0.3s ease;
+    }
+    .dhs-hb-line-1 {
+        width: 18px;
+        transform: translateY(-4px) rotate(0deg);
+    }
+    .dhs-hb-line-2 {
+        width: 12px;
+        transform: translateY(4px) rotate(0deg);
+    }
+    #mobile-menu-btn:hover .dhs-hb-line-2 {
+        width: 15px;
+    }
+    #mobile-menu-btn.active .dhs-hb-line-1 {
+        width: 18px;
+        transform: translateY(0) rotate(45deg);
+    }
+    #mobile-menu-btn.active .dhs-hb-line-2 {
+        width: 18px;
+        transform: translateY(0) rotate(-45deg);
+    }
+
+    /* ─── Floating Frosted Navy-Glass Mobile Navigation Sheet (Opsi 1A) ─── */
     #mobile-menu {
-        display: none;
         position: fixed;
-        top: 56px;
+        top: 60px;
         left: 0;
         right: 0;
         bottom: 0;
         z-index: 60;
-        background: #080D15;
-        height: calc(100dvh - 56px);
-        max-height: calc(100dvh - 56px);
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        border-top: 1px solid rgba(197, 168, 128, 0.2);
-        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+        padding: 10px 12px 16px;
+        background: rgba(8, 18, 34, 0.24);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        visibility: hidden;
         opacity: 0;
-        transform: translateY(-8px);
-        transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+        transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                    visibility 0.32s ease;
     }
 
     #mobile-menu.is-open {
-        display: flex;
-        flex-direction: column;
+        visibility: visible;
         opacity: 1;
-        transform: translateY(0);
+        pointer-events: auto;
+    }
+
+    .dhs-mobile-glass-sheet {
+        position: relative;
+        overflow-x: hidden;
+        overflow-y: auto;
+        max-height: calc(100dvh - 84px);
+        -webkit-overflow-scrolling: touch;
+        border-radius: 22px;
+        padding: 14px;
+        background: linear-gradient(165deg, rgba(24, 56, 98, 0.82) 0%, rgba(15, 36, 64, 0.88) 100%);
+        backdrop-filter: blur(26px) saturate(165%);
+        -webkit-backdrop-filter: blur(26px) saturate(165%);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.30),
+            0 28px 64px -16px rgba(8, 18, 34, 0.58);
+        transform: translateY(-12px) scale(0.985);
+        opacity: 0;
+        transition:
+            transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #mobile-menu.is-open .dhs-mobile-glass-sheet {
+        transform: translateY(0) scale(1);
+        opacity: 1;
     }
 
     @media (min-width: 640px) {
         #mobile-menu {
-            top: 73px;
-            height: calc(100dvh - 73px);
-            max-height: calc(100dvh - 73px);
+            top: 68px;
+            padding: 12px 20px 20px;
+        }
+        #mobile-menu .dhs-mobile-glass-sheet {
+            max-width: 520px;
+            max-height: calc(100dvh - 96px);
+            margin: 0 auto;
+            padding: 16px;
         }
     }
 
-    @media (min-width: 768px) {
+    @media (min-width: 1024px) {
         #mobile-menu,
         #mobile-menu.is-open {
             display: none !important;
         }
     }
 
-    /* Ambient Lighting for Mobile Menu */
-    .dhs-mobile-glow-top {
-        position: absolute;
-        top: -60px;
-        right: -40px;
-        width: 260px;
-        height: 260px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(197, 168, 128, 0.18) 0%, transparent 70%);
-        filter: blur(50px);
-        pointer-events: none;
-    }
-    .dhs-mobile-glow-bottom {
-        position: absolute;
-        bottom: -50px;
-        left: -30px;
-        width: 260px;
-        height: 260px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(197, 48, 48, 0.15) 0%, transparent 70%);
-        filter: blur(60px);
-        pointer-events: none;
-    }
-
     /* Staggered Item Cascading Animation */
     .dhs-mobile-item {
         opacity: 0;
-        transform: translateY(12px);
-        transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        transform: translateY(8px);
+        transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #mobile-menu.is-open .dhs-mobile-item:nth-child(1) { transition-delay: 30ms; opacity: 1; transform: translateY(0); }
-    #mobile-menu.is-open .dhs-mobile-item:nth-child(2) { transition-delay: 60ms; opacity: 1; transform: translateY(0); }
-    #mobile-menu.is-open .dhs-mobile-item:nth-child(3) { transition-delay: 90ms; opacity: 1; transform: translateY(0); }
-    #mobile-menu.is-open .dhs-mobile-item:nth-child(4) { transition-delay: 120ms; opacity: 1; transform: translateY(0); }
-    #mobile-menu.is-open .dhs-mobile-item:nth-child(5) { transition-delay: 150ms; opacity: 1; transform: translateY(0); }
-    #mobile-menu.is-open .dhs-mobile-item:nth-child(6) { transition-delay: 180ms; opacity: 1; transform: translateY(0); }
+    #mobile-menu.is-open .dhs-mobile-item { opacity: 1; transform: translateY(0); }
+    #mobile-menu.is-open .dhs-mobile-item:nth-child(1) { transition-delay: 25ms; }
+    #mobile-menu.is-open .dhs-mobile-item:nth-child(2) { transition-delay: 50ms; }
+    #mobile-menu.is-open .dhs-mobile-item:nth-child(3) { transition-delay: 75ms; }
+    #mobile-menu.is-open .dhs-mobile-item:nth-child(4) { transition-delay: 100ms; }
+    #mobile-menu.is-open .dhs-mobile-item:nth-child(5) { transition-delay: 125ms; }
+    #mobile-menu.is-open .dhs-mobile-item:nth-child(6) { transition-delay: 150ms; }
+    #mobile-menu.is-open .dhs-mobile-item:nth-child(7) { transition-delay: 175ms; }
 
-    /* Interactive Nav Card */
+    /* Interactive Frosted Glass Nav Row */
     .dhs-mobile-nav-card {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.65rem 0.85rem;
-        border-radius: 1rem;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.07);
+        padding: 0.6rem 0.8rem;
+        border-radius: 0.9rem;
+        background: transparent;
+        border: 1px solid transparent;
         text-decoration: none;
-        transition: all 0.25s ease;
+        transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .dhs-mobile-nav-card:hover,
     .dhs-mobile-nav-card:active {
-        background: rgba(255, 255, 255, 0.07);
-        border-color: rgba(197, 168, 128, 0.35);
-        transform: translateX(3px);
+        background: rgba(255, 255, 255, 0.10);
+        border-color: rgba(255, 255, 255, 0.16);
+        transform: translateX(2px);
     }
     .dhs-mobile-nav-card.active {
-        background: linear-gradient(90deg, rgba(197, 168, 128, 0.14) 0%, rgba(197, 168, 128, 0.03) 100%);
-        border-color: rgba(197, 168, 128, 0.45);
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.26);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px -8px rgba(0, 0, 0, 0.28);
     }
     .dhs-nav-icon-box {
-        width: 2.25rem;
-        height: 2.25rem;
-        border-radius: 0.75rem;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.65rem;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: #C5A880;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: rgba(255, 255, 255, 0.9);
         transition: all 0.25s ease;
     }
-    .dhs-mobile-nav-card.active .dhs-nav-icon-box,
-    .dhs-mobile-nav-card:hover .dhs-nav-icon-box {
-        background: rgba(197, 168, 128, 0.2);
-        border-color: rgba(197, 168, 128, 0.5);
-        color: #E5C397;
-    }
-    .dhs-nav-index {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.65rem;
-        font-weight: 700;
-        color: #C5A880;
-        letter-spacing: 0.15em;
+    .dhs-mobile-nav-card.active .dhs-nav-icon-box {
+        background: #C53030;
+        border-color: rgba(255, 255, 255, 0.28);
+        color: #ffffff;
     }
     .dhs-nav-title {
         font-size: 0.9rem;
-        font-weight: 600;
-        color: #ffffff;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.94);
         letter-spacing: 0.01em;
         transition: color 0.2s ease;
     }
     .dhs-mobile-nav-card.active .dhs-nav-title {
-        color: #E5C397;
-    }
-    .dhs-nav-desc {
-        font-size: 0.68rem;
-        color: #94a3b8;
-        line-height: 1.25;
-        margin-top: 1px;
+        font-weight: 700;
+        color: #ffffff;
     }
     .dhs-nav-arrow {
-        color: #64748b;
-        font-size: 1.15rem !important;
-        transition: transform 0.2s ease, color 0.2s ease;
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 1.1rem !important;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
     }
     .dhs-mobile-nav-card:hover .dhs-nav-arrow,
     .dhs-mobile-nav-card.active .dhs-nav-arrow {
         transform: translateX(2px);
-        color: #E5C397;
-    }
-    .dhs-active-chip {
-        font-size: 0.55rem;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        padding: 0.15rem 0.45rem;
-        border-radius: 9999px;
-        background: rgba(197, 168, 128, 0.25);
-        color: #E5C397;
-        border: 1px solid rgba(197, 168, 128, 0.5);
+        color: #ffffff;
     }
 
-    /* VIP CTA Card */
-    .dhs-mobile-cta-card {
-        background: linear-gradient(135deg, #A82020 0%, #C53030 45%, #C5A880 100%);
-        border: 1px solid rgba(229, 195, 151, 0.4);
-        box-shadow: 0 10px 25px rgba(197, 48, 48, 0.35);
+    /* Primary Registration Button inside Glass Sheet */
+    .dhs-mobile-cta-btn {
+        background: linear-gradient(135deg, #C53030 0%, #9B2C2C 100%);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        box-shadow: 0 10px 24px -8px rgba(197, 48, 48, 0.55);
+        text-decoration: none;
     }
-    .dhs-cta-sheen {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);
-        transform: translateX(-100%);
-        animation: dhsCtaSheenMotion 5s infinite;
-        pointer-events: none;
-    }
-    @keyframes dhsCtaSheenMotion {
-        0%, 70% { transform: translateX(-100%); }
-        85%, 100% { transform: translateX(100%); }
+    .dhs-mobile-cta-btn:hover {
+        filter: brightness(1.06);
     }
 
-    /* Language Pills */
+    /* Compact Glass Language Pills */
     .dhs-lang-pill {
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.35rem;
-        padding: 0.4rem 0.5rem;
-        border-radius: 0.6rem;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: #cbd5e1;
-        font-size: 0.72rem;
+        gap: 0.3rem;
+        padding: 0.35rem 0.5rem;
+        border-radius: 0.55rem;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 0.68rem;
         font-weight: 600;
         cursor: pointer;
         transition: all 0.2s ease;
     }
     .dhs-lang-pill:hover,
     .dhs-lang-pill:active {
-        background: rgba(197, 168, 128, 0.15);
-        border-color: rgba(197, 168, 128, 0.4);
+        background: rgba(255, 255, 255, 0.22);
+        border-color: rgba(255, 255, 255, 0.36);
         color: #ffffff;
     }
 
@@ -681,24 +696,27 @@
 </style>
 
 <script>
-    /* ─── Mobile menu toggle ─── */
+    /* ─── Mobile menu toggle (Opsi 1A Floating Glass Sheet) ─── */
     function setMobileMenu(open) {
         var menu = document.getElementById('mobile-menu');
         var nav = document.getElementById('main-nav');
-        var icon = document.getElementById('mobile-menu-icon');
         var btn = document.getElementById('mobile-menu-btn');
         if (!menu) return;
         menu.classList.toggle('is-open', !!open);
-        if (open) menu.removeAttribute('hidden');
-        else menu.setAttribute('hidden', '');
+        menu.setAttribute('aria-hidden', open ? 'false' : 'true');
         if (nav) nav.classList.toggle('menu-open', !!open);
-        if (icon) icon.textContent = open ? 'close' : 'menu';
         if (btn) {
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            btn.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
             btn.classList.toggle('active', !!open);
         }
         document.body.style.overflow = open ? 'hidden' : '';
     }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && isMobileMenuOpen()) {
+            closeMobileMenu();
+        }
+    });
     function isMobileMenuOpen() {
         var menu = document.getElementById('mobile-menu');
         return !!(menu && menu.classList.contains('is-open'));
