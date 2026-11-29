@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Layanan Pengurusan ' . $doc['title'] . ' — Denpasar Hotel School')
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) ($doc['description'] ?? ('Panduan syarat, biaya, dan alur pengurusan resmi ' . $doc['title'] . ' di Denpasar Hotel School.'))), 160))
+@section('og_image', !empty($doc['hero_image']) ? $doc['hero_image'] : '/image/hero_registration.jpg')
 
 @push('styles')
 <style>
@@ -29,11 +31,14 @@
     }
     .pd-section-title {
         font-family: 'Playfair Display', serif;
-        font-size: 1.45rem;
+        font-size: 1.2rem;
         font-weight: 700;
         color: #0f172a;
         line-height: 1.3;
         margin-bottom: 0.2rem;
+    }
+    @media (min-width: 640px) {
+        .pd-section-title { font-size: 1.45rem; }
     }
     .pd-section-sub {
         font-size: 0.75rem;
@@ -113,17 +118,20 @@
     .dd-stat-lbl { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #94a3b8; margin-bottom: 0.15rem; }
     .dd-stat-val { font-size: 0.85rem; font-weight: 700; color: #0f172a; line-height: 1.3; }
 
-    /* Hero section 3/4 layar laptop */
+    /* Hero section 3/4 layar laptop, fleksibel di mobile */
     .dd-hero-section {
-        height: 75vh;
-        min-height: 480px;
+        height: auto;
+        min-height: 460px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
     }
     @media (min-width: 768px) {
-        .dd-hero-section { min-height: 580px; }
+        .dd-hero-section {
+            height: 75vh;
+            min-height: 580px;
+        }
     }
 
     /* Jarak pemisah proporsional antara hero section dengan content */
@@ -136,7 +144,7 @@
     }
     @media (max-width: 768px) {
         .dd-content-spacer {
-            padding-top: 2.25rem;
+            padding-top: 2rem;
             padding-bottom: 50px;
         }
     }
@@ -151,13 +159,14 @@
     }
     .dd-sidebar-head {
         background: #0F2440;
-        padding: 1.5rem 1.75rem;
+        padding: 1.35rem 1.5rem;
     }
     .dd-spec-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.95rem 1.5rem;
+        gap: 0.75rem;
+        padding: 0.9rem 1.25rem;
         border-bottom: 1px solid #f1f5f9;
         font-size: 0.85rem;
     }
@@ -238,39 +247,40 @@
     <section class="relative dd-hero-section overflow-hidden bg-slate-950 text-white pt-24 pb-12 md:pt-32 md:pb-16">
         <div class="absolute inset-0 bg-black/60 z-10"></div>
         <img alt="{{ $doc['title'] }}" width="1920" height="1080"
+             fetchpriority="high" decoding="async"
              class="absolute inset-0 w-full h-full object-cover"
              style="will-change: transform;"
              src="{{ !empty($doc['hero_image']) ? $doc['hero_image'] : 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1600' }}">
 
-        <div class="relative z-20 px-6 max-w-5xl mx-auto text-center" data-reveal="fade-up">
+        <div class="relative z-20 px-4 sm:px-6 max-w-5xl mx-auto text-center" data-reveal="fade-up">
 
             {{-- 1. Breadcrumb: rapi, proporsional, margin bawah lega --}}
-            <nav class="inline-flex flex-wrap justify-center items-center gap-2 text-white/80 text-xs font-semibold uppercase tracking-wider bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/15 shadow-sm max-w-full"
-                 style="margin-bottom: 24px;">
+            <nav class="inline-flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 text-white/80 text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-white/10 px-3.5 sm:px-4 py-2 rounded-full backdrop-blur-md border border-white/15 shadow-sm max-w-full"
+                 style="margin-bottom: 20px;">
                 <a href="/" class="hover:text-amber-300 transition-colors flex items-center gap-1.5">
                     <span class="material-icons text-sm leading-none">home</span>Beranda
                 </a>
                 <span class="material-icons text-xs opacity-40">chevron_right</span>
                 <a href="/akademi" class="hover:text-amber-300 transition-colors">Akademi</a>
                 <span class="material-icons text-xs opacity-40">chevron_right</span>
-                <span class="text-amber-400 font-bold truncate max-w-[240px]">{{ $doc['title'] }}</span>
+                <span class="text-amber-400 font-bold truncate max-w-[180px] sm:max-w-[260px]">{{ $doc['title'] }}</span>
             </nav>
 
             {{-- 2. Badges: jarak teratur ke judul --}}
-            <div class="flex items-center justify-center gap-3 flex-wrap" style="margin-bottom: 28px;">
-                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 border border-white/20 backdrop-blur-md text-white shadow-sm">
+            <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap" style="margin-bottom: 22px;">
+                <span class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-white/15 border border-white/20 backdrop-blur-md text-white shadow-sm">
                     <span class="material-icons text-sm text-amber-400">verified</span>
                     {{ $doc['badge'] ?? 'Sertifikasi Resmi' }}
                 </span>
-                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 border border-white/20 backdrop-blur-md text-white shadow-sm">
+                <span class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-white/15 border border-white/20 backdrop-blur-md text-white shadow-sm">
                     <span class="material-icons text-sm text-amber-400">{{ $doc['icon'] }}</span>
                     {{ $doc['category'] ?? 'Sertifikasi Maritim' }}
                 </span>
             </div>
 
             {{-- 3. Title H1: Line-height lapang, jarak antar baris tidak dempet --}}
-            <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-serif font-bold text-white max-w-4xl mx-auto"
-                style="text-shadow: 0 4px 24px rgba(0,0,0,0.85); line-height: 1.45; letter-spacing: 0.02em; margin-bottom: 28px;">
+            <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-serif font-bold text-white max-w-4xl mx-auto leading-[1.3] sm:leading-[1.42]"
+                style="text-shadow: 0 4px 24px rgba(0,0,0,0.85); letter-spacing: 0.02em; margin-bottom: 24px;">
                 Layanan Pengurusan {{ $doc['title'] }}
             </h1>
 
@@ -286,11 +296,11 @@
     </section>
 
     {{-- ══════════════════════════ MAIN CONTENT (Pemisah 10cm) ═════════════════════════════ --}}
-    <div class="dd-bg dd-content-spacer px-5 md:px-8">
+    <div class="dd-bg dd-content-spacer px-4 sm:px-5 md:px-8">
         <div class="max-w-7xl mx-auto">
 
             {{-- ══ STAT STRIP ══ --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-10" data-reveal="fade-up">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-8 sm:mb-10" data-reveal="fade-up">
                 <div class="dd-stat">
                     <div class="dd-stat-icon"><span class="material-icons">schedule</span></div>
                     <div><p class="dd-stat-lbl">Estimasi Waktu</p><p class="dd-stat-val">{{ $doc['waktu'] }}</p></div>
@@ -310,13 +320,13 @@
             </div>
 
             {{-- ══ MAIN GRID (Kiri Konten, Kanan Sidebar) ══ --}}
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
 
                 {{-- ── LEFT: Content Cards (8 cols) — Persis Sesuai Desain Image #3 ── --}}
-                <div class="lg:col-span-8 space-y-8">
+                <div class="lg:col-span-8 space-y-6 sm:space-y-8">
 
                     {{-- Card 1: Deskripsi & Profil Layanan (Matching Image #3 Card 1) --}}
-                    <div class="pd-card p-8 sm:p-10" data-reveal="fade-up">
+                    <div class="pd-card p-5 sm:p-8 md:p-10" data-reveal="fade-up">
                         <div class="flex items-start gap-4 mb-7">
                             <div class="pd-icon-wrap">
                                 <span class="material-icons">menu_book</span>
@@ -366,7 +376,7 @@
                     </div>
 
                     {{-- Card 2: Persyaratan Berkas (Matching Image #3 Card 2) --}}
-                    <div class="pd-card p-8 sm:p-10" data-reveal="fade-up" data-delay="100">
+                    <div class="pd-card p-5 sm:p-8 md:p-10" data-reveal="fade-up" data-delay="100">
                         <div class="flex items-start gap-4 mb-7">
                             <div class="pd-icon-wrap">
                                 <span class="material-icons">fact_check</span>
@@ -407,7 +417,7 @@
                     </div>
 
                     {{-- Card 3: Alur Pengurusan --}}
-                    <div class="pd-card p-8 sm:p-10" data-reveal="fade-up" data-delay="150">
+                    <div class="pd-card p-5 sm:p-8 md:p-10" data-reveal="fade-up" data-delay="150">
                         <div class="flex items-start gap-4 mb-7">
                             <div class="pd-icon-wrap">
                                 <span class="material-icons">route</span>
@@ -439,7 +449,7 @@
 
                     {{-- Card 4: FAQ (Pertanyaan Umum) --}}
                     @if(isset($doc['faq']) && count($doc['faq']) > 0)
-                    <div class="pd-card p-8 sm:p-10" data-reveal="fade-up" data-delay="200">
+                    <div class="pd-card p-5 sm:p-8 md:p-10" data-reveal="fade-up" data-delay="200">
                         <div class="flex items-start gap-4 mb-7">
                             <div class="pd-icon-wrap">
                                 <span class="material-icons">quiz</span>

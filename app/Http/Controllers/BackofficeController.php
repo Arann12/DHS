@@ -1318,11 +1318,17 @@ class BackofficeController extends Controller
             ->pluck('setting_value', 'setting_key')
             ->toArray();
 
+        $regRecord = HomepageSection::where('section_key', 'registration_form_settings')->first();
+        $regSettings = $regRecord
+            ? (is_array($regRecord->section_content) ? $regRecord->section_content : (json_decode($regRecord->section_content ?? '[]', true) ?? []))
+            : [];
+
         return view('backoffice.admisi', [
-            'user'       => session('backoffice_user'),
-            'admissions' => $admissions,
-            'programs'   => $programs,
-            'helpdesk'   => $helpdesk
+            'user'        => session('backoffice_user'),
+            'admissions'  => $admissions,
+            'programs'    => $programs,
+            'helpdesk'    => $helpdesk,
+            'regSettings' => $regSettings,
         ]);
     }
 
@@ -1342,8 +1348,48 @@ class BackofficeController extends Controller
             );
         }
 
+        if ($request->has('form_settings') && is_array($request->input('form_settings'))) {
+            $rawForm = $request->input('form_settings');
+            $existingRecord = HomepageSection::where('section_key', 'registration_form_settings')->first();
+            $existing = $existingRecord
+                ? (is_array($existingRecord->section_content) ? $existingRecord->section_content : (json_decode($existingRecord->section_content ?? '[]', true) ?? []))
+                : [];
+
+            $allowedStrKeys = [
+                'hero_image', 'hero_title', 'hero_subtitle',
+                'form_badge', 'form_title', 'form_desc', 'submit_text',
+            ];
+            foreach ($allowedStrKeys as $sk) {
+                if (array_key_exists($sk, $rawForm)) {
+                    $existing[$sk] = is_string($rawForm[$sk]) ? trim($rawForm[$sk]) : '';
+                }
+            }
+
+            if (isset($rawForm['fields']) && is_array($rawForm['fields'])) {
+                $cleanFields = [];
+                foreach ($rawForm['fields'] as $fkey => $fval) {
+                    if (is_string($fkey) && is_array($fval)) {
+                        $cleanFields[$fkey] = [
+                            'label'       => isset($fval['label']) ? trim((string) $fval['label']) : '',
+                            'placeholder' => isset($fval['placeholder']) ? trim((string) $fval['placeholder']) : '',
+                        ];
+                    }
+                }
+                $existing['fields'] = $cleanFields;
+            }
+
+            HomepageSection::updateOrCreate(
+                ['section_key' => 'registration_form_settings'],
+                [
+                    'section_title'   => 'Pengaturan Formulir Pendaftaran',
+                    'section_content' => $existing,
+                    'is_active'       => 1,
+                ]
+            );
+        }
+
         $this->logActivity('update', 'footer_settings');
-        return response()->json(['success' => true, 'message' => 'Kontak helpdesk berhasil diperbarui.']);
+        return response()->json(['success' => true, 'message' => 'Pengaturan halaman pendaftaran & helpdesk berhasil diperbarui.']);
     }
 
     public function admisiUpdate(Request $request, $id)

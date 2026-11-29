@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('title', $article->title . ' — Denpasar Hotel School')
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) ($article->excerpt ?: $article->content ?: $article->title)), 160))
+@section('og_image', $article->thumbnail_url ?: '/image/hero_registration.jpg')
+@section('og_type', 'article')
 
 @push('styles')
 <style>
@@ -69,18 +72,18 @@
     <!-- ════════════════════════════════════════════════════════════════
          EDITORIAL HERO (DARK NAVY + PHOTO + RED CATEGORY ACCENT)
     ═════════════════════════════════════════════════════════════════ -->
-    <section class="relative min-h-[460px] md:min-h-[520px] flex items-center justify-center text-center overflow-hidden bg-dhs-darknavy pt-28 md:pt-32 pb-28">
+    <section class="relative min-h-[440px] md:min-h-[520px] flex items-center justify-center text-center overflow-hidden bg-dhs-darknavy pt-24 sm:pt-28 md:pt-32 pb-24 sm:pb-28">
         @if($article->thumbnail_url)
-            <img alt="{{ $article->title }}" class="detail-hero-bg absolute inset-0 w-full h-full object-cover opacity-35" src="{{ $article->thumbnail_url }}">
+            <img alt="{{ $article->title }}" fetchpriority="high" decoding="async" class="detail-hero-bg absolute inset-0 w-full h-full object-cover opacity-35" src="{{ $article->thumbnail_url }}">
         @else
-            <img alt="News" class="detail-hero-bg absolute inset-0 w-full h-full object-cover opacity-30" src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1600&auto=format&fit=crop">
+            <img alt="News" fetchpriority="high" decoding="async" class="detail-hero-bg absolute inset-0 w-full h-full object-cover opacity-30" src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1600&auto=format&fit=crop">
         @endif
         <div class="absolute inset-0 bg-gradient-to-b from-[#0F2440]/90 via-[#1A365D]/85 to-[#0F2440]/95 z-10"></div>
         <div class="detail-grid-bg absolute inset-0 z-10 pointer-events-none opacity-60"></div>
 
-        <div class="relative z-20 px-6 max-w-4xl mx-auto text-white" data-reveal="fade-up">
+        <div class="relative z-20 px-4 sm:px-6 max-w-4xl mx-auto text-white" data-reveal="fade-up">
             <!-- Breadcrumb -->
-            <div class="mb-5 inline-flex items-center space-x-2 justify-center text-white/75 text-xs font-semibold uppercase tracking-[0.16em]">
+            <div class="mb-4 sm:mb-5 inline-flex flex-wrap items-center gap-1.5 sm:space-x-2 justify-center text-white/75 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em]">
                 <a class="hover:text-white transition-colors" href="/"><span data-id="Beranda" data-en="Home">Beranda</span></a>
                 <span class="material-icons text-sm text-primary">chevron_right</span>
                 <a class="hover:text-white transition-colors" href="/berita"><span data-id="Berita" data-en="News">Berita</span></a>
@@ -96,18 +99,18 @@
                 </span>
             </div>
 
-            <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white mb-6 leading-[1.15]">
+            <h1 class="text-2xl sm:text-4xl md:text-5xl font-serif font-bold text-white mb-5 sm:mb-6 leading-[1.2] sm:leading-[1.15]">
                 {{ $article->title }}
             </h1>
 
             <!-- Meta Strip -->
-            <div class="inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-white/90 text-xs sm:text-sm">
+            <div class="inline-flex flex-wrap items-center justify-center gap-x-3.5 sm:gap-x-4 gap-y-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl sm:rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-white/90 text-xs sm:text-sm max-w-full">
                 @if($article->author)
                 <span class="inline-flex items-center gap-1.5 font-medium">
                     <span class="material-icons text-base text-white/80">person_outline</span>
                     <span>{{ $article->author->name }}</span>
                 </span>
-                <span class="w-1 h-1 bg-white/40 rounded-full"></span>
+                <span class="w-1 h-1 bg-white/40 rounded-full hidden sm:inline-block"></span>
                 @endif
                 <span class="inline-flex items-center gap-1.5">
                     <span class="material-icons text-base text-white/80">calendar_today</span>
@@ -130,43 +133,44 @@
     <!-- ════════════════════════════════════════════════════════════════
          ELEVATED WHITE READING CANVAS
     ═════════════════════════════════════════════════════════════════ -->
-    <div class="bg-[#F7FAFC] pb-20 px-4 sm:px-6 md:px-12">
-        <article id="article-body-root" class="relative z-20 -mt-16 max-w-[860px] mx-auto bg-white rounded-2xl shadow-[0_20px_50px_-15px_rgba(15,36,64,0.14)] border border-slate-200/80 overflow-hidden">
+    <div class="bg-[#F7FAFC] pb-16 sm:pb-20 px-4 sm:px-6 md:px-12">
+        <article id="article-body-root" class="relative z-20 -mt-14 sm:-mt-16 max-w-[860px] mx-auto bg-white rounded-2xl shadow-[0_20px_50px_-15px_rgba(15,36,64,0.14)] border border-slate-200/80 overflow-hidden">
             <!-- Top DHS Navy + Red Accent Line -->
             <div class="h-1 w-full bg-dhs-navy flex">
                 <span class="w-1/4 h-full bg-primary"></span>
             </div>
 
-            <div class="p-6 sm:p-10 md:p-14">
+            <div class="p-5 sm:p-10 md:p-14">
                 {{-- Featured Image inside Reading Frame --}}
                 @if($article->thumbnail_url)
-                <figure class="mb-9 -mx-2 sm:mx-0 overflow-hidden rounded-xl border border-slate-200/70">
+                <figure class="mb-7 sm:mb-9 -mx-1 sm:mx-0 overflow-hidden rounded-xl border border-slate-200/70">
                     <img src="{{ $article->thumbnail_url }}"
                          alt="{{ $article->title }}"
+                         decoding="async"
                          class="w-full max-h-[460px] object-cover">
                 </figure>
                 @endif
 
                 {{-- Excerpt --}}
                 @if($article->excerpt)
-                <div class="mb-9 p-5 sm:p-6 rounded-xl bg-dhs-lightblue/55 border-l-4 border-primary text-dhs-darknavy text-base sm:text-lg leading-relaxed font-medium">
+                <div class="mb-7 sm:mb-9 p-4 sm:p-6 rounded-xl bg-dhs-lightblue/55 border-l-4 border-primary text-dhs-darknavy text-sm sm:text-lg leading-relaxed font-medium">
                     {{ $article->excerpt }}
                 </div>
                 @endif
 
                 {{-- Content --}}
-                <div class="prose prose-lg max-w-none text-slate-700 leading-relaxed">
+                <div class="prose prose-sm sm:prose-lg max-w-none text-slate-700 leading-relaxed break-words">
                     {!! $article->content !!}
                 </div>
 
                 {{-- Share Article Section (Direct Inline UX) --}}
-                <div class="mt-12 pt-8 border-t border-slate-200/80">
+                <div class="mt-10 sm:mt-12 pt-7 sm:pt-8 border-t border-slate-200/80">
                     <p class="text-sm font-bold text-dhs-darknavy mb-5 flex items-center gap-2">
                         <span class="material-icons text-primary text-base">share</span>
                         <span data-id="Bagikan artikel ini melalui:" data-en="Share this article via:">Bagikan artikel ini melalui:</span>
                     </p>
 
-                    <div style="display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+                    <div class="flex items-center gap-4 sm:gap-6 flex-wrap">
                         {{-- Facebook --}}
                         <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url('/berita/' . $article->slug)) }}" target="_blank" rel="noopener" title="Bagikan ke Facebook" class="group" style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-decoration: none; transition: transform 0.2s ease;">
                             <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #1877F2; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(24, 119, 242, 0.3); transition: all 0.2s ease;" class="group-hover:scale-105 group-hover:shadow-lg">
@@ -258,6 +262,7 @@
                     <div class="relative aspect-[16/10] overflow-hidden bg-slate-100">
                         <img class="w-full h-full object-cover related-img-zoom"
                              alt="{{ $rel->title }}"
+                             loading="lazy" decoding="async"
                              src="{{ $rel->thumbnail_url ?? 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=800' }}">
                         <div class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-dhs-darknavy text-[10px] font-bold uppercase tracking-[0.14em] shadow-sm">
                             <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>

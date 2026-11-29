@@ -42,6 +42,7 @@ Route::get('/program', function (\Illuminate\Http\Request $request) {
     return redirect($cat ? '/akademi?filter=' . urlencode((string) $cat) : '/akademi', 301);
 });
 Route::get('/program/{slug}',   [FrontendController::class, 'detailProgram']);
+Route::get('/sitemap.xml',      [FrontendController::class, 'sitemap']);
 
 
 /*

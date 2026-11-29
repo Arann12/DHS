@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Berita & Artikel — Denpasar Hotel School')
+@section('meta_description', 'Berita terbaru, kisah sukses alumni kapal pesiar & perhotelan internasional, jadwal admisi, serta kegiatan kampus Denpasar Hotel School.')
+@section('og_image', $beritaHero['bg_image'] ?? '/image/hero_registration.jpg')
 
 @push('styles')
 <style>

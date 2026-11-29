@@ -33,8 +33,13 @@ class FrontendController extends Controller
         $siteName = $footerSettings['site_name'] ?? 'Denpasar Hotel School';
         $tagline = $footerSettings['tagline'] ?? '"Transforming Into Excellent"';
         $navLogo = $branding['logo_primary'] ?? '/image/LogoDHS.png';
+        $navMenus = \App\Models\NavigationMenu::whereNull('parent_id')
+            ->where('is_active', 1)
+            ->whereIn('menu_type', ['header', 'both'])
+            ->orderBy('display_order')
+            ->get();
 
-        return compact('footerSettings', 'branding', 'siteName', 'tagline', 'navLogo');
+        return compact('footerSettings', 'branding', 'siteName', 'tagline', 'navLogo', 'navMenus');
     }
 
     private function moveUploadedFile($file, string $dir, string $name): void
@@ -261,9 +266,14 @@ class FrontendController extends Controller
             ->pluck('setting_value', 'setting_key')
             ->toArray();
 
+        $regRecord = HomepageSection::where('section_key', 'registration_form_settings')->first();
+        $regSettings = $regRecord
+            ? (is_array($regRecord->section_content) ? $regRecord->section_content : (json_decode($regRecord->section_content ?? '[]', true) ?? []))
+            : [];
+
         $shared = $this->shared();
 
-        return view('registration', array_merge($shared, compact('categories', 'helpdesk')));
+        return view('registration', array_merge($shared, compact('categories', 'helpdesk', 'regSettings')));
     }
 
     private function parseRupiahAmount($value): float
@@ -1040,6 +1050,94 @@ class FrontendController extends Controller
         $shared = $this->shared();
 
         return view('program-detail', array_merge($shared, compact('program', 'relatedPrograms', 'cms')));
+    }
+
+    /**
+     * Dynamic XML Sitemap for Search Engines
+     * Route: /sitemap.xml
+     */
+    public function sitemap()
+    {
+        $urls = [];
+        $today = now()->toAtomString();
+
+        $staticPages = [
+            ['loc' => url('/'),                     'priority' => '1.0', 'changefreq' => 'weekly'],
+            ['loc' => url('/tentang-kami'),         'priority' => '0.8', 'changefreq' => 'monthly'],
+            ['loc' => url('/akademi'),              'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => url('/layanan'),              'priority' => '0.8', 'changefreq' => 'monthly'],
+            ['loc' => url('/berita'),               'priority' => '0.8', 'changefreq' => 'daily'],
+            ['loc' => url('/faq'),                  'priority' => '0.7', 'changefreq' => 'monthly'],
+            ['loc' => url('/karier'),               'priority' => '0.7', 'changefreq' => 'monthly'],
+            ['loc' => url('/formulir-pendaftaran'), 'priority' => '0.9', 'changefreq' => 'monthly'],
+        ];
+        foreach ($staticPages as $sp) {
+            $urls[] = array_merge($sp, ['lastmod' => $today]);
+        }
+
+        foreach (Program::where('is_active', 1)->orderBy('display_order')->get(['slug', 'updated_at']) as $prog) {
+            if (!empty($prog->slug)) {
+                $urls[] = [
+                    'loc'        => url('/program/' . $prog->slug),
+                    'lastmod'    => ($prog->updated_at ?? now())->toAtomString(),
+                    'changefreq' => 'monthly',
+                    'priority'   => '0.8',
+                ];
+            }
+        }
+
+        foreach (NewsArticle::where('status', 'dipublikasikan')->orderBy('published_at', 'desc')->get(['slug', 'updated_at', 'published_at']) as $art) {
+            if (!empty($art->slug)) {
+                $urls[] = [
+                    'loc'        => url('/berita/' . $art->slug),
+                    'lastmod'    => ($art->updated_at ?? $art->published_at ?? now())->toAtomString(),
+                    'changefreq' => 'monthly',
+                    'priority'   => '0.7',
+                ];
+            }
+        }
+
+        $schSlugs = ['beasiswa-prestasi', 'beasiswa-stt', 'beasiswa-khusus'];
+        $schRecord = AboutPage::where('section_key', 'academy_scholarships')->first();
+        $schData = $schRecord ? (is_array($schRecord->section_content) ? $schRecord->section_content : (json_decode($schRecord->section_content ?? '[]', true) ?? [])) : [];
+        if (!empty($schData['cards']) && is_array($schData['cards'])) {
+            foreach ($schData['cards'] as $c) {
+                if (!empty($c['slug'])) {
+                    $schSlugs[] = ltrim((string) $c['slug'], '/');
+                }
+            }
+        }
+        foreach (array_unique($schSlugs) as $sSlug) {
+            $urls[] = [
+                'loc'        => url('/beasiswa/' . $sSlug),
+                'lastmod'    => $today,
+                'changefreq' => 'monthly',
+                'priority'   => '0.7',
+            ];
+        }
+
+        foreach (['passport', 'bst', 'sdsd', 'ccm', 'ssat', 'pscrb', 'c1d-visa'] as $docSlug) {
+            $urls[] = [
+                'loc'        => url('/dokumen/' . $docSlug),
+                'lastmod'    => $today,
+                'changefreq' => 'monthly',
+                'priority'   => '0.6',
+            ];
+        }
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach ($urls as $u) {
+            $xml .= "  <url>\n";
+            $xml .= '    <loc>' . htmlspecialchars($u['loc'], ENT_XML1, 'UTF-8') . "</loc>\n";
+            $xml .= '    <lastmod>' . htmlspecialchars($u['lastmod'], ENT_XML1, 'UTF-8') . "</lastmod>\n";
+            $xml .= '    <changefreq>' . $u['changefreq'] . "</changefreq>\n";
+            $xml .= '    <priority>' . $u['priority'] . "</priority>\n";
+            $xml .= "  </url>\n";
+        }
+        $xml .= "</urlset>\n";
+
+        return response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
 }

@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Formulir Pengajuan Layanan & Beasiswa — Denpasar Hotel School')
+@section('meta_description', $formSettings['notice_text'] ?? 'Pengajuan online Beasiswa Prestasi, STT/Desa, Beasiswa Khusus, serta pengurusan dokumen resmi Passport, BST, SDSD, CCM, SSAT, PSCRB, dan C1/D Visa di Denpasar Hotel School.')
+@section('og_image', !empty($formSettings['hero_image']) ? $formSettings['hero_image'] : '/image/hero_registration.jpg')
 
 @section('content')
 
@@ -77,33 +79,33 @@ if (isset($categories) && $categories->count() > 0) {
 @endphp
 
 <!-- Hero Section (Exact Match to registration.blade.php) -->
-<section class="relative h-[75vh] min-h-[520px] flex items-center justify-center text-center overflow-hidden">
+<section class="relative h-[60vh] sm:h-[75vh] min-h-[430px] sm:min-h-[520px] flex items-center justify-center text-center overflow-hidden">
     <div class="absolute inset-0 bg-black/55 z-10"></div>
-    <img alt="DHS Layanan Hero" class="absolute inset-0 w-full h-full object-cover"
+    <img alt="DHS Layanan Hero" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high" decoding="async"
         src="{{ !empty($formSettings['hero_image']) ? $formSettings['hero_image'] : '/image/hero_registration.jpg' }}">
 
-    <div class="relative z-20 px-6 max-w-5xl mx-auto pt-36 sm:pt-40 text-white" data-reveal="fade-up">
-        <div class="mb-6 inline-flex items-center space-x-2 justify-center text-white/90 text-xs font-semibold uppercase tracking-wider" style="text-shadow: 0 1px 3px rgba(0,0,0,0.8);">
+    <div class="relative z-20 px-4 sm:px-6 max-w-5xl mx-auto pt-24 sm:pt-36 md:pt-40 text-white" data-reveal="fade-up">
+        <div class="mb-5 sm:mb-6 inline-flex flex-wrap items-center gap-1.5 sm:space-x-2 justify-center text-white/90 text-[11px] sm:text-xs font-semibold uppercase tracking-wider" style="text-shadow: 0 1px 3px rgba(0,0,0,0.8);">
             <a class="hover:text-white transition-colors" href="/"><span data-id="Beranda" data-en="Home">Beranda</span></a>
             <span class="material-icons text-sm text-white/60">chevron_right</span>
             <span class="text-white font-bold"><span data-id="Formulir Layanan" data-en="Service Form">Formulir Layanan</span></span>
         </div>
-        <h1 class="text-4xl md:text-6xl lg:text-7xl font-serif font-bold text-white mb-6 leading-[1.1]" style="text-shadow: 0 3px 12px rgba(0,0,0,0.85);">
+        <h1 class="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-white mb-4 sm:mb-6 leading-[1.12]" style="text-shadow: 0 3px 12px rgba(0,0,0,0.85);">
             <span>{{ $formSettings['header_title'] ?? 'Formulir Pengajuan Beasiswa & Dokumen' }}</span>
         </h1>
-        <p class="text-xs md:text-sm uppercase tracking-[0.25em] text-white/90 font-medium max-w-2xl mx-auto" style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">
+        <p class="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.2em] sm:tracking-[0.25em] text-white/90 font-medium max-w-2xl mx-auto" style="text-shadow: 0 2px 6px rgba(0,0,0,0.85);">
             <span>{{ $formSettings['header_subtitle'] ?? 'Pilih Jenis Pengajuan & Daftarkan Diri Anda secara Online di DHS' }}</span>
         </p>
     </div>
 </section>
 
 <!-- Main Form Section (Exact Match to registration.blade.php) -->
-<main class="pt-16 pb-24 bg-[#F7FAFC]">
-    <section class="max-w-[850px] mx-auto px-5 md:px-8">
-        <div class="bg-white border border-black/10 rounded-2xl p-8 md:p-12 shadow-md">
+<main class="pt-8 sm:pt-16 pb-16 sm:pb-24 bg-[#F7FAFC]">
+    <section class="max-w-[850px] mx-auto px-4 sm:px-5 md:px-8">
+        <div class="bg-white border border-black/10 rounded-2xl p-5 sm:p-8 md:p-12 shadow-md">
 
             <!-- Title Header -->
-            <div class="text-center mb-10">
+            <div class="text-center mb-8 sm:mb-10">
                 <span class="text-[0.7rem] uppercase tracking-[0.2em] font-bold text-primary mb-2 block">
                     {{ $formSettings['badge_text'] ?? 'PENGAJUAN ONLINE DHS' }}
                 </span>
@@ -272,13 +274,13 @@ if (isset($categories) && $categories->count() > 0) {
                 <!-- ================= DROPDOWN OPSI DOKUMEN ================= -->
                 <div id="panel-dokumen-options" class="space-y-6 hidden">
                     <!-- Informational Banner for Documents -->
-                    <div class="p-5 bg-gradient-to-r from-sky-50 to-blue-50/80 border border-sky-200/80 rounded-2xl flex items-start gap-4 shadow-sm">
+                    <div class="p-4 sm:p-5 bg-gradient-to-r from-sky-50 to-blue-50/80 border border-sky-200/80 rounded-2xl flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4 shadow-sm">
                         <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shrink-0 shadow-md">
                             <span class="material-icons text-xl">description</span>
                         </div>
-                        <div class="space-y-1 text-xs text-slate-700">
-                            <h4 class="font-bold text-sm text-dhs-navy flex items-center gap-2">
-                                Layanan Pengurusan Dokumen Sertifikasi Resmi DHS
+                        <div class="space-y-1 text-xs text-slate-700 min-w-0">
+                            <h4 class="font-bold text-sm text-dhs-navy flex flex-wrap items-center gap-2">
+                                <span>Layanan Pengurusan Dokumen Sertifikasi Resmi DHS</span>
                                 <span class="text-[0.65rem] font-semibold px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full">Resmi &amp; Terdaftar</span>
                             </h4>
                             <p class="leading-relaxed text-slate-600">
@@ -329,14 +331,14 @@ if (isset($categories) && $categories->count() > 0) {
                     </label>
 
                     <!-- Informasi & Langkah-langkah Pengumpulan -->
-                    <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-5 space-y-3">
-                        <div class="flex items-center justify-between">
+                    <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-4 sm:p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
                             <p class="text-xs font-bold uppercase tracking-wider text-blue-900 flex items-center gap-1.5">
-                                <span class="material-icons text-base text-blue-600">info</span>
-                                Langkah-Langkah Pengiriman Berkas Drive:
+                                <span class="material-icons text-base text-blue-600 shrink-0">info</span>
+                                <span>Langkah-Langkah Pengiriman Berkas Drive:</span>
                             </p>
                             <a href="https://drive.google.com" target="_blank" rel="noopener"
-                               class="inline-flex items-center gap-1 px-3 py-1 bg-white border border-blue-300 rounded text-[0.7rem] font-bold text-blue-700 hover:bg-blue-100 transition-colors">
+                               class="inline-flex items-center gap-1 px-3 py-1 bg-white border border-blue-300 rounded text-[0.7rem] font-bold text-blue-700 hover:bg-blue-100 transition-colors shrink-0">
                                 <span class="material-icons text-xs">open_in_new</span>
                                 Buka Drive
                             </a>
@@ -352,23 +354,23 @@ if (isset($categories) && $categories->count() > 0) {
                     <!-- Clean Checklist Berkas Beasiswa (Tanpa Kotak Dalam) -->
                     <div id="checklist-beasiswa-info" class="bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-3" style="font-family: 'Inter', sans-serif !important;">
                         <div class="flex items-center gap-2 border-b border-slate-200/80 pb-2.5">
-                            <span class="material-icons text-amber-600 text-sm">assignment_turned_in</span>
+                            <span class="material-icons text-amber-600 text-sm shrink-0">assignment_turned_in</span>
                             <span class="font-bold text-xs uppercase tracking-wider text-slate-800" style="font-size: 12px !important; font-family: 'Inter', sans-serif !important;">
                                 Dokumen Persyaratan Pengajuan Beasiswa
                             </span>
                         </div>
 
                         <div class="space-y-2.5 text-xs text-slate-700" style="font-family: 'Inter', sans-serif !important;">
-                            <div class="flex items-start gap-2" style="font-size: 12px !important;">
-                                <span class="font-bold text-slate-900 shrink-0">🏆 Beasiswa Prestasi:</span>
+                            <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2" style="font-size: 12px !important;">
+                                <span class="font-bold text-slate-900 sm:shrink-0">🏆 Beasiswa Prestasi:</span>
                                 <span class="text-slate-600">Pas Foto, KTP/Kartu Pelajar, Kartu Keluarga, Rapor/Ijazah, &amp; Sertifikat Prestasi.</span>
                             </div>
-                            <div class="flex items-start gap-2" style="font-size: 12px !important;">
-                                <span class="font-bold text-slate-900 shrink-0">👥 Beasiswa STT / Desa:</span>
+                            <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2" style="font-size: 12px !important;">
+                                <span class="font-bold text-slate-900 sm:shrink-0">👥 Beasiswa STT / Desa:</span>
                                 <span class="text-slate-600">Pas Foto, KTP, Kartu Keluarga, Rapor/Ijazah, &amp; Rekomendasi Bendesa Adat.</span>
                             </div>
-                            <div class="flex items-start gap-2" style="font-size: 12px !important;">
-                                <span class="font-bold text-slate-900 shrink-0">🎓 Beasiswa Khusus:</span>
+                            <div class="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2" style="font-size: 12px !important;">
+                                <span class="font-bold text-slate-900 sm:shrink-0">🎓 Beasiswa Khusus:</span>
                                 <span class="text-slate-600">Pas Foto, KTP, Kartu Keluarga, Rapor/Ijazah, &amp; Surat Keterangan Tidak Mampu.</span>
                             </div>
                         </div>
@@ -426,11 +428,11 @@ if (isset($categories) && $categories->count() > 0) {
                             </label>
                             <p class="text-xs text-muted-light mb-2">Format: JPG, PNG, atau PDF (maks. 2MB)</p>
                             <div class="border-2 border-dashed border-black/15 rounded-lg px-4 py-4 flex items-center gap-3 hover:border-primary/40 transition-colors cursor-pointer" onclick="document.getElementById('bukti_pembayaran_layanan').click()">
-                                <span class="material-icons text-muted-light">upload_file</span>
-                                <div class="flex-1">
+                                <span class="material-icons text-muted-light shrink-0">upload_file</span>
+                                <div class="flex-1 min-w-0">
                                     <input type="file" id="bukti_pembayaran_layanan" name="bukti_pembayaran" accept=".jpg,.jpeg,.png,.pdf"
                                         class="hidden" onchange="showLayananFileName(this, 'label-bukti-layanan')">
-                                    <span id="label-bukti-layanan" class="text-sm text-muted-light">Choose File | No file chosen</span>
+                                    <span id="label-bukti-layanan" class="block truncate text-sm text-muted-light">Choose File | No file chosen</span>
                                 </div>
                             </div>
                         </div>
@@ -462,7 +464,7 @@ if (isset($categories) && $categories->count() > 0) {
                         @foreach(['Keluarga', 'Teman', 'Lembaga Tempat Belajar atau Kerja', 'Media Sosial', 'Situs Denpasar Hotel School', 'Pameran Pendidikan', 'Lainnya'] as $src)
                         <label class="flex items-center gap-3 cursor-pointer group">
                             <input type="checkbox" name="sumber_info[]" value="{{ $src }}"
-                                class="w-4 h-4 accent-primary"
+                                class="w-4 h-4 accent-primary shrink-0"
                                 {{ in_array($src, old('sumber_info', [])) ? 'checked' : '' }}>
                             <span class="text-sm text-text-light group-hover:text-primary transition-colors">{{ $src }}</span>
                         </label>
@@ -471,13 +473,13 @@ if (isset($categories) && $categories->count() > 0) {
                 </div>
 
                 <!-- FORM ACTION BUTTONS (Exact match to registration.blade.php) -->
-                <div class="flex justify-end gap-3 pt-6 border-t border-black/10">
+                <div class="flex flex-wrap justify-end gap-3 pt-6 border-t border-black/10">
                     <button type="reset" onclick="resetFormState()"
-                        class="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 border border-black/10 text-text-light text-xs font-semibold rounded transition-all">
+                        class="px-5 sm:px-6 py-2.5 bg-gray-100 hover:bg-gray-200 border border-black/10 text-text-light text-xs font-semibold rounded transition-all">
                         <span>Batal</span>
                     </button>
                     <button type="submit"
-                        class="px-8 py-2.5 bg-dhs-navy hover:bg-primary text-white text-xs font-bold rounded transition-all shadow-sm flex items-center gap-2">
+                        class="px-6 sm:px-8 py-2.5 bg-dhs-navy hover:bg-primary text-white text-xs font-bold rounded transition-all shadow-sm flex items-center gap-2">
                         <span id="btn-submit-text">Kirim Pengajuan</span>
                         <span class="material-icons text-sm">send</span>
                     </button>
@@ -497,24 +499,24 @@ if (isset($categories) && $categories->count() > 0) {
     $emailAddr = $formSettings['helpdesk_email'] ?? ($helpdesk['helpdesk_email'] ?? ($footerSettings['email_denpasar'] ?? 'dhsvokasi@gmail.com'));
     $serviceHours = $formSettings['helpdesk_hours'] ?? ($helpdesk['helpdesk_hours'] ?? 'Senin – Sabtu: 08:00 – 17:00 WITA');
 @endphp
-<section class="bg-dhs-lightblue py-16 px-6 md:px-16">
+<section class="bg-dhs-lightblue py-12 sm:py-16 px-4 sm:px-6 md:px-16">
     <div class="max-w-[850px] mx-auto">
-        <div class="bg-white border border-black/10 rounded-2xl p-8 md:p-10 shadow-sm">
-            <div class="flex flex-col md:flex-row md:items-center gap-8">
+        <div class="bg-white border border-black/10 rounded-2xl p-6 sm:p-8 md:p-10 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center gap-6 sm:gap-8">
                 <div class="flex-1">
                     <span class="text-[0.7rem] uppercase tracking-[0.2em] font-bold text-primary mb-2 block">BUTUH BANTUAN?</span>
                     <h3 class="text-2xl md:text-3xl font-serif font-bold text-dhs-navy mb-2 leading-tight">Hubungi Tim Admisi</h3>
                     <p class="text-sm text-muted-light">Tim helpdesk kami siap menjawab pertanyaan Anda seputar pengajuan beasiswa dan dokumen.</p>
                 </div>
-                <div class="flex flex-col gap-4 md:min-w-[260px]">
+                <div class="flex flex-col gap-3 sm:gap-4 md:min-w-[260px]">
                     <a href="https://wa.me/{{ $waClean }}" target="_blank"
                         class="flex items-center gap-4 p-4 border border-black/10 rounded-xl hover:border-primary/40 hover:shadow-md transition-all group">
                         <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
                             <span class="material-icons text-green-600 text-xl">chat</span>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-[0.65rem] uppercase tracking-widest text-muted-light font-semibold">WhatsApp</p>
-                            <p class="text-sm font-bold text-dhs-navy group-hover:text-primary transition-colors">{{ $waNum }}</p>
+                            <p class="text-sm font-bold text-dhs-navy group-hover:text-primary transition-colors break-words">{{ $waNum }}</p>
                         </div>
                     </a>
                     <a href="mailto:{{ $emailAddr }}"
@@ -522,9 +524,9 @@ if (isset($categories) && $categories->count() > 0) {
                         <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
                             <span class="material-icons text-blue-600 text-xl">email</span>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-[0.65rem] uppercase tracking-widest text-muted-light font-semibold">Email</p>
-                            <p class="text-sm font-bold text-dhs-navy group-hover:text-primary transition-colors">{{ $emailAddr }}</p>
+                            <p class="text-sm font-bold text-dhs-navy group-hover:text-primary transition-colors break-all">{{ $emailAddr }}</p>
                         </div>
                     </a>
                 </div>

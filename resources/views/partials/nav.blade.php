@@ -1,3 +1,105 @@
+@php
+    $defaultNavItems = [
+        ['label' => 'Beranda',              'url' => '/'],
+        ['label' => 'Tentang Kami',         'url' => '/tentang-kami'],
+        ['label' => 'Akademi',              'url' => '/akademi'],
+        ['label' => 'Layanan',              'url' => '/layanan'],
+        ['label' => 'Berita',               'url' => '/berita'],
+        ['label' => 'FAQ',                  'url' => '/faq'],
+        ['label' => 'Formulir Pendaftaran', 'url' => '/formulir-pendaftaran'],
+    ];
+
+    if (isset($navMenus) && $navMenus instanceof \Illuminate\Support\Collection && $navMenus->count() > 0) {
+        $resolvedNavItems = $navMenus->map(function ($m) {
+            $u = trim((string) ($m->menu_url ?: '/'));
+            if ($u === '/tentang') $u = '/tentang-kami';
+            if ($u === '/cara-mendaftar') $u = '/formulir-pendaftaran';
+            return [
+                'label' => trim((string) $m->menu_label),
+                'url'   => $u,
+            ];
+        })->filter(fn ($i) => $i['label'] !== '')->values()->all();
+    } else {
+        $resolvedNavItems = $defaultNavItems;
+    }
+
+    if (empty($resolvedNavItems)) {
+        $resolvedNavItems = $defaultNavItems;
+    }
+
+    $enTranslationMap = [
+        'Beranda'              => 'Home',
+        'Tentang Kami'         => 'About Us',
+        'Akademi'              => 'Academy',
+        'Layanan'              => 'Services',
+        'Berita'               => 'News',
+        'FAQ'                  => 'FAQ',
+        'Formulir Pendaftaran' => 'Registration Form',
+        'Pendaftaran'          => 'Registration',
+        'Karier'               => 'Career',
+    ];
+
+    $isNavUrlActive = function (string $url): bool {
+        $clean = trim($url, '/');
+        if ($clean === '') {
+            return Request::is('/');
+        }
+        if ($clean === 'tentang-kami' || $clean === 'tentang') {
+            return Request::is('tentang*');
+        }
+        if ($clean === 'akademi') {
+            return Request::is('akademi*') || Request::is('program*') || Request::is('beasiswa*') || Request::is('dokumen*');
+        }
+        if ($clean === 'layanan') {
+            return Request::is('layanan*') || Request::is('pengajuan*');
+        }
+        return Request::is($clean) || Request::is($clean . '/*');
+    };
+
+    $navIconForUrl = function (string $url): string {
+        $clean = trim($url, '/');
+        return match (true) {
+            $clean === '' => 'home',
+            str_starts_with($clean, 'tentang') => 'corporate_fare',
+            str_starts_with($clean, 'akademi') || str_starts_with($clean, 'program') => 'school',
+            str_starts_with($clean, 'layanan') || str_starts_with($clean, 'pengajuan') => 'verified_user',
+            str_starts_with($clean, 'berita') => 'newspaper',
+            str_starts_with($clean, 'faq') => 'help_outline',
+            str_starts_with($clean, 'karier') => 'work_outline',
+            default => 'arrow_outward',
+        };
+    };
+
+    $leftSplitCount = (int) ceil(count($resolvedNavItems) / 2);
+    $desktopLeftItems  = array_slice($resolvedNavItems, 0, $leftSplitCount);
+    $desktopRightItems = array_slice($resolvedNavItems, $leftSplitCount);
+
+    // Separate primary registration CTA item for Mobile Glass Sheet
+    $mobileListItems = [];
+    $mobileCtaItem = null;
+    foreach ($resolvedNavItems as $ni) {
+        if ($mobileCtaItem === null && in_array($ni['url'], ['/formulir-pendaftaran', '/cara-mendaftar'], true)) {
+            $mobileCtaItem = $ni;
+        } else {
+            $mobileListItems[] = $ni;
+        }
+    }
+    if ($mobileCtaItem === null) {
+        $mobileCtaItem = ['label' => 'Formulir Pendaftaran', 'url' => '/formulir-pendaftaran'];
+    }
+
+    $rawNavWa = $footerSettings['helpdesk_wa'] ?? ($footerSettings['phone_denpasar'] ?? '6281246319966');
+    $cleanNavWa = preg_replace('/[^0-9]/', '', (string) $rawNavWa);
+    if (str_starts_with($cleanNavWa, '0')) {
+        $cleanNavWa = '62' . substr($cleanNavWa, 1);
+    } elseif ($cleanNavWa !== '' && !str_starts_with($cleanNavWa, '62')) {
+        $cleanNavWa = '62' . $cleanNavWa;
+    }
+    if ($cleanNavWa === '') {
+        $cleanNavWa = '6281246319966';
+    }
+@endphp
+
 <nav id="main-nav"
     class="fixed top-0 left-0 right-0 w-full z-50 py-2.5 sm:py-3.5 min-h-[60px] md:min-h-[64px] px-4 sm:px-6 md:px-8 lg:px-14 xl:px-16 flex justify-between items-center nav-transparent">
 
@@ -7,16 +109,13 @@
         <span class="nav-glow-orb nav-glow-orb-2"></span>
     </div>
 
-    <!-- ── Left Menu: Beranda, Tentang Kami, Akademi, Layanan ── -->
+    <!-- ── Left Menu (Dynamic from Backoffice > Navigasi) ── -->
     <div class="relative z-10 hidden lg:flex items-center justify-start lg:space-x-5 xl:space-x-8 text-[11px] xl:text-xs font-light tracking-wide flex-1">
-        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('/') ? 'nav-link-active' : '' }}"
-            href="/"><span data-id="Beranda" data-en="Home">Beranda</span></a>
-        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('tentang-kami') ? 'nav-link-active' : '' }}"
-            href="/tentang-kami"><span data-id="Tentang Kami" data-en="About Us">Tentang Kami</span></a>
-        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('akademi') ? 'nav-link-active' : '' }}"
-            href="/akademi"><span data-id="Akademi" data-en="Academy">Akademi</span></a>
-        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('layanan*') || Request::is('pengajuan*') ? 'nav-link-active' : '' }}"
-            href="/layanan"><span data-id="Layanan" data-en="Services">Layanan</span></a>
+        @foreach($desktopLeftItems as $navItem)
+            @php $enLbl = $enTranslationMap[$navItem['label']] ?? $navItem['label']; @endphp
+            <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ $isNavUrlActive($navItem['url']) ? 'nav-link-active' : '' }}"
+                href="{{ $navItem['url'] }}"><span data-id="{{ $navItem['label'] }}" data-en="{{ $enLbl }}">{{ $navItem['label'] }}</span></a>
+        @endforeach
     </div>
 
     <!-- ── Centered Logo (Absolute 50% Centered) ── -->
@@ -27,15 +126,13 @@
             style="max-height: 44px; width: auto; aspect-ratio: auto; image-rendering: -webkit-optimize-contrast;">
     </a>
 
-    <!-- ── Right Menu: Berita, FAQ, Formulir Pendaftaran, Language ── -->
+    <!-- ── Right Menu (Dynamic from Backoffice > Navigasi + Language) ── -->
     <div class="relative z-10 hidden lg:flex items-center justify-end lg:space-x-5 xl:space-x-8 text-[11px] xl:text-xs font-light tracking-wide flex-1">
-        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('berita') ? 'nav-link-active' : '' }}"
-            href="/berita"><span data-id="Berita" data-en="News">Berita</span></a>
-        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('faq') ? 'nav-link-active' : '' }}"
-            href="/faq"><span data-id="FAQ" data-en="FAQ">FAQ</span></a>
-        <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ Request::is('formulir-pendaftaran') ? 'nav-link-active' : '' }}"
-            href="/formulir-pendaftaran"><span data-id="Formulir Pendaftaran" data-en="Registration Form">Formulir
-                Pendaftaran</span></a>
+        @foreach($desktopRightItems as $navItem)
+            @php $enLbl = $enTranslationMap[$navItem['label']] ?? $navItem['label']; @endphp
+            <a class="nav-link whitespace-nowrap hover:opacity-70 transition-opacity {{ $isNavUrlActive($navItem['url']) ? 'nav-link-active' : '' }}"
+                href="{{ $navItem['url'] }}"><span data-id="{{ $navItem['label'] }}" data-en="{{ $enLbl }}">{{ $navItem['label'] }}</span></a>
+        @endforeach
 
         <!-- Language Dropdown -->
         <div class="relative" id="nav-lang-switcher">
@@ -87,118 +184,42 @@
         <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/45 to-transparent"></div>
         <div class="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-72 h-32 rounded-full bg-white/[0.12] blur-2xl"></div>
 
-        {{-- Navigation Links --}}
+        {{-- Navigation Links (Dynamic from Backoffice > Navigasi) --}}
         <div class="relative z-10 space-y-1">
-            {{-- 1. Beranda --}}
-            <a href="/" onclick="closeMobileMenu()"
-               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('/') ? 'active' : '' }}">
+            @foreach($mobileListItems as $mItem)
+            @php
+                $mActive = $isNavUrlActive($mItem['url']);
+                $mEnLbl  = $enTranslationMap[$mItem['label']] ?? $mItem['label'];
+                $mIcon   = $navIconForUrl($mItem['url']);
+            @endphp
+            <a href="{{ $mItem['url'] }}" onclick="closeMobileMenu()"
+               class="dhs-mobile-nav-card dhs-mobile-item group {{ $mActive ? 'active' : '' }}">
                 <div class="flex items-center gap-3 min-w-0">
                     <span class="dhs-nav-icon-box">
-                        <span class="material-icons text-[18px]">home</span>
+                        <span class="material-icons text-[18px]">{{ $mIcon }}</span>
                     </span>
-                    <span class="dhs-nav-title" data-id="Beranda" data-en="Home">Beranda</span>
+                    <span class="dhs-nav-title" data-id="{{ $mItem['label'] }}" data-en="{{ $mEnLbl }}">{{ $mItem['label'] }}</span>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    @if(Request::is('/'))
+                    @if($mActive)
                         <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
                     @endif
                     <span class="material-icons dhs-nav-arrow">chevron_right</span>
                 </div>
             </a>
-
-            {{-- 2. Tentang Kami --}}
-            <a href="/tentang-kami" onclick="closeMobileMenu()"
-               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('tentang*') ? 'active' : '' }}">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="dhs-nav-icon-box">
-                        <span class="material-icons text-[18px]">corporate_fare</span>
-                    </span>
-                    <span class="dhs-nav-title" data-id="Tentang Kami" data-en="About Us">Tentang Kami</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    @if(Request::is('tentang*'))
-                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
-                    @endif
-                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                </div>
-            </a>
-
-            {{-- 3. Akademi --}}
-            <a href="/akademi" onclick="closeMobileMenu()"
-               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('akademi*') || Request::is('program*') ? 'active' : '' }}">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="dhs-nav-icon-box">
-                        <span class="material-icons text-[18px]">school</span>
-                    </span>
-                    <span class="dhs-nav-title" data-id="Akademi" data-en="Academy">Akademi</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    @if(Request::is('akademi*') || Request::is('program*'))
-                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
-                    @endif
-                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                </div>
-            </a>
-
-            {{-- 4. Layanan --}}
-            <a href="/layanan" onclick="closeMobileMenu()"
-               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('layanan*') || Request::is('pengajuan*') ? 'active' : '' }}">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="dhs-nav-icon-box">
-                        <span class="material-icons text-[18px]">verified_user</span>
-                    </span>
-                    <span class="dhs-nav-title" data-id="Layanan" data-en="Services">Layanan</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    @if(Request::is('layanan*') || Request::is('pengajuan*'))
-                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
-                    @endif
-                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                </div>
-            </a>
-
-            {{-- 5. Berita --}}
-            <a href="/berita" onclick="closeMobileMenu()"
-               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('berita*') ? 'active' : '' }}">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="dhs-nav-icon-box">
-                        <span class="material-icons text-[18px]">newspaper</span>
-                    </span>
-                    <span class="dhs-nav-title" data-id="Berita" data-en="News">Berita</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    @if(Request::is('berita*'))
-                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
-                    @endif
-                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                </div>
-            </a>
-
-            {{-- 6. FAQ --}}
-            <a href="/faq" onclick="closeMobileMenu()"
-               class="dhs-mobile-nav-card dhs-mobile-item group {{ Request::is('faq*') ? 'active' : '' }}">
-                <div class="flex items-center gap-3 min-w-0">
-                    <span class="dhs-nav-icon-box">
-                        <span class="material-icons text-[18px]">help_outline</span>
-                    </span>
-                    <span class="dhs-nav-title" data-id="FAQ" data-en="FAQ">FAQ</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    @if(Request::is('faq*'))
-                        <span class="w-2 h-2 rounded-full bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.8)]"></span>
-                    @endif
-                    <span class="material-icons dhs-nav-arrow">chevron_right</span>
-                </div>
-            </a>
+            @endforeach
         </div>
 
         {{-- Primary Registration CTA + Compact Language & WhatsApp Strip --}}
         <div class="relative z-10 mt-3 pt-3 border-t border-white/15 space-y-2.5 dhs-mobile-item">
-            <a href="/formulir-pendaftaran" onclick="closeMobileMenu()"
-               class="dhs-mobile-cta-btn group flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-white transition-all duration-300 {{ Request::is('formulir-pendaftaran*') ? 'ring-2 ring-white/60' : '' }}">
+            @php
+                $ctaEnLbl = $enTranslationMap[$mobileCtaItem['label']] ?? $mobileCtaItem['label'];
+            @endphp
+            <a href="{{ $mobileCtaItem['url'] }}" onclick="closeMobileMenu()"
+               class="dhs-mobile-cta-btn group flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-white transition-all duration-300 {{ $isNavUrlActive($mobileCtaItem['url']) ? 'ring-2 ring-white/60' : '' }}">
                 <span class="flex items-center gap-2.5 min-w-0">
                     <span class="w-2 h-2 rounded-full bg-white animate-pulse shrink-0"></span>
-                    <span class="text-xs sm:text-[13px] font-bold tracking-[0.1em] uppercase truncate" data-id="Formulir Pendaftaran" data-en="Registration Form">Formulir Pendaftaran</span>
+                    <span class="text-xs sm:text-[13px] font-bold tracking-[0.1em] uppercase truncate" data-id="{{ $mobileCtaItem['label'] }}" data-en="{{ $ctaEnLbl }}">{{ $mobileCtaItem['label'] }}</span>
                 </span>
                 <span class="material-icons text-lg transition-transform duration-300 group-hover:translate-x-1">arrow_forward</span>
             </a>
@@ -223,7 +244,7 @@
                     </button>
                 </div>
 
-                <a href="https://wa.me/6281246319966?text=Halo%20Denpasar%20Hotel%20School%2C%20saya%20ingin%20konsultasi%20pendaftaran"
+                <a href="https://wa.me/{{ $cleanNavWa }}?text=Halo%20Denpasar%20Hotel%20School%2C%20saya%20ingin%20konsultasi%20pendaftaran"
                    target="_blank" rel="noopener"
                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/18 text-white text-[11px] font-semibold transition-all active:scale-95 shrink-0">
                     <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>

@@ -42,7 +42,7 @@
 
         {{-- Hero Section --}}
         <div class="bo-card" style="margin-bottom:20px;">
-            <h2 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 16px;">Hero Section �
+            <h2 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 16px;">Hero Section â€"
                 Halaman Akademi</h2>
             <div class="form-group">
                 <label class="bo-label">Judul Utama (H1)</label>
@@ -119,31 +119,31 @@
                         style="padding:16px;background:#fafafa;border-radius:12px;border:1.5px solid #eee;margin-bottom:24px;">
                         <p style="font-size:11px;color:#718096;margin:0 0 14px;font-weight:600;">
                             <span class="material-icons-round" style="font-size:14px;vertical-align:middle;">edit</span>
-                            Edit Sidebar � data di bawah ini tampil di panel kiri halaman Akademi
+                            Edit Sidebar â€" data di bawah ini tampil di panel kiri halaman Akademi
                         </p>
                         <div class="form-group">
                             <label class="bo-label">Nama Kategori <span
-                                    style="color:#718096;font-weight:400;font-size:11px;">� Teks merah & judul besar di
+                                    style="color:#718096;font-weight:400;font-size:11px;">â€" Teks merah & judul besar di
                                     sidebar</span></label>
                             <input type="text" class="bo-input" x-model="cat.name"
                                 placeholder="Contoh: Program Internasional">
                         </div>
                         <div class="form-group">
                             <label class="bo-label">Subtitle / Sub-header <span
-                                    style="color:#718096;font-weight:400;font-size:11px;">� Teks kecil di bawah
+                                    style="color:#718096;font-weight:400;font-size:11px;">â€" Teks kecil di bawah
                                     judul</span></label>
                             <input type="text" class="bo-input" x-model="cat.subtitle" placeholder="Contoh: Diploma Vokasi">
                         </div>
                         <div class="form-group">
                             <label class="bo-label">Deskripsi Kategori <span
-                                    style="color:#718096;font-weight:400;font-size:11px;">� Paragraf penjelasan di
+                                    style="color:#718096;font-weight:400;font-size:11px;">â€" Paragraf penjelasan di
                                     sidebar</span></label>
                             <textarea class="bo-textarea" rows="3" x-model="cat.desc"
                                 placeholder="Deskripsi singkat tentang kategori program ini..."></textarea>
                         </div>
                         <div class="form-group" style="margin-bottom:0;">
                             <label class="bo-label">Peluang Kerja Lulusan <span
-                                    style="color:#718096;font-weight:400;font-size:11px;">� Teks di bawah garis
+                                    style="color:#718096;font-weight:400;font-size:11px;">â€" Teks di bawah garis
                                     pemisah</span></label>
                             <input type="text" class="bo-input" x-model="cat.careers"
                                 placeholder="Contoh: Hotel Bintang 5, Kapal Pesiar, Restoran Internasional">
@@ -420,7 +420,7 @@
         {{-- Section: Mulai Karir Sukses Anda (CTA Banner) --}}
         <div class="bo-card" style="margin-bottom:24px;">
             <h2 style="font-family:'Playfair Display',serif;font-size:18px;color:#0F2440;margin:0 0 16px;">
-                CTA Banner — Mulai Karir Sukses Anda
+                CTA Banner â€" Mulai Karir Sukses Anda
             </h2>
             <div class="form-group">
                 <label class="bo-label">Judul Banner (H2)</label>
@@ -457,7 +457,7 @@
                         placeholder="Contoh: Diploma Perhotelan Internasional" @keydown.enter="submitAddCourse()">
                 </div>
                 <p style="font-size:12px;color:#718096;margin:0 0 16px;">
-                    Kategori: <strong x-text="addModal.catName"></strong> � Program akan langsung aktif setelah ditambahkan.
+                    Kategori: <strong x-text="addModal.catName"></strong> â€" Program akan langsung aktif setelah ditambahkan.
                 </p>
                 <div style="display:flex;gap:12px;justify-content:flex-end;">
                     <button class="btn-secondary" @click="addModal.open=false">Batal</button>
@@ -577,7 +577,7 @@
                             icon: 'emoji_events',
                             badge: '',
                             desc: 'Bagi calon peserta didik dengan prestasi akademik dan non-akademik yang unggul. Keringanan biaya pendidikan hingga 50%.',
-                            perks: ['Nilai rata-rata rapor/ijazah ≥ 80', 'Piagam atau sertifikat prestasi', 'Lulus seleksi wawancara']
+                            perks: ['Nilai rata-rata rapor/ijazah â‰¥ 80', 'Piagam atau sertifikat prestasi', 'Lulus seleksi wawancara']
                         },
                         {
                             title: 'Beasiswa STT / Desa',

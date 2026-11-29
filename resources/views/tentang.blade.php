@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('title', 'Tentang Kami — Denpasar Hotel School')
+@section('meta_description', 'Profil, visi misi, rekam jejak perjalanan, jajaran pimpinan, dan kemitraan global Denpasar Hotel School — Pusat Pelatihan Vokasi Perhotelan & Kapal Pesiar di Bali.')
+@section('og_image', !empty($sections['hero']->section_content['bgImage'] ?? '') ? $sections['hero']->section_content['bgImage'] : '/image/hero_registration.jpg')
+@section('canonical_url', url('/tentang-kami'))
 
 @php
     $aboutHero = isset($sections['hero']) ? $sections['hero']->section_content : [];

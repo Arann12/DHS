@@ -1,7 +1,5 @@
 @extends('layouts.app')
 
-@section('title', 'Denpasar Hotel School — International Vocational Training Center in Bali')
-
 @php
     $heroContent = isset($sections['hero']) ? (is_array($sections['hero']->section_content) ? $sections['hero']->section_content : json_decode($sections['hero']->section_content ?? '[]', true)) : [];
     $heroOverline = $heroContent['overline'] ?? 'DENPASAR HOTEL SCHOOL — PUSAT PELATIHAN VOKASI INTERNASIONAL DI BALI';
@@ -20,6 +18,13 @@
     $aboutLabel = $aboutContent['label'] ?? 'SEKILAS DHS';
     $aboutHeadline = $aboutContent['headline'] ?? 'Transformasi Menuju Unggul.';
     $aboutP1 = $aboutContent['paragraph1'] ?? 'Denpasar Hotel School (DHS) adalah lembaga pendidikan dan pelatihan bidang perhotelan yang mengusung pendidikan luar negeri dengan mengintegrasikan lembaga pendidikan dan pelatihan dengan dunia industri. DHS bernaung di bawah Yayasan Guna Widya Paramesthi.';
+@endphp
+
+@section('title', 'Denpasar Hotel School — International Vocational Training Center in Bali')
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags((string) $aboutP1), 160))
+@section('og_image', !empty($heroContent['background_image']) ? $heroContent['background_image'] : '/image/hero_registration.jpg')
+
+@php
     $aboutP2 = $aboutContent['paragraph2'] ?? 'Lembaga ini didirikan untuk memberi kesempatan generasi muda Indonesia menjadi tenaga profesional bidang perhotelan, hospitality, kapal pesiar dan pariwisata, serta belajar sambil bekerja di luar negeri.';
     $aboutNote = $aboutContent['note'] ?? 'Mencetak SDM pariwisata yang unggul, kompeten, dan siap bersaing di tingkat global.';
     $aboutImage = !empty($aboutContent['image']) ? $aboutContent['image'] : 'https://lh3.googleusercontent.com/aida-public/AB6AXuA5jkBzd0EqrT-cphGIkzHYDH2a7dpxzv95e4cWzjIaFRYe8B3poCp2NncsdrneEW_ldLWrzvbO4JcdyzzGiQ-Mvb33B6kEHzU80DleUBPVkvlrCikONCi2W8yS5aMmee0S50iv_AYi1wUI-pnY1lPSKs2H7rnAXGxAPLvpZ9j5QBG9pWjHTb3FiXnNHZa6j5uJnKPdjulHepAKqk6Eb1zivof6CfMQt0IRObJoQROAn60P6jzRyfcrAQ';

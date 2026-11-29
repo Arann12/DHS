@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'Program Akademi — Denpasar Hotel School')
+@section('meta_description', 'Katalog lengkap Program Vokasi 1 & 2 Tahun, Kapal Pesiar, Ausbildung Jerman, TAFE Australia, Short Course 6 Bulan, Beasiswa, dan Sertifikasi Maritim di Denpasar Hotel School.')
+@section('og_image', $academyHero['bgImage'] ?? '/image/hero_registration.jpg')
 
 @section('content')
     @include('partials.architectural-motion')

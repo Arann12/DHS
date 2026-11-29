@@ -1,6 +1,23 @@
 @extends('layouts.app')
 
-@section('title', $program->title . ' — Denpasar Hotel School')
+@php
+    $pdMetaTitle = ($cms['title'] ?? $program->title) . ' — Denpasar Hotel School';
+    $pdMetaDesc  = \Illuminate\Support\Str::limit(strip_tags((string) ($cms['description'] ?? ($program->description ?: 'Program pendidikan vokasi perhotelan dan kapal pesiar internasional siap kerja di Denpasar Hotel School.'))), 160);
+    $pdOgImage   = $cms['hero_image'] ?? ($program->thumbnail_url ?: '/image/hero_registration.jpg');
+    $rawFeeVal   = $cms['tuition_fee'] ?? $program->tuition_fee;
+    $formattedFeeVal = null;
+    if (!empty($rawFeeVal)) {
+        if (is_numeric($rawFeeVal)) {
+            $formattedFeeVal = ((float) $rawFeeVal > 0) ? ('Rp ' . number_format((float) $rawFeeVal, 0, ',', '.')) : null;
+        } else {
+            $formattedFeeVal = $rawFeeVal;
+        }
+    }
+@endphp
+
+@section('title', $pdMetaTitle)
+@section('meta_description', $pdMetaDesc)
+@section('og_image', $pdOgImage)
 
 @push('styles')
 <style>
@@ -29,11 +46,14 @@
     }
     .pd-section-title {
         font-family: 'Playfair Display', serif;
-        font-size: 1.45rem;
+        font-size: 1.2rem;
         font-weight: 700;
         color: #0f172a;
         line-height: 1.3;
         margin-bottom: 0.2rem;
+    }
+    @media (min-width: 640px) {
+        .pd-section-title { font-size: 1.45rem; }
     }
     .pd-section-sub {
         font-size: 0.75rem;
@@ -140,6 +160,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 0.75rem;
         padding: 1rem 0;
         border-bottom: 1px solid #e2e8f0;
     }
@@ -158,17 +179,20 @@
         translate: 0 -3px;
     }
 
-    /* Hero section 3/4 layar laptop */
+    /* Hero section 3/4 layar laptop, fleksibel di mobile */
     .pd-hero-section {
-        height: 75vh;
-        min-height: 480px;
+        height: auto;
+        min-height: 460px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
     }
     @media (min-width: 768px) {
-        .pd-hero-section { min-height: 580px; }
+        .pd-hero-section {
+            height: 75vh;
+            min-height: 580px;
+        }
     }
 
     /* Jarak pemisah proporsional antara hero section dengan content */
@@ -181,8 +205,8 @@
     }
     @media (max-width: 768px) {
         .pd-content-spacer {
-            padding-top: 2.25rem;
-            padding-bottom: 60px;
+            padding-top: 2rem;
+            padding-bottom: 56px;
         }
     }
 </style>
@@ -196,33 +220,34 @@
         <img
             alt="{{ $cms['title'] ?? $program->title }}"
             width="1920" height="1080"
+            fetchpriority="high" decoding="async"
             class="absolute inset-0 w-full h-full object-cover"
             style="will-change: transform;"
             src="{{ $cms['hero_image'] ?? ($program->thumbnail_url ?: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1600') }}"
         >
 
-        <div class="relative z-20 px-6 max-w-5xl mx-auto text-center" data-reveal="fade-up">
+        <div class="relative z-20 px-4 sm:px-6 max-w-5xl mx-auto text-center" data-reveal="fade-up">
 
             {{-- 1. Breadcrumb: rapi, proporsional, margin bawah lega --}}
-            <nav class="inline-flex flex-wrap justify-center items-center gap-2 text-white/80 text-xs font-semibold uppercase tracking-wider bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/15 shadow-sm max-w-full"
-                 style="margin-bottom: 24px;">
+            <nav class="inline-flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 text-white/80 text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-white/10 px-3.5 sm:px-4 py-2 rounded-full backdrop-blur-md border border-white/15 shadow-sm max-w-full"
+                 style="margin-bottom: 20px;">
                 <a href="/" class="hover:text-amber-300 transition-colors flex items-center gap-1.5">
                     <span class="material-icons text-sm leading-none">home</span>Beranda
                 </a>
                 <span class="material-icons text-xs opacity-40">chevron_right</span>
                 <a href="/akademi" class="hover:text-amber-300 transition-colors">Akademi</a>
                 <span class="material-icons text-xs opacity-40">chevron_right</span>
-                <span class="text-amber-400 font-bold truncate max-w-[240px]">{{ $cms['title'] ?? $program->title }}</span>
+                <span class="text-amber-400 font-bold truncate max-w-[180px] sm:max-w-[260px]">{{ $cms['title'] ?? $program->title }}</span>
             </nav>
 
             {{-- 2. Badges: jarak teratur ke judul --}}
-            <div class="flex items-center justify-center gap-3 flex-wrap" style="margin-bottom: 28px;">
-                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 border border-white/20 backdrop-blur-md text-white shadow-sm">
+            <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap" style="margin-bottom: 22px;">
+                <span class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-white/15 border border-white/20 backdrop-blur-md text-white shadow-sm">
                     <span class="material-icons text-sm text-amber-400">school</span>
                     {{ $cms['category'] ?? ($program->category ? $program->category->category_name : 'Program Vokasi') }}
                 </span>
                 @if(!empty($cms['country_badge']) || $program->country_badge)
-                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/15 border border-white/20 backdrop-blur-md text-white shadow-sm">
+                <span class="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-white/15 border border-white/20 backdrop-blur-md text-white shadow-sm">
                     <span class="material-icons text-sm text-amber-400">public</span>
                     {{ $cms['country_badge'] ?? $program->country_badge }}
                 </span>
@@ -230,15 +255,15 @@
             </div>
 
             {{-- 3. Title H1: Line-height lapang, jarak antar baris tidak dempet --}}
-            <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-serif font-bold text-white max-w-4xl mx-auto"
-                style="text-shadow: 0 4px 24px rgba(0,0,0,0.85); line-height: 1.45; letter-spacing: 0.02em; margin-bottom: 28px;">
+            <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-serif font-bold text-white max-w-4xl mx-auto leading-[1.3] sm:leading-[1.42]"
+                style="text-shadow: 0 4px 24px rgba(0,0,0,0.85); letter-spacing: 0.02em; margin-bottom: 24px;">
                 {{ $cms['title'] ?? $program->title }}
             </h1>
 
             {{-- 4. CTA Button --}}
             <div>
                 <a href="/formulir-pendaftaran?program={{ $program->slug }}"
-                   class="inline-flex items-center gap-2.5 px-7 py-3 rounded-full text-white font-bold text-xs uppercase tracking-widest border border-white/40 bg-white/10 hover:bg-white/25 hover:border-white transition-all shadow-md">
+                   class="inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 rounded-full text-white font-bold text-xs uppercase tracking-widest border border-white/40 bg-white/10 hover:bg-white/25 hover:border-white transition-all shadow-md">
                     <span>{{ $cms['cta_text'] ?? 'Daftar Program Ini Online' }}</span>
                     <span class="material-icons text-base">arrow_forward</span>
                 </a>
@@ -247,15 +272,15 @@
     </section>
 
     {{-- ══════════════════════════ MAIN CONTENT (Pemisah 10cm) ═════════════════════════════ --}}
-    <div class="prog-detail-bg pd-content-spacer px-5 md:px-8">
+    <div class="prog-detail-bg pd-content-spacer px-4 sm:px-5 md:px-8">
         <div class="max-w-7xl mx-auto">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-start">
 
                 {{-- ── LEFT: Content (8 cols) ── --}}
-                <div class="lg:col-span-8 space-y-8">
+                <div class="lg:col-span-8 space-y-6 sm:space-y-8">
 
                     {{-- Card 1: Deskripsi --}}
-                    <div class="pd-card p-8 sm:p-10" data-reveal="fade-up">
+                    <div class="pd-card p-5 sm:p-8 md:p-10" data-reveal="fade-up">
                         <div class="flex items-start gap-4 mb-7">
                             <div class="pd-icon-wrap">
                                 <span class="material-icons">menu_book</span>
@@ -283,7 +308,7 @@
                             ['icon' => 'record_voice_over','title' => 'Mockup Interview & Mentoring',  'desc' => 'Bimbingan khusus pembuatan CV internasional dan simulasi wawancara bersama praktisi senior.'],
                         ];
                     @endphp
-                    <div class="pd-card p-8 sm:p-10" data-reveal="fade-up" data-delay="100">
+                    <div class="pd-card p-5 sm:p-8 md:p-10" data-reveal="fade-up" data-delay="100">
                         <div class="flex items-start gap-4 mb-7">
                             <div class="pd-icon-wrap">
                                 <span class="material-icons">sports_score</span>
@@ -319,7 +344,7 @@
                             ['title' => 'Akses Beasiswa Keringanan Biaya s/d 50%',          'desc' => 'Berhak mengklaim Beasiswa Prestasi, STT/Desa, atau Beasiswa Khusus DHS bagi peserta berprestasi dan kurang mampu.'],
                         ];
                     @endphp
-                    <div class="pd-card p-8 sm:p-10" data-reveal="fade-up" data-delay="150">
+                    <div class="pd-card p-5 sm:p-8 md:p-10" data-reveal="fade-up" data-delay="150">
                         <div class="flex items-start gap-4 mb-7">
                             <div class="pd-icon-wrap">
                                 <span class="material-icons">card_giftcard</span>
@@ -346,7 +371,7 @@
                     {{-- Card 4: Kurikulum --}}
                     @php $curriculumContent = $cms['curriculum'] ?? $program->curriculum; @endphp
                     @if($curriculumContent)
-                    <div class="pd-card p-8 sm:p-10" data-reveal="fade-up" data-delay="200">
+                    <div class="pd-card p-5 sm:p-8 md:p-10" data-reveal="fade-up" data-delay="200">
                         <div class="flex items-start gap-4 mb-7">
                             <div class="pd-icon-wrap">
                                 <span class="material-icons">auto_stories</span>
@@ -388,7 +413,7 @@
                             $reqs = array_filter(array_map('trim', explode("\n", $reqs)));
                         }
                     @endphp
-                    <div class="pd-card p-8 sm:p-10" data-reveal="fade-up" data-delay="250">
+                    <div class="pd-card p-5 sm:p-8 md:p-10" data-reveal="fade-up" data-delay="250">
                         <div class="flex items-start gap-4 mb-7">
                             <div class="pd-icon-wrap">
                                 <span class="material-icons">checklist</span>
@@ -412,7 +437,7 @@
                     {{-- Card 6: Fasilitas --}}
                     @php $facilitiesContent = $cms['facilities'] ?? $program->facilities; @endphp
                     @if($facilitiesContent)
-                    <div class="pd-card p-8 sm:p-10" data-reveal="fade-up" data-delay="300">
+                    <div class="pd-card p-5 sm:p-8 md:p-10" data-reveal="fade-up" data-delay="300">
                         <div class="flex items-start gap-4 mb-7">
                             <div class="pd-icon-wrap">
                                 <span class="material-icons">apartment</span>
@@ -449,28 +474,28 @@
                     {{-- Registration card --}}
                     <div class="pd-sidebar-card overflow-hidden">
                         <div style="height: 3px; background: linear-gradient(90deg, #C53030, #e87272);"></div>
-                        <div class="p-8">
-                            <div class="text-center mb-7">
+                        <div class="p-6 sm:p-8">
+                            <div class="text-center mb-6 sm:mb-7">
                                 <span class="inline-block px-4 py-1.5 rounded-full text-[0.65rem] font-bold uppercase tracking-widest mb-4" style="background: #fef2f2; color: #C53030; letter-spacing: 0.12em;">
                                     {{ $cms['sidebar_gelombang'] ?? 'Pendaftaran Gelombang Baru' }}
                                 </span>
-                                <h3 class="font-serif font-bold text-[1.4rem] text-slate-900 mb-2 leading-tight">Daftar Program Ini</h3>
+                                <h3 class="font-serif font-bold text-[1.35rem] sm:text-[1.4rem] text-slate-900 mb-2 leading-tight">Daftar Program Ini</h3>
                                 <p class="text-[0.8rem] text-slate-500 leading-relaxed">{{ $cms['sidebar_kuota'] ?? 'Kuota terbatas untuk setiap gelombang pelatihan.' }}</p>
                             </div>
 
-                            <div class="mb-7" style="border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 0.5rem 0;">
+                            <div class="mb-6 sm:mb-7" style="border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 0.5rem 0;">
                                 <div class="pd-spec-row">
                                     <span class="text-slate-500 text-[0.8rem]">Durasi Studi</span>
-                                    <span class="font-bold text-slate-900 text-[0.8rem]">{{ $cms['duration'] ?? ($program->duration ?: '1 Tahun') }}</span>
+                                    <span class="font-bold text-slate-900 text-[0.8rem] text-right">{{ $cms['duration'] ?? ($program->duration ?: '1 Tahun') }}</span>
                                 </div>
                                 <div class="pd-spec-row">
                                     <span class="text-slate-500 text-[0.8rem]">Kategori</span>
-                                    <span class="font-bold text-slate-900 text-[0.8rem]">{{ $cms['category'] ?? ($program->category ? $program->category->category_name : 'Vokasi') }}</span>
+                                    <span class="font-bold text-slate-900 text-[0.8rem] text-right">{{ $cms['category'] ?? ($program->category ? $program->category->category_name : 'Vokasi') }}</span>
                                 </div>
-                                @if(!empty($cms['tuition_fee']) || $program->tuition_fee)
+                                @if(!empty($formattedFeeVal))
                                 <div class="pd-spec-row">
                                     <span class="text-slate-500 text-[0.8rem]">Biaya Pendidikan</span>
-                                    <span class="font-bold text-slate-900 text-[0.8rem]">{{ $cms['tuition_fee'] ?? $program->tuition_fee }}</span>
+                                    <span class="font-bold text-slate-900 text-[0.8rem] text-right">{{ $formattedFeeVal }}</span>
                                 </div>
                                 @endif
                                 <div class="pd-spec-row">
@@ -501,33 +526,33 @@
 
                     {{-- Helpdesk card --}}
                     <div class="rounded-2xl overflow-hidden border border-slate-700/80" style="background: linear-gradient(165deg, #0f172a 0%, #1e293b 100%);">
-                        <div class="p-8 pb-6">
-                            <div class="flex items-start gap-4 mb-6">
-                                <div class="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 20px rgba(245,158,11,0.35);">
-                                    <span class="material-icons text-white" style="font-size: 1.6rem;">support_agent</span>
+                        <div class="p-6 sm:p-8 pb-5 sm:pb-6">
+                            <div class="flex items-start gap-4 mb-5 sm:mb-6">
+                                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 20px rgba(245,158,11,0.35);">
+                                    <span class="material-icons text-white" style="font-size: 1.5rem;">support_agent</span>
                                 </div>
-                                <div class="flex-1 pt-1">
-                                    <h3 class="font-bold text-[1.15rem] text-white leading-tight mb-2">{{ $cms['sidebar_helpdesk_title'] ?? 'Butuh Info Lebih Lanjut?' }}</h3>
-                                    <p class="text-[0.85rem] font-semibold leading-snug" style="color: #fbbf24;">{{ $cms['sidebar_helpdesk_sub'] ?? 'Tim Admisi DHS Siap Membantu' }}</p>
+                                <div class="flex-1 pt-0.5">
+                                    <h3 class="font-bold text-[1.1rem] sm:text-[1.15rem] text-white leading-tight mb-1.5">{{ $cms['sidebar_helpdesk_title'] ?? 'Butuh Info Lebih Lanjut?' }}</h3>
+                                    <p class="text-[0.82rem] sm:text-[0.85rem] font-semibold leading-snug" style="color: #fbbf24;">{{ $cms['sidebar_helpdesk_sub'] ?? 'Tim Admisi DHS Siap Membantu' }}</p>
                                 </div>
                             </div>
                             <p class="text-[0.85rem] leading-relaxed" style="color: #cbd5e1;">
                                 {{ $cms['sidebar_helpdesk_desc'] ?? 'Konsultasikan jadwal kelas, rincian biaya pendidikan, dan opsi beasiswa melalui sekretariat DHS.' }}
                             </p>
                         </div>
-                        <div class="px-8 pb-8 space-y-1" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.75rem;">
+                        <div class="px-6 sm:px-8 pb-6 sm:pb-8 space-y-1.5" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.5rem;">
                             <div class="flex items-center gap-4 py-3 px-4 rounded-lg transition-all hover:bg-white/5" style="background: rgba(255,255,255,0.03);">
                                 <span class="material-icons text-[1.15rem]" style="color: #94a3b8;">phone</span>
-                                <div class="flex-1">
+                                <div class="flex-1 min-w-0">
                                     <div class="text-[0.68rem] uppercase tracking-wider font-bold mb-1" style="color: #64748b; letter-spacing: 0.08em;">Telepon Kampus</div>
-                                    <div class="font-bold text-[0.95rem] text-white">{{ $cms['sidebar_phone'] ?? '(0361) 222-123' }}</div>
+                                    <div class="font-bold text-[0.95rem] text-white break-words">{{ $cms['sidebar_phone'] ?? '(0361) 222-123' }}</div>
                                 </div>
                             </div>
                             <div class="flex items-center gap-4 py-3 px-4 rounded-lg transition-all hover:bg-amber-500/10" style="background: rgba(251,191,36,0.06);">
                                 <span class="material-icons text-[1.15rem]" style="color: #fbbf24;">phone_android</span>
-                                <div class="flex-1">
+                                <div class="flex-1 min-w-0">
                                     <div class="text-[0.68rem] uppercase tracking-wider font-bold mb-1" style="color: #94a3b8; letter-spacing: 0.08em;">WhatsApp Admisi</div>
-                                    <div class="font-bold text-[0.95rem]" style="color: #fbbf24;">{{ $cms['sidebar_wa'] ?? '+62 81 246 319966' }}</div>
+                                    <div class="font-bold text-[0.95rem] break-words" style="color: #fbbf24;">{{ $cms['sidebar_wa'] ?? '+62 81 246 319966' }}</div>
                                 </div>
                             </div>
                         </div>
@@ -541,9 +566,9 @@
 
     {{-- ═══════════════════════ RELATED PROGRAMS ════════════════════════════ --}}
     @if($relatedPrograms->isNotEmpty())
-    <section class="py-16 px-5 md:px-8 bg-white border-t border-slate-100">
+    <section class="py-12 sm:py-16 px-4 sm:px-5 md:px-8 bg-white border-t border-slate-100">
         <div class="max-w-7xl mx-auto">
-            <div class="text-center mb-10">
+            <div class="text-center mb-8 sm:mb-10">
                 <p class="text-[0.65rem] uppercase tracking-[0.2em] font-bold text-primary mb-2">Program Lainnya</p>
                 <h2 class="font-serif font-bold text-2xl md:text-3xl text-slate-900">Pilihan Program Unggulan DHS</h2>
             </div>
@@ -553,6 +578,7 @@
                     <div class="relative h-48 overflow-hidden bg-slate-900">
                         <img src="{{ $rel->thumbnail_url ?: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=800' }}"
                              alt="{{ $rel->title }}"
+                             loading="lazy" decoding="async"
                              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                         <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white text-[0.65rem] font-bold uppercase tracking-wide">

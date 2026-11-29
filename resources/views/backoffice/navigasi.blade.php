@@ -23,14 +23,14 @@
 
             <div style="display:flex;flex-direction:column;gap:10px;">
                 <template x-for="(item, idx) in menus" :key="idx">
-                    <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fafafa;border-radius:12px;border:1.5px solid #eee;">
+                    <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fafafa;border-radius:12px;border:1.5px solid #eee;flex-wrap:wrap;">
                         <span class="material-icons-round" style="color:#ccc;flex-shrink:0;">drag_indicator</span>
-                        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
-                            <div style="flex:1;">
+                        <div class="bo-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-width:220px;">
+                            <div>
                                 <label class="bo-label" style="font-size:11px;">Label Menu</label>
                                 <input type="text" class="bo-input" style="padding:7px 11px;" x-model="item.label">
                             </div>
-                            <div style="flex:1;">
+                            <div>
                                 <label class="bo-label" style="font-size:11px;">URL / Path</label>
                                 <input type="text" class="bo-input" style="padding:7px 11px;" x-model="item.url">
                             </div>

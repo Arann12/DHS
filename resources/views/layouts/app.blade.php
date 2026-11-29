@@ -4,9 +4,39 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Denpasar Hotel School')</title>
+    @php
+        $resolvedSiteName = $siteName ?? 'Denpasar Hotel School';
+        $pageTitle = trim($__env->yieldContent('title')) ?: $resolvedSiteName;
+        $ogTitle = trim($__env->yieldContent('og_title')) ?: $pageTitle;
+        $metaDescription = trim($__env->yieldContent('meta_description')) ?: 'Denpasar Hotel School (DHS) — Pusat Pendidikan dan Pelatihan Vokasi Perhotelan, Kapal Pesiar, dan Pariwisata Bertaraf Internasional di Bali.';
+        $ogType = trim($__env->yieldContent('og_type')) ?: 'website';
+        $rawOgImage = trim($__env->yieldContent('og_image')) ?: '/image/hero_registration.jpg';
+        $resolvedOgImage = (str_starts_with($rawOgImage, 'http://') || str_starts_with($rawOgImage, 'https://'))
+            ? $rawOgImage
+            : url('/' . ltrim($rawOgImage, '/'));
+        $canonicalUrl = trim($__env->yieldContent('canonical_url')) ?: url()->current();
+        $favicon = $branding['logo_favicon'] ?? (\App\Models\BrandingSetting::where('setting_key', 'logo_favicon')->value('setting_value') ?? '');
+    @endphp
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $metaDescription }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ url('/sitemap.xml') }}">
 
-    @php $favicon = \App\Models\BrandingSetting::where('setting_key', 'logo_favicon')->value('setting_value') ?? ''; @endphp
+    {{-- Open Graph (WhatsApp, Facebook, LinkedIn, Telegram) --}}
+    <meta property="og:site_name" content="{{ $resolvedSiteName }}">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:type" content="{{ $ogType }}">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:image" content="{{ $resolvedOgImage }}">
+
+    {{-- Twitter / X Card --}}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $ogTitle }}">
+    <meta name="twitter:description" content="{{ $metaDescription }}">
+    <meta name="twitter:image" content="{{ $resolvedOgImage }}">
+
     @if($favicon)
         <link rel="icon" type="image/x-icon" href="{{ asset(ltrim($favicon, '/')) }}">
     @else

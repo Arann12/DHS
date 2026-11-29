@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
 @section('title', 'FAQ — Denpasar Hotel School')
+@section('meta_description', 'Jawaban lengkap seputar syarat pendaftaran, biaya pendidikan, program magang hotel & kapal pesiar, beasiswa, dan sertifikasi di Denpasar Hotel School.')
+@section('og_image', '/image/hero_registration.jpg')
 
 @push('styles')
 <style>
